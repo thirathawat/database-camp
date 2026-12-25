@@ -1,0 +1,273 @@
+{
+  "topicId": "design",
+  "title": "Designing a hotel",
+  "text": "A **hotel** has guests.",
+  "videoUrl": "https://example.com/hotel",
+  "position": 1,
+  "activities": [
+    {
+      "id": "choice",
+      "title": "Choice",
+      "story": "A small hotel by the sea.",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "a",
+            "text": "Guest",
+            "isCorrect": true
+          },
+          {
+            "id": "b",
+            "text": "Room number",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "choice-1",
+          "text": "Look for a noun.",
+          "cost": 0
+        },
+        {
+          "id": "choice-2",
+          "text": "A guest has a name.",
+          "cost": 20
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "title": "Match",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "Relation",
+            "right": "Table"
+          },
+          {
+            "left": "Attribute",
+            "right": "Column"
+          }
+        ],
+        "decoys": [
+          "Row"
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "blanks",
+      "title": "Blanks",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "key",
+            "before": "A",
+            "after": "key identifies a row.",
+            "text": "primary"
+          }
+        ],
+        "decoys": [
+          "foreign"
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "sort",
+      "title": "Sort",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Entity",
+            "items": [
+              "Guest"
+            ]
+          },
+          {
+            "name": "Relationship",
+            "items": [
+              "Books"
+            ]
+          }
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "depend",
+      "title": "Depend",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "guest_id",
+                "isGiven": true
+              },
+              {
+                "text": "stay_date",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "room_id",
+              "isGiven": false
+            }
+          }
+        ],
+        "decoys": [
+          "first_name"
+        ],
+        "showsGaps": true
+      },
+      "hints": []
+    },
+    {
+      "id": "draw",
+      "title": "Draw",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "guest",
+              "columns": [
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "stay",
+              "columns": [
+                {
+                  "name": "stay_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "guest",
+              "to": "stay",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "guest",
+              "columns": [
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [
+          "invoice"
+        ],
+        "decoyColumns": [
+          "phone"
+        ],
+        "showsGaps": true
+      },
+      "hints": []
+    },
+    {
+      "id": "review",
+      "title": "Review",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "exercise": {
+        "kind": "PEER_REVIEW",
+        "diagramActivityId": "draw",
+        "samples": [
+          {
+            "id": "without-keys",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "guest",
+                  "columns": [
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "first_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "stay",
+                  "columns": [
+                    {
+                      "name": "stay_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                }
+              ],
+              "relationships": []
+            }
+          }
+        ]
+      },
+      "hints": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+.hint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-muted);
+}
+.rule > svg {
+  flex: none;
+}

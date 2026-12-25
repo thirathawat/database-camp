@@ -1,0 +1,68 @@
+/*
+ * The disks stand beside the words on a narrow screen and above them on a wide
+ * one, or when the words have no room beside them.
+ */
+.card {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.disks {
+  width: 2.75rem;
+}
+.words {
+  flex: 1 1 9rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.summary {
+  color: var(--color-muted);
+}
+.recommended {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-tint);
+  color: var(--color-blue);
+  font-family: var(--font-control);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+}
+.lessons,
+.exam {
+  flex-basis: 100%;
+}
+.lessons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0;
+  list-style: none;
+}
+.exam {
+  display: grid;
+}
+@media (min-width: 60rem) {
+  .disks {
+    width: 3.75rem;
+  }
+  .words {
+    flex-basis: 100%;
+  }
+  .recommended {
+    position: absolute;
+    top: var(--space-6);
+    inset-inline-end: var(--panel-padding-inline);
+  }
+}
+@media (forced-colors: active) {
+  .recommended {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,0 +1,9 @@
+.item + .item {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+@media (forced-colors: active) {
+  .item + .item {
+    border-top-color: CanvasText;
+  }
+}

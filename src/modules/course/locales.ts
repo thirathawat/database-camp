@@ -1,0 +1,17 @@
+export const TAKE_PLACEMENT_TEST = 'ทำแบบทดสอบก่อนเรียน';
+export const START_LESSON = 'เริ่มบทเรียน';
+export const CONTINUE_LESSON = 'เรียนต่อ';
+export const TAKE_EXAM = 'ทำแบบทดสอบ';
+export const OPEN_PROFILE = 'ดูโปรไฟล์';
+export const PASSED = 'ผ่านแล้ว';
+export const NOT_PASSED = 'ยังไม่ผ่าน';
+export const GO_TO_COURSE = 'ไปที่คอร์สเรียน';
+export const BACK_TO_COURSE = 'กลับไปคอร์สเรียน';
+export const LESSON_STEPS = 'ขั้นตอนของบทเรียน';
+export const READ_LESSON = 'อ่านบทเรียน';
+export const COMPLETED_ACTIVITY = 'ตอบถูกแล้ว';
+export const activityName = (number: number): string => `กิจกรรม ${number}`;
+export const doActivity = (number: number): string => `ทำกิจกรรมที่ ${number}`;
+export const nextStepTitle = (title: string): string => `ขั้นต่อไป: ${title}`;
+export const NEXT_STEP_FAILED = 'โหลดขั้นต่อไปไม่สำเร็จ';
+export const LESSON_NOT_FOUND = 'ไม่มีบทเรียนนี้ หรือปิดไปแล้ว';

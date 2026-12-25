@@ -1,0 +1,31 @@
+.single,
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+.single {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+.work,
+.question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+/* A question of the content may be a paragraph, too long for a heading size. */
+.prompt.prompt {
+  font-family: var(--font-control);
+  line-height: 1.7;
+}
+.prompt strong {
+  font-weight: 500;
+}
+@media (min-width: 60rem) {
+  .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}

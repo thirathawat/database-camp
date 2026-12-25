@@ -3,7 +3,8 @@ import { useState } from 'react';
 import Button from 'common/components/Button';
 import Dialog from 'common/components/Dialog';
 import Markdown from 'common/components/Markdown';
-import { SHOW_STORY, STORY } from './locales';
+import { STORY } from 'modules/exercise/locales';
+import { SHOW_STORY } from './locales';
 import styles from './styles.module.css';
 import type { StoryDialogButtonProps } from './types';
 

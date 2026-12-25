@@ -1,0 +1,9 @@
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+/* Holds its place for screen readers without taking room while it is empty. */
+.review > p:empty {
+  position: absolute;
+}

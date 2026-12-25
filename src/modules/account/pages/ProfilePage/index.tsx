@@ -5,6 +5,7 @@ import LoadingStatus from 'common/components/LoadingStatus';
 import { ResourceStatus } from 'modules/api/constants';
 import useResource from 'modules/api/hooks/useResource';
 import fetchProfile from 'modules/api/services/fetchProfile';
+import { GO_TO_COURSE } from 'modules/course/locales';
 import { SitePath } from 'modules/root/paths';
 import ProfileDetails from './components/ProfileDetails';
 import * as locales from './locales';
@@ -38,7 +39,7 @@ export default function ProfilePage() {
             variant="soft"
             to={SitePath.Course}
           >
-            {locales.GO_TO_COURSE}
+            {GO_TO_COURSE}
           </ButtonLink>
         </>
       )}

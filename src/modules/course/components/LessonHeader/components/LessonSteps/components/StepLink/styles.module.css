@@ -1,0 +1,42 @@
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-5) var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-navy);
+  font-family: var(--font-control);
+  text-decoration: none;
+}
+.step > svg {
+  flex: none;
+}
+.step[aria-current] {
+  background: var(--color-sky);
+  box-shadow: none;
+  color: var(--color-blue);
+  font-weight: 500;
+}
+/* A bar below the name, so that color is not the only sign. */
+.step[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--space-5);
+  bottom: 5px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: currentColor;
+}
+@media (forced-colors: active) {
+  .step {
+    border: 1px solid CanvasText;
+  }
+  .step[aria-current]::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

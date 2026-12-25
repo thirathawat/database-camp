@@ -1,0 +1,20 @@
+.hint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.hint p {
+  margin: 0;
+}
+.cost {
+  color: var(--color-muted);
+}
+.short {
+  color: var(--color-wrong);
+  font-weight: 600;
+}
+.open {
+  max-width: 100%;
+}

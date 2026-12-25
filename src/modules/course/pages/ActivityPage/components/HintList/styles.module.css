@@ -1,0 +1,18 @@
+.hints {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.changed {
+  margin: 0;
+  color: var(--color-wrong);
+  font-weight: 600;
+}

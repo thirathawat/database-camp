@@ -1,0 +1,52 @@
+.scene {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+/* Keeps the shape of the drawing, so that the character stays on the hill. */
+.frame {
+  position: relative;
+  width: 100%;
+  max-width: 16rem;
+  aspect-ratio: 640 / 380;
+}
+.landscape {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.character {
+  position: absolute;
+  top: 39%;
+  left: 57%;
+  width: 28%;
+}
+.sun,
+.tent {
+  fill: var(--color-cream);
+}
+.farHill {
+  fill: var(--color-soft-edge);
+}
+.nearHill {
+  fill: var(--color-disk-high);
+}
+.tentSide {
+  fill: var(--color-sand);
+}
+.door {
+  fill: var(--color-navy);
+}
+.pole {
+  stroke: var(--color-navy);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.flag {
+  fill: var(--color-blue);
+}
+@media (min-width: 40rem) {
+  .frame {
+    max-width: none;
+  }
+}

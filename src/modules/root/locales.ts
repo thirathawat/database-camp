@@ -9,7 +9,6 @@ export const points = (count: number) => `${count} แต้ม`;
 export const ACCOUNT_FAILED = 'โหลดบัญชีไม่สำเร็จ';
 export const PAGE_NOT_FOUND = 'ไม่พบหน้านี้';
 export const NO_PAGE_AT_ADDRESS = 'ไม่มีหน้าตามที่อยู่นี้';
-export const GO_TO_COURSE = 'ไปที่คอร์สเรียน';
 export const GO_TO_FIRST_PAGE = 'ไปหน้าแรก';
 export const PAGE_BROKE = 'หน้านี้เกิดข้อผิดพลาด';
 export const RELOAD_PAGE = 'โหลดหน้านี้อีกครั้ง';

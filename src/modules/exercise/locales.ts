@@ -120,5 +120,6 @@ export const NOTHING_ADDED = 'ยังไม่ได้เพิ่มหร�
 export const OTHER_KIND = 'คำตอบไม่ตรงกับชนิดของแบบฝึกหัด';
 export const QUOTED = (text: string): string => `"${text}"`;
 
+export const STORY = 'เรื่องราว';
 export const CHOOSE = 'เลือก';
 export const RELATIONSHIPS = 'ความสัมพันธ์';

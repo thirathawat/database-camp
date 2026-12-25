@@ -1,0 +1,46 @@
+.skipLink {
+  position: absolute;
+  inset-inline-start: var(--space-4);
+  inset-block-start: var(--space-2);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* Covers the logo, which would show around a smaller link. */
+  min-width: min(10rem, 100% - var(--space-8));
+  min-height: var(--button-height);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  box-shadow: var(--shadow-panel);
+  font-family: var(--font-control);
+}
+
+.skipLink:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.main {
+  max-width: 80rem;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-4) var(--space-8);
+}
+
+/* The bottom navigation covers neither the end of a page nor the focus. */
+@media (width < 60rem) {
+  :global(html) {
+    scroll-padding-block-end: calc(
+      var(--navigation-height, 0px) + var(--space-2)
+    );
+  }
+
+  .main {
+    padding-block-end: calc(var(--navigation-height, 0px) + var(--space-8));
+  }
+}
+
+@media (min-width: 60rem) {
+  .main {
+    padding: var(--space-5) var(--space-8) var(--space-12);
+  }
+}

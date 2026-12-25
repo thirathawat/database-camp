@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import Logo from 'common/components/Logo';
+import App from 'modules/root/pages/App';
 import { ROOT_ELEMENT_ID } from './constants';
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -13,6 +13,6 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <Logo />
+    <App />
   </StrictMode>,
 );

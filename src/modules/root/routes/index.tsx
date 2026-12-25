@@ -1,0 +1,55 @@
+import type { RouteObject } from 'react-router';
+import LeaderboardPage from 'modules/account/pages/LeaderboardPage';
+import ProfilePage from 'modules/account/pages/ProfilePage';
+import RegisterPage from 'modules/account/pages/RegisterPage';
+import SignInPage from 'modules/account/pages/SignInPage';
+import ActivityPage from 'modules/course/pages/ActivityPage';
+import CoursePage from 'modules/course/pages/CoursePage';
+import LessonPage from 'modules/course/pages/LessonPage';
+import ExamPage from 'modules/exam/pages/ExamPage';
+import ExamsPage from 'modules/exam/pages/ExamsPage';
+import ResultPage from 'modules/exam/pages/ResultPage';
+import GuestOnly from 'modules/root/components/GuestOnly';
+import RequireAccount from 'modules/root/components/RequireAccount';
+import Shell from 'modules/root/components/Shell';
+import ErrorPage from 'modules/root/pages/ErrorPage';
+import NotFoundPage from 'modules/root/pages/NotFoundPage';
+import WelcomePage from 'modules/root/pages/WelcomePage';
+import { SitePath } from 'modules/root/paths';
+
+const routes: RouteObject[] = [
+  {
+    element: <Shell />,
+    children: [
+      {
+        errorElement: <ErrorPage />,
+        children: [
+          {
+            element: <GuestOnly />,
+            children: [
+              { path: SitePath.Welcome, element: <WelcomePage /> },
+              { path: SitePath.SignIn, element: <SignInPage /> },
+              { path: SitePath.Register, element: <RegisterPage /> },
+            ],
+          },
+          {
+            element: <RequireAccount />,
+            children: [
+              { path: SitePath.Course, element: <CoursePage /> },
+              { path: SitePath.Lesson, element: <LessonPage /> },
+              { path: SitePath.Activity, element: <ActivityPage /> },
+              { path: SitePath.Leaderboard, element: <LeaderboardPage /> },
+              { path: SitePath.Profile, element: <ProfilePage /> },
+              { path: SitePath.Exams, element: <ExamsPage /> },
+              { path: SitePath.Exam, element: <ExamPage /> },
+              { path: SitePath.Result, element: <ResultPage /> },
+            ],
+          },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
+];
+
+export default routes;

@@ -1,0 +1,8 @@
+/* Holds the room of a title and its content, so less of the page jumps. */
+.loading {
+  display: grid;
+  place-content: center;
+  min-height: 12rem;
+  color: var(--color-muted);
+  font-family: var(--font-control);
+}

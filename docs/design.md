@@ -214,7 +214,7 @@ The studies were read as abstracts and summaries, and none of them tested this k
 - **Progress:** each topic has a stack of three disks. The first is filled when a lesson is finished, the second when half of them are, and the third when all are. The count is always there in words. The panel of the next step shows one bar for each activity of the lesson instead.
 - **Type:** Mitr for headings, buttons and controls, and Noto Sans Thai Looped for reading. Mitr has round ends. The other has looped letters like Sarabun, one of the typefaces of the first version. Both have an open license, and the site serves them itself. The name in the logo is a drawing. Page titles grow from `1.75rem` to `2.75rem` with the width. Lesson text is `1.125rem` with a line height of 1.8, which leaves room for Thai vowels and tone marks, and lines of at most `42rem`.
 - **Surfaces:** panels are told apart by color and a wide, faint shadow, not by lines. Only controls have a border.
-- **Corners:** `36px` for the panel of the next step, `28px` for other panels, `22px` for the parts inside, `14px` for fields. Buttons, navigation and steps are pills.
+- **Corners:** `36px` for the panel of the next step, `28px` for other panels, `22px` for the parts inside, `18px` for the cards of a choice, `14px` for fields. Buttons, navigation and steps are pills.
 - **Buttons:** a darker lower edge makes them look raised, and they sink when pressed.
 - **Keys of a column:** PK and FK are checkboxes drawn as buttons. A chosen one is filled and has a check mark.
 - **Motion:** only the sinking of a pressed button, which is skipped when the system asks for less motion.

@@ -1,0 +1,31 @@
+.dialog {
+  --button-soft-background: initial;
+
+  width: min(36rem, calc(100% - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-6));
+  padding: var(--space-6) var(--panel-padding-inline);
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  color: var(--color-navy);
+  box-shadow: var(--shadow-panel);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+.dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.close {
+  justify-self: end;
+}
+@media (forced-colors: active) {
+  .dialog {
+    border: 1px solid CanvasText;
+  }
+}

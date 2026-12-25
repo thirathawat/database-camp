@@ -1,0 +1,43 @@
+/* A line height that leaves room for Thai vowels and tone marks. */
+.markdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  max-width: 42rem;
+  font-size: var(--font-size-reading);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.markdown ul,
+.markdown ol {
+  margin: 0;
+  padding-inline-start: 2em;
+}
+.markdown li > p + p {
+  margin-block-start: var(--space-4);
+}
+.markdown pre {
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--color-tint);
+  overflow-x: auto;
+}
+.markdown img {
+  max-width: 100%;
+}
+.markdown hr {
+  margin: 0;
+  border: 0;
+  border-block-start: 2px solid var(--color-line);
+}
+.markdown blockquote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-part);
+  background: var(--color-tint);
+}

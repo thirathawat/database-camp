@@ -1,0 +1,72 @@
+/* docs/design.md, "Visual language", owns these values. There is one theme. */
+:root {
+  /* `theme-color` in index.html repeats this one. */
+  --color-cream: #fefcf4;
+  --color-white: #ffffff;
+  --color-navy: #2f4057;
+  --color-muted: #566273;
+  --color-blue: #005fb7;
+  --color-sky: #d9eafb;
+  --color-tint: #eaf3fc;
+  --color-sand: #fbf3df;
+  --color-orange: #f2ae2e;
+  --color-right: #2b7a04;
+  --color-wrong: #b3282b;
+  --color-wrong-surface: #fdf0ec;
+  --color-control-border: #6f87a3;
+  --color-line: #e6e8e6;
+  --color-scrim: rgb(47 64 87 / 45%);
+  --color-blue-edge: #00407d;
+  --color-orange-edge: #c9861a;
+  --color-soft-edge: #bcd6f0;
+  --color-disk-low: #2388ff;
+  --color-disk-middle: #59a3ff;
+  --color-disk-high: #99c8ff;
+  --color-disk-lid: #d6e8fa;
+  --color-disk-edge: #a9c6e3;
+
+  --radius-next-step: 36px;
+  --radius-panel: 28px;
+  --radius-part: 22px;
+  --radius-choice: 18px;
+  --radius-field: 14px;
+  --radius-pill: 999px;
+
+  --font-control: 'Mitr', 'Noto Sans Thai Looped', sans-serif;
+  --font-reading: 'Noto Sans Thai Looped', sans-serif;
+  --font-size-small: 0.875rem;
+  --font-size-body: 1rem;
+  --font-size-button: 1.0625rem;
+  --font-size-reading: 1.125rem;
+  --font-size-subheading: 1.0625rem;
+  --font-size-heading: 1.375rem;
+  --font-size-title: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --control-height: 48px;
+  --button-height: 56px;
+  --panel-padding-inline: 18px;
+  --shadow-panel: 0 1px 2px rgb(47 64 87 / 5%), 0 10px 30px rgb(47 64 87 / 7%);
+
+  --focus-outline: 3px solid var(--color-blue);
+  --focus-outline-offset: 3px;
+}
+@media (min-width: 60rem) {
+  :root {
+    --panel-padding-inline: var(--space-8);
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    --focus-outline: 3px solid Highlight;
+  }
+}

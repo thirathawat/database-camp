@@ -1,0 +1,37 @@
+/* Told apart from the page by color and a wide, faint shadow, not by lines. */
+.panel {
+  min-width: 0;
+  padding: var(--space-6) var(--panel-padding-inline);
+  border-radius: var(--radius-panel);
+}
+.work {
+  --button-soft-background: initial;
+
+  background: var(--color-white);
+  box-shadow: var(--shadow-panel);
+}
+.nextStep {
+  padding: var(--space-7) var(--space-6);
+  border-radius: var(--radius-next-step);
+  background: var(--color-sky);
+}
+.story {
+  background: var(--color-sand);
+}
+.part {
+  --button-soft-background: var(--color-white);
+
+  padding-block: var(--space-5);
+  border-radius: var(--radius-part);
+  background: var(--color-tint);
+}
+@media (min-width: 60rem) {
+  .nextStep {
+    padding: var(--space-12);
+  }
+}
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+}

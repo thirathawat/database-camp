@@ -1,0 +1,8 @@
+/* The stack says which colors belong to the place of each disk. */
+.filled {
+  fill: var(--disk-color);
+  stroke: none;
+}
+.filled > ellipse {
+  fill: var(--disk-lid-color);
+}

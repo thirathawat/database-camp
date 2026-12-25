@@ -1,0 +1,29 @@
+.box {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+/* A long choice wraps, so that all of it can be read while the list is closed. */
+.select {
+  display: block;
+  appearance: none;
+  padding-block: var(--space-2);
+  padding-inline-end: var(--space-8);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.arrow {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--space-2);
+  margin-block: auto;
+  color: var(--color-blue);
+  pointer-events: none;
+}
+/* An icon keeps its color in forced colors, where the background can be black. */
+@media (forced-colors: active) {
+  .arrow {
+    color: CanvasText;
+  }
+}

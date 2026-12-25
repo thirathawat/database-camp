@@ -1,0 +1,40 @@
+/* No specificity, so that the size a parent gives always wins. */
+:where(.character) {
+  display: block;
+  width: 7rem;
+  height: auto;
+  flex: none;
+}
+.legs,
+.arms,
+.smile {
+  fill: none;
+  stroke-linecap: round;
+}
+.legs {
+  stroke: var(--color-blue);
+  stroke-width: 9;
+}
+.arms {
+  stroke: var(--color-disk-low);
+  stroke-width: 9;
+}
+.smile {
+  stroke: var(--color-navy);
+  stroke-width: 4;
+}
+.lowDisk {
+  fill: var(--color-disk-low);
+}
+.middleDisk {
+  fill: var(--color-disk-middle);
+}
+.highDisk {
+  fill: var(--color-disk-high);
+}
+.lid {
+  fill: var(--color-disk-lid);
+}
+.face {
+  fill: var(--color-navy);
+}

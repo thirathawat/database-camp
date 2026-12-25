@@ -1,0 +1,62 @@
+{
+  "exams": [
+    {
+      "id": "placement",
+      "kind": "PLACEMENT",
+      "title": "Where to begin",
+      "questionCount": 1,
+      "isOpen": false,
+      "isPassed": false
+    },
+    {
+      "id": "design-exam",
+      "kind": "TOPIC",
+      "topicId": "design",
+      "title": "Design exam",
+      "badgeName": "Designer",
+      "questionCount": 2,
+      "isOpen": true,
+      "isPassed": true
+    },
+    {
+      "id": "keys-exam",
+      "kind": "TOPIC",
+      "topicId": "keys",
+      "title": "Keys exam",
+      "badgeName": "Key keeper",
+      "questionCount": 3,
+      "isOpen": true,
+      "isPassed": false
+    },
+    {
+      "id": "final",
+      "kind": "FINAL",
+      "title": "Final exam",
+      "badgeName": "Graduate",
+      "questionCount": 10,
+      "isOpen": false,
+      "isPassed": false
+    }
+  ],
+  "attempts": [
+    {
+      "id": "attempt-1",
+      "examId": "design-exam",
+      "kind": "TOPIC",
+      "title": "Design exam",
+      "submittedAt": "2026-12-26T03:00:00Z",
+      "correctCount": 1,
+      "questionCount": 2,
+      "isPassed": true
+    },
+    {
+      "id": "attempt-2",
+      "examId": "placement",
+      "kind": "PLACEMENT",
+      "title": "Where to begin",
+      "submittedAt": "2026-12-25T03:00:00Z",
+      "correctCount": 0,
+      "questionCount": 1
+    }
+  ]
+}

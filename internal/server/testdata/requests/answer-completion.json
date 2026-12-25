@@ -1,0 +1,11 @@
+{
+  "answer": {
+    "kind": "COMPLETION",
+    "blanks": [
+      {
+        "id": "key",
+        "text": "primary"
+      }
+    ]
+  }
+}

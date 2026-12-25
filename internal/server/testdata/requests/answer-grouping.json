@@ -1,0 +1,15 @@
+{
+  "answer": {
+    "kind": "GROUPING",
+    "items": [
+      {
+        "item": "Guest",
+        "group": "Entity"
+      },
+      {
+        "item": "Books",
+        "group": "Relationship"
+      }
+    ]
+  }
+}

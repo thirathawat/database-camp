@@ -1,0 +1,28 @@
+{
+  "topics": [
+    {
+      "id": "design",
+      "title": "Design",
+      "summary": "From needs to tables",
+      "isRecommended": false,
+      "lessons": [
+        {
+          "id": "hotel",
+          "title": "Designing a hotel",
+          "activityCount": 7,
+          "completedCount": 0,
+          "hasVideo": true
+        }
+      ],
+      "exam": {
+        "id": "design-exam",
+        "isPassed": false
+      }
+    }
+  ],
+  "nextStep": {
+    "kind": "PLACEMENT_TEST",
+    "id": "placement",
+    "title": "Where to begin"
+  }
+}

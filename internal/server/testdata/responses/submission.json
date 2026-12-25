@@ -1,0 +1,64 @@
+{
+  "id": "submission-1",
+  "diagram": {
+    "tables": [
+      {
+        "name": "guest",
+        "columns": [
+          {
+            "name": "guest_id",
+            "isPrimaryKey": false,
+            "isForeignKey": false
+          },
+          {
+            "name": "first_name",
+            "isPrimaryKey": false,
+            "isForeignKey": false
+          }
+        ]
+      },
+      {
+        "name": "stay",
+        "columns": [
+          {
+            "name": "stay_id",
+            "isPrimaryKey": true,
+            "isForeignKey": false
+          },
+          {
+            "name": "guest_id",
+            "isPrimaryKey": false,
+            "isForeignKey": true
+          }
+        ]
+      },
+      {
+        "name": "room",
+        "columns": [
+          {
+            "name": "room_id",
+            "isPrimaryKey": true,
+            "isForeignKey": false
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "from": "guest",
+        "to": "stay",
+        "cardinality": "ONE_TO_MANY"
+      },
+      {
+        "from": "guest",
+        "to": "room",
+        "cardinality": "MANY_TO_MANY"
+      },
+      {
+        "from": "stay",
+        "to": "room",
+        "cardinality": "ONE_TO_ONE"
+      }
+    ]
+  }
+}

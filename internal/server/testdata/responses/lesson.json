@@ -1,0 +1,211 @@
+{
+  "id": "hotel",
+  "topicId": "design",
+  "topicTitle": "Design",
+  "title": "Designing a hotel",
+  "text": "A **hotel** has guests.",
+  "videoUrl": "https://example.com/hotel",
+  "activities": [
+    {
+      "id": "choice",
+      "title": "Choice",
+      "story": "A small hotel by the sea.",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": true,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "a",
+            "text": "Guest"
+          },
+          {
+            "id": "b",
+            "text": "Room number"
+          }
+        ],
+        "choosesSeveral": false
+      },
+      "hints": [
+        {
+          "id": "choice-1",
+          "cost": 0,
+          "text": "Look for a noun."
+        },
+        {
+          "id": "choice-2",
+          "cost": 20
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "title": "Match",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": true,
+      "exercise": {
+        "kind": "MATCHING",
+        "lefts": [
+          "Attribute",
+          "Relation"
+        ],
+        "rights": [
+          "Column",
+          "Row",
+          "Table"
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "blanks",
+      "title": "Blanks",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": false,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "key",
+            "before": "A",
+            "after": "key identifies a row."
+          }
+        ],
+        "wordBank": [
+          "foreign",
+          "primary"
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "sort",
+      "title": "Sort",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": false,
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          "Entity",
+          "Relationship"
+        ],
+        "items": [
+          "Books",
+          "Guest"
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "depend",
+      "title": "Depend",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": false,
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              "guest_id",
+              ""
+            ],
+            "dependent": ""
+          }
+        ],
+        "wordBank": [
+          "first_name",
+          "room_id",
+          "stay_date"
+        ],
+        "showsGaps": true
+      },
+      "hints": []
+    },
+    {
+      "id": "draw",
+      "title": "Draw",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": false,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "start": {
+          "tables": [
+            {
+              "name": "guest",
+              "columns": [
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "",
+              "columns": [
+                {
+                  "name": "",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "",
+              "to": "",
+              "cardinality": ""
+            }
+          ]
+        },
+        "tables": [
+          "invoice",
+          "stay"
+        ],
+        "columns": [
+          "first_name",
+          "guest_id",
+          "phone",
+          "stay_id"
+        ],
+        "showsGaps": true
+      },
+      "hints": []
+    },
+    {
+      "id": "review",
+      "title": "Review",
+      "story": "",
+      "prompt": "What fits?",
+      "points": 10,
+      "isCompleted": false,
+      "exercise": {
+        "kind": "PEER_REVIEW",
+        "diagramActivityId": "draw"
+      },
+      "hints": []
+    }
+  ]
+}

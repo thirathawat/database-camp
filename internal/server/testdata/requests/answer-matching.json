@@ -1,0 +1,15 @@
+{
+  "answer": {
+    "kind": "MATCHING",
+    "pairs": [
+      {
+        "left": "Relation",
+        "right": "Table"
+      },
+      {
+        "left": "Attribute",
+        "right": ""
+      }
+    ]
+  }
+}

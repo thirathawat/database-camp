@@ -1,0 +1,21 @@
+{
+  "id": "learner-1",
+  "name": "Mint",
+  "points": 30,
+  "rank": 1,
+  "joinedAt": "2026-12-01T03:00:00Z",
+  "badges": [
+    {
+      "examId": "design-exam",
+      "name": "Designer"
+    }
+  ],
+  "topics": [
+    {
+      "id": "design",
+      "title": "Design",
+      "completedCount": 2,
+      "activityCount": 8
+    }
+  ]
+}

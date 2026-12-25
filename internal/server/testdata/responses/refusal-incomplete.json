@@ -1,0 +1,11 @@
+{
+  "error": {
+    "code": "CONTENT_INCOMPLETE",
+    "problems": [
+      {
+        "path": "activities[0].title",
+        "code": "MISSING"
+      }
+    ]
+  }
+}

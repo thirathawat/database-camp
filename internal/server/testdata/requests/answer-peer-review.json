@@ -1,0 +1,16 @@
+{
+  "answer": {
+    "kind": "PEER_REVIEW",
+    "submissionId": "submission-1",
+    "flaws": [
+      "MISSING_TABLE",
+      "EXTRA_TABLE",
+      "MISSING_COLUMN",
+      "EXTRA_COLUMN",
+      "WRONG_KEY",
+      "MISSING_RELATIONSHIP",
+      "EXTRA_RELATIONSHIP",
+      "WRONG_CARDINALITY"
+    ]
+  }
+}

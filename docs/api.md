@@ -12,36 +12,40 @@
 
 ## Samples
 
-| Request                                             | Request body                  | Status and response body                                 |
-| --------------------------------------------------- | ----------------------------- | -------------------------------------------------------- |
-| `POST /accounts`                                    | `register`                    | 201 `account`                                            |
-| `POST /session`                                     | `sign-in`                     | 200 `account`, `admin-account`                           |
-| `DELETE /session`                                   |                               | 204, also without a session                              |
-| `GET /me`                                           |                               | 200 `account`                                            |
-| `PATCH /me`                                         | `rename`                      | 200 `account`                                            |
-| `PUT /me/lesson`                                    | `remember-lesson`             | 204                                                      |
-| `GET /course`                                       |                               | 200 `course`, `course-new`, `course-finished`            |
-| `GET /lessons/{id}`                                 |                               | 200 `lesson`                                             |
-| `POST /activities/{id}/answers`                     | `answer-…`, one for each kind | 200 `answer-right`, `answer-right-again`, `answer-wrong` |
-| `PUT /activities/{id}/hints/{hintId}`               | `open-hint`                   | 200 `hint`                                               |
-| `GET /activities/{id}/submission`                   |                               | 200 `submission`                                         |
-| `GET /exams`                                        |                               | 200 `exams`                                              |
-| `GET /exams/{id}`                                   |                               | 200 `exam`                                               |
-| `PUT /exams/{id}/attempts/{attemptId}`              | `submit-attempt`              | 200 `attempt`, `attempt-placement`                       |
-| `GET /attempts/{id}`                                |                               | 200 `attempt`, `attempt-placement`                       |
-| `GET /learners/{id}`                                |                               | 200 `profile`, `profile-admin`                           |
-| `GET /leaderboard`                                  |                               | 200 `leaderboard`, `leaderboard-admin`                   |
-| `GET /admin/topics`                                 |                               | 200 `admin-topics`; lessons and exams alike              |
-| `POST /admin/topics`                                | `admin-topic`                 | 201 `admin-topic`; lessons and exams alike               |
-| `GET /admin/topics/{id}`                            |                               | 200 `admin-topic`; lessons and exams alike               |
-| `PUT /admin/lessons/{id}`                           | `admin-lesson-change`         | 200 `admin-lesson`; topics and exams alike               |
-| `DELETE /admin/lessons/{id}?revision=3`             |                               | 204; topics and exams alike                              |
-| `PUT /admin/lessons/{id}/publication`               | `admin-publication`           | 200 `admin-lesson`; exams alike                          |
-| `DELETE /admin/lessons/{id}/publication?revision=3` |                               | 200 `admin-lesson`; exams alike                          |
+| Request                                             | Request body                  | Status and response body                                     |
+| --------------------------------------------------- | ----------------------------- | ------------------------------------------------------------ |
+| `POST /accounts`                                    | `register`                    | 201 `account`                                                |
+| `POST /session`                                     | `sign-in`                     | 200 `account`, `admin-account`                               |
+| `DELETE /session`                                   |                               | 204, also without a session                                  |
+| `GET /me`                                           |                               | 200 `account`                                                |
+| `PATCH /me`                                         | `rename`                      | 200 `account`                                                |
+| `PUT /me/lesson`                                    | `remember-lesson`             | 204                                                          |
+| `GET /course`                                       |                               | 200 `course`, `course-new`, `course-exam`, `course-finished` |
+| `GET /lessons/{id}`                                 |                               | 200 `lesson`                                                 |
+| `POST /activities/{id}/answers`                     | `answer-…`, one for each kind | 200 `answer-right`, `answer-right-again`, `answer-wrong`     |
+| `PUT /activities/{id}/hints/{hintId}`               | `open-hint`                   | 200 `hint`                                                   |
+| `GET /activities/{id}/submission`                   |                               | 200 `submission`                                             |
+| `GET /exams`                                        |                               | 200 `exams`                                                  |
+| `GET /exams/{id}`                                   |                               | 200 `exam`                                                   |
+| `PUT /exams/{id}/attempts/{attemptId}`              | `submit-attempt`              | 200 `attempt`, `attempt-placement`                           |
+| `GET /attempts/{id}`                                |                               | 200 `attempt`, `attempt-placement`                           |
+| `GET /learners/{id}`                                |                               | 200 `profile`, `profile-admin`                               |
+| `GET /leaderboard`                                  |                               | 200 `leaderboard`, `leaderboard-admin`                       |
+| `GET /admin/topics`                                 |                               | 200 `admin-topics`; lessons and exams alike                  |
+| `POST /admin/topics`                                | `admin-topic`                 | 201 `admin-topic`; lessons and exams alike                   |
+| `GET /admin/topics/{id}`                            |                               | 200 `admin-topic`; lessons and exams alike                   |
+| `PUT /admin/lessons/{id}`                           | `admin-lesson-change`         | 200 `admin-lesson`; topics and exams alike                   |
+| `DELETE /admin/lessons/{id}?revision=3`             |                               | 204; topics and exams alike                                  |
+| `PUT /admin/lessons/{id}/publication`               | `admin-publication`           | 200 `admin-lesson`; exams alike                              |
+| `DELETE /admin/lessons/{id}/publication?revision=3` |                               | 200 `admin-lesson`; exams alike                              |
 
 `nextStep` in the course is the step that [Design](design.md#next-step) describes: `PLACEMENT_TEST`, `LESSON`, `EXAM` or `PROFILE`. All but the profile have the ID and the title of where it leads.
 
+The attempts in `GET /exams` come newest first.
+
 ## Refusals
+
+`refusal-codes.json` beside the samples lists the codes, and tests on both sides compare theirs with it.
 
 | Status | Code                   | Reason                                                                            |
 | ------ | ---------------------- | --------------------------------------------------------------------------------- |

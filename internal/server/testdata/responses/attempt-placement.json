@@ -1,0 +1,23 @@
+{
+  "id": "attempt-2",
+  "examId": "placement",
+  "kind": "PLACEMENT",
+  "title": "Where to begin",
+  "submittedAt": "2026-12-25T03:00:00Z",
+  "correctCount": 0,
+  "questionCount": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "story": "",
+      "prompt": "What is a table?",
+      "isCorrect": false
+    }
+  ],
+  "recommendedTopics": [
+    {
+      "id": "design",
+      "title": "Design"
+    }
+  ]
+}

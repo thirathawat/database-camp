@@ -1,0 +1,46 @@
+{
+  "answer": {
+    "kind": "DIAGRAM",
+    "diagram": {
+      "tables": [
+        {
+          "name": "guest",
+          "columns": [
+            {
+              "name": "guest_id",
+              "isPrimaryKey": true,
+              "isForeignKey": false
+            },
+            {
+              "name": "first_name",
+              "isPrimaryKey": false,
+              "isForeignKey": false
+            }
+          ]
+        },
+        {
+          "name": "stay",
+          "columns": [
+            {
+              "name": "stay_id",
+              "isPrimaryKey": true,
+              "isForeignKey": false
+            },
+            {
+              "name": "guest_id",
+              "isPrimaryKey": false,
+              "isForeignKey": true
+            }
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "from": "guest",
+          "to": "stay",
+          "cardinality": "ONE_TO_MANY"
+        }
+      ]
+    }
+  }
+}

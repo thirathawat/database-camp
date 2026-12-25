@@ -1,0 +1,42 @@
+{
+  "topics": [
+    {
+      "id": "design",
+      "title": "Design",
+      "summary": "From needs to tables",
+      "isRecommended": true,
+      "lessons": [
+        {
+          "id": "hotel",
+          "title": "Designing a hotel",
+          "activityCount": 7,
+          "completedCount": 2,
+          "hasVideo": true
+        },
+        {
+          "id": "school",
+          "title": "Designing a school",
+          "activityCount": 1,
+          "completedCount": 0,
+          "hasVideo": false
+        }
+      ],
+      "exam": {
+        "id": "design-exam",
+        "isPassed": false
+      }
+    },
+    {
+      "id": "keys",
+      "title": "Keys",
+      "summary": "",
+      "isRecommended": false,
+      "lessons": []
+    }
+  ],
+  "nextStep": {
+    "kind": "LESSON",
+    "id": "hotel",
+    "title": "Designing a hotel"
+  }
+}

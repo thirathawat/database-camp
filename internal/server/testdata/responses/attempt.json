@@ -1,0 +1,27 @@
+{
+  "id": "attempt-1",
+  "examId": "design-exam",
+  "kind": "TOPIC",
+  "title": "Design exam",
+  "submittedAt": "2026-12-26T03:00:00Z",
+  "correctCount": 1,
+  "questionCount": 2,
+  "isPassed": true,
+  "topicId": "design",
+  "badgeName": "Designer",
+  "questions": [
+    {
+      "id": "entity",
+      "story": "",
+      "prompt": "Which one is an entity?",
+      "isCorrect": true
+    },
+    {
+      "id": "terms",
+      "story": "A hotel.",
+      "prompt": "Pair the words.",
+      "isCorrect": false
+    }
+  ],
+  "recommendedTopics": []
+}

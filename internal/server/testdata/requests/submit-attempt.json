@@ -1,0 +1,14 @@
+{
+  "revision": 3,
+  "answers": [
+    {
+      "questionId": "entity",
+      "answer": {
+        "kind": "MULTIPLE_CHOICE",
+        "optionIds": [
+          "a"
+        ]
+      }
+    }
+  ]
+}

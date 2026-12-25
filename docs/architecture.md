@@ -61,15 +61,17 @@ An exercise is a Go interface with one type for each kind. Each type checks its 
 
 ## Data
 
-| Collection    | One document                                                                                                | Indexes                                                                    |
-| ------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `topics`      | A topic with its position, `revision`                                                                       |                                                                            |
-| `lessons`     | A lesson, its activities and its position in the topic, `published`, `wasPublished`, `revision`             | `activities.id` unique where it exists                                     |
-| `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                   | `kind` with `topicId`, unique among published exams                        |
-| `learners`    | Account, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`                       |
-| `sessions`    | Hash of the token, learner, expiry                                                                          | `expiresAt`, which deletes expired sessions                                |
-| `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`   | `learnerId` with `examId`; `learnerId` alone unique for the placement test |
-| `submissions` | Learner, activity, diagram                                                                                  | `activityId` with `learnerId`, unique                                      |
+| Collection    | One document                                                                                                | Indexes                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `topics`      | A topic with its position, `revision`                                                                       |                                                                     |
+| `lessons`     | A lesson, its activities and its position in the topic, `published`, `wasPublished`, `revision`             | `activities.id` unique where it exists                              |
+| `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                   | `kind` with `topicId`, unique among published exams                 |
+| `learners`    | Account, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`                |
+| `sessions`    | Hash of the token, learner, expiry                                                                          | `expiresAt`, which deletes expired sessions                         |
+| `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`   | `learnerId`; `learnerId` with `kind`, unique for the placement test |
+| `submissions` | Learner, activity, diagram                                                                                  | `activityId` with `learnerId`, unique                               |
+
+Field names are in camelCase, as in the API, because content is stored in the form that the admin API reads and writes.
 
 ### Facts that must hold
 

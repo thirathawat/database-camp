@@ -1,0 +1,22 @@
+{
+  "learners": [
+    {
+      "id": "learner-1",
+      "name": "Mint",
+      "points": 30,
+      "rank": 1
+    },
+    {
+      "id": "learner-3",
+      "name": "Ton",
+      "points": 30,
+      "rank": 1
+    },
+    {
+      "id": "learner-4",
+      "name": "Fah",
+      "points": 10,
+      "rank": 3
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "design-exam",
+  "kind": "TOPIC",
+  "title": "Design exam",
+  "instruction": "Answer *every* question.",
+  "badgeName": "Designer",
+  "revision": 3,
+  "questions": [
+    {
+      "id": "entity",
+      "story": "",
+      "prompt": "Which one is an entity?",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "a",
+            "text": "Guest"
+          },
+          {
+            "id": "b",
+            "text": "Room number"
+          }
+        ],
+        "choosesSeveral": false
+      }
+    },
+    {
+      "id": "terms",
+      "story": "A hotel.",
+      "prompt": "Pair the words.",
+      "exercise": {
+        "kind": "MATCHING",
+        "lefts": [
+          "Attribute",
+          "Relation"
+        ],
+        "rights": [
+          "Column",
+          "Row",
+          "Table"
+        ]
+      }
+    }
+  ]
+}

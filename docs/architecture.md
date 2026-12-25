@@ -61,15 +61,15 @@ An exercise is a Go interface with one type for each kind. Each type checks its 
 
 ## Data
 
-| Collection    | One document                                                                                                | Indexes                                                                                     |
-| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `topics`      | Title, summary, position, `revision`                                                                        |                                                                                             |
-| `lessons`     | A lesson and its activities, position in the topic, `published`, `revision`                                 | `topicId`; `activities.id` unique where it exists                                           |
-| `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                   | Published `kind` unique for placement and final; published `topicId` unique where it exists |
-| `learners`    | Account, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`                                        |
-| `sessions`    | Hash of the token, learner, expiry                                                                          | `expiresAt`, which deletes expired sessions                                                 |
-| `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`   | `learnerId` with `examId`; `learnerId` alone unique for the placement test                  |
-| `submissions` | Learner, activity, diagram                                                                                  | `activityId` with `learnerId`, unique                                                       |
+| Collection    | One document                                                                                                | Indexes                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `topics`      | A topic with its position, `revision`                                                                       |                                                                            |
+| `lessons`     | A lesson, its activities and its position in the topic, `published`, `wasPublished`, `revision`             | `activities.id` unique where it exists                                     |
+| `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                   | `kind` with `topicId`, unique among published exams                        |
+| `learners`    | Account, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`                       |
+| `sessions`    | Hash of the token, learner, expiry                                                                          | `expiresAt`, which deletes expired sessions                                |
+| `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`   | `learnerId` with `examId`; `learnerId` alone unique for the placement test |
+| `submissions` | Learner, activity, diagram                                                                                  | `activityId` with `learnerId`, unique                                      |
 
 ### Facts that must hold
 
@@ -85,7 +85,7 @@ MongoDB changes one document atomically. Each rule is kept by one conditional up
 | A write does not undo another admin's write         | Any two of saving, publishing, withdrawing and deleting  | Every one of them applies only where `revision` is the one that was read; all but deleting add one                                                                                              |
 | An earned badge keeps its exam                      | An exam is deleted while an attempt is sent              | The first publication sets `wasPublished` for good; only an exam without it is deleted                                                                                                          |
 | Published content is complete                       | A save and a publication                                 | The same `revision` condition covers the check                                                                                                                                                  |
-| One published exam of each kind and topic           | Two publications                                         | Unique partial indexes                                                                                                                                                                          |
+| One published exam of each kind and topic           | Two publications                                         | Unique partial index                                                                                                                                                                            |
 
 Badges and access to the final exam are worked out from attempts and are not stored, so they cannot disagree with them.
 
@@ -101,7 +101,7 @@ The admin API reads and replaces lessons and exams as whole nested documents in 
 
 ### Starting content
 
-`databasecamp seed` loads the seed files into a database without topics, lessons and exams. When there is any, it stops and changes nothing, so it cannot overwrite the work of admins. It checks every file before it writes the first one. It writes topics and drafts first and publishes last. When writing fails, it removes the topics and drafts it wrote; when publishing fails, it leaves the rest as drafts for an admin to publish. When it finds content at the start, it names it. Accounts are never touched.
+`databasecamp seed` loads the seed files into a database without topics, lessons and exams. When there is any, it stops and changes nothing, so it cannot overwrite the work of admins. It checks every file before it writes the first one. It writes topics and drafts first and publishes last. When writing fails, it removes the topics and drafts it wrote; when publishing fails, it leaves the rest as drafts for an admin to publish. When it finds content at the start, it names it. Run one `seed` at a time: two at once can remove topics or drafts of each other. Accounts are never touched.
 
 ## Security
 
@@ -139,7 +139,7 @@ Paths start with `/api`. A refusal has a status code and `{"error": {"code": "HI
 | `GET /learners/{id}`                   | A profile                                            |
 | `GET /leaderboard`                     | The leaderboard                                      |
 
-Everything except registering and signing in needs a session. The client makes the ID of an attempt before sending it. Sending the same ID again answers with the saved result, so a lost reply never leads to a second attempt. This comes before the checks below, so it also holds after the exam was edited or withdrawn; an ID that belongs to another learner or exam is refused.
+Everything except registering, signing in and signing out needs a session. The client makes the ID of an attempt before sending it. Sending the same ID again answers with the saved result, so a lost reply never leads to a second attempt. This comes before the checks below, so it also holds after the exam was edited or withdrawn; an ID that belongs to another learner or exam is refused.
 
 A new attempt carries the `revision` of the exam that was loaded. Another revision is refused with `EXAM_CHANGED` and the client loads the exam again; an exam that was withdrawn or is closed for the learner answers `EXAM_CLOSED`. When an answer in it does not fit its exercise, the whole attempt is refused with `ANSWER_UNFIT` and the ID of the question. An answer to an activity that does not fit its exercise is refused with `ANSWER_UNFIT` and the client loads the lesson again. Opening a hint carries the cost that was shown; another cost is refused with `HINT_CHANGED`. A hint that is already open is returned before the cost is compared.
 
@@ -155,7 +155,7 @@ No `GET` changes anything a learner can notice, since cross-site protection does
 
 Every `PUT` and `DELETE` carries the `revision` that was read, a `DELETE` in its query. A newer one answers `409 REVISION_CHANGED`.
 
-Samples of every request and response live in `internal/server/testdata`. The server's tests and the client's specs read the same files, so a change on one side fails the tests of the other.
+[API](api.md) has the samples, the conventions and the codes of refusals. Samples of every request and response live in `internal/server/testdata`. The server's tests and the client's specs read the same files, so a change on one side fails the tests of the other.
 
 ## Client
 
@@ -202,4 +202,4 @@ The rest of the client's tools are those of undercover-club.
 
 ## Progress
 
-Nothing here is finished. `internal/course` holds a first version of grading that predates this design and will be replaced.
+`internal/course` is done. Everything else is being built.

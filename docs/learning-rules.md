@@ -97,7 +97,7 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 
 ## Accounts
 
-- Anyone can register with a name, an email address and a password of at least 8 characters and at most 72 bytes. The address is not verified.
+- Anyone can register with a name of at most 40 characters, an email address and a password of at least 8 characters and at most 72 bytes. The address is not verified.
 - An email address belongs to one account, whatever its letter case.
 - An account is a learner or an admin. Registering always creates a learner; someone with access to the server appoints admins.
 - A session ends about seven days after its last use, or when the person signs out.
@@ -110,24 +110,25 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 - Saving a published document changes it for learners at once, so it must be complete too.
 - When two admins edit the same document, the second one to save is refused and has to load it again.
 - An admin gives each activity, question and hint an ID. Two in one document cannot share an ID, not even in a draft, and no two lessons share the ID of an activity. An ID is never used again for something else, because the progress of learners refers to it.
-- Topics have no draft state. Learners see a topic once it has a published lesson or exam.
+- Topics have no draft state, so a topic is always complete. Learners see one once it has a published lesson or exam.
 - A topic cannot be deleted while a lesson, an exam or a question of the placement test refers to it. If its deletion and a new reference happen at the same moment, learners do not see what refers to the missing topic.
 - An exam that was published once can be withdrawn but not deleted, and it keeps its kind, its topic and a badge. It gets another topic only when its own no longer exists. Badges that learners earned therefore always have something to show.
 
 ### Complete content
 
-| Content                | Needs                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Lesson                 | An existing topic, a title, a text and at least one activity                                                                       |
-| Video link of a lesson | An `https` address, when there is one                                                                                              |
-| Activity               | A title, a question, points above zero and a complete exercise. The story is optional                                              |
-| Hint                   | A text and a cost of zero or more                                                                                                  |
-| Exam                   | A title, an instruction and at least one question                                                                                  |
-| Topic exam             | An existing topic and a badge with a name                                                                                          |
-| Final exam             | A badge with a name                                                                                                                |
-| Placement test         | An existing topic for each question                                                                                                |
-| Exercise               | A question that can be answered: a solution that is not empty, uses only its word bank and given parts, and leaves something to do |
-| Peer review            | An earlier diagram activity in the lesson and at least one sample diagram, each with an ID                                         |
+| Content                | Needs                                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Topic                  | A title                                                                                                                                      |
+| Lesson                 | An existing topic, a title, a text and at least one activity                                                                                 |
+| Video link of a lesson | An `https` address, when there is one                                                                                                        |
+| Activity               | A title, a question, points above zero and a complete exercise. The story is optional                                                        |
+| Hint                   | A text and a cost of zero or more                                                                                                            |
+| Exam                   | A title, an instruction and at least one question                                                                                            |
+| Topic exam             | An existing topic and a badge with a name                                                                                                    |
+| Final exam             | A badge with a name                                                                                                                          |
+| Placement test         | An existing topic for each question. It has no badge. Other exams have no topics for questions, and only a topic exam has a topic of its own |
+| Exercise               | A question that can be answered: a solution that is not empty, uses only its word bank and given parts, and leaves something to do           |
+| Peer review            | An earlier diagram activity in the lesson and at least one sample diagram, each with an ID                                                   |
 
 ## Not included
 

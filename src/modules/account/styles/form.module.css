@@ -1,0 +1,11 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  /* A long word, as in an address, must not widen the form. */
+  overflow-wrap: anywhere;
+}
+
+.submit {
+  width: 100%;
+}

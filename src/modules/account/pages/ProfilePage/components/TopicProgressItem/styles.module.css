@@ -1,0 +1,16 @@
+.topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Goes below the disks when large text leaves no room beside them. */
+.topic > div {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.disks {
+  width: 2.5rem;
+}

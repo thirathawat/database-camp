@@ -1,0 +1,100 @@
+import { CircleAlert } from 'lucide-react';
+import { useRef, type SubmitEvent } from 'react';
+import Button from 'common/components/Button';
+import TextField from 'common/components/TextField';
+import RequestFailure from 'modules/account/components/RequestFailure';
+import useFieldErrors from 'modules/account/hooks/useFieldErrors';
+import useRequest from 'modules/api/hooks/useRequest';
+import * as accountLocales from 'modules/account/locales';
+import formStyles from 'modules/account/styles/form.module.css';
+import { RefusalCode } from 'modules/api/constants';
+import signIn from 'modules/api/services/signIn';
+import type { SignInParams } from 'modules/api/services/signIn/types';
+import * as locales from './locales';
+import styles from './styles.module.css';
+
+export default function SignInForm() {
+  const { isSending, problem, send } = useRequest();
+  const formRef = useRef<HTMLFormElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const { errorOf, showMistakes } = useFieldErrors<keyof SignInParams>({
+    formRef,
+  });
+  const isRefused = problem?.code === RefusalCode.CredentialsWrong;
+
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const credentials = {
+      email: String(data.get('email')),
+      password: String(data.get('password')),
+    };
+    const found = {
+      email: credentials.email.trim()
+        ? undefined
+        : accountLocales.EMAIL_MISSING,
+      password: credentials.password
+        ? undefined
+        : accountLocales.PASSWORD_MISSING,
+    };
+    if (showMistakes(found)) {
+      return;
+    }
+    const failure = await send(() => signIn(credentials));
+    const password = passwordRef.current;
+    if (failure?.code === RefusalCode.CredentialsWrong && password) {
+      password.value = '';
+      password.focus();
+    }
+  };
+
+  const handleRetry = () => {
+    submitRef.current?.focus();
+    formRef.current?.requestSubmit();
+  };
+
+  return (
+    <form
+      className={formStyles.form}
+      ref={formRef}
+      noValidate
+      onSubmit={handleSubmit}
+    >
+      <TextField
+        label={accountLocales.EMAIL}
+        name="email"
+        type="email"
+        autoComplete="username"
+        readOnly={isSending}
+        errorMessage={errorOf('email')}
+      />
+      <TextField
+        ref={passwordRef}
+        label={accountLocales.PASSWORD}
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        readOnly={isSending}
+        errorMessage={errorOf('password')}
+      />
+      {isRefused && (
+        <p className={styles.refusal} role="alert">
+          <CircleAlert aria-hidden="true" />
+          {accountLocales.CREDENTIALS_WRONG}
+        </p>
+      )}
+      <Button
+        className={formStyles.submit}
+        ref={submitRef}
+        type="submit"
+        workingLabel={isSending ? locales.SENDING : undefined}
+      >
+        {accountLocales.SIGN_IN}
+      </Button>
+      {problem && !isRefused && (
+        <RequestFailure code={problem.code} onRetry={handleRetry} />
+      )}
+    </form>
+  );
+}

@@ -1,0 +1,28 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.ownRank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-control);
+}
+
+.ownRank strong {
+  font-size: var(--font-size-title);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}

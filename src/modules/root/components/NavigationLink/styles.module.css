@@ -1,0 +1,57 @@
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: var(--control-height);
+  padding-block: var(--space-1);
+  border-radius: var(--radius-choice);
+  color: var(--color-navy);
+  font-family: var(--font-control);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* An icon stays its size with larger text, so that the bar stays low. */
+.item > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.label {
+  max-width: 100%;
+  border-block-end: 3px solid transparent;
+  overflow-wrap: anywhere;
+}
+
+.item[aria-current] {
+  background: var(--color-sky);
+  color: var(--color-blue);
+  font-weight: 500;
+}
+
+.item[aria-current] .label {
+  border-block-end-color: currentcolor;
+}
+
+@media (min-width: 60rem) {
+  .item {
+    flex-direction: row;
+    gap: var(--space-2);
+    padding-inline: var(--space-4);
+    border-radius: var(--radius-pill);
+    font-size: var(--font-size-body);
+  }
+}
+
+/* The label of the current place keeps its bar; transparent would be drawn. */
+@media (forced-colors: active) {
+  .label {
+    border-block-end-color: Canvas;
+  }
+}

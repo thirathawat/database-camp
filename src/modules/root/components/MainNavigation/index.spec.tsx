@@ -1,0 +1,69 @@
+import { render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it, vi } from 'vitest';
+
+describe('<MainNavigation />', async () => {
+  const useHeightSpy = vi.fn();
+  vi.doMock('./hooks/useNavigationHeightProperty', () => ({
+    default: useHeightSpy,
+  }));
+
+  const { default: MainNavigation } = await import('.');
+
+  const renderAt = (path: string) =>
+    render(<MainNavigation learnerId="learner-1" />, {
+      wrapper: ({ children }) => (
+        <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
+      ),
+    });
+
+  const navigation = () => screen.getByRole('navigation', { name: 'เมนูหลัก' });
+  const places = () => within(navigation()).getAllByRole('link');
+
+  describe('normal behavior', () => {
+    describe('display', () => {
+      it('should hold the four places', () => {
+        renderAt('/nowhere');
+
+        expect(
+          places().map((link) => [link.textContent, link.getAttribute('href')]),
+        ).toEqual([
+          ['คอร์สเรียน', '/course'],
+          ['แบบทดสอบ', '/exams'],
+          ['อันดับ', '/leaderboard'],
+          ['โปรไฟล์', '/learners/learner-1'],
+        ]);
+      });
+
+      it('should measure the navigation', () => {
+        renderAt('/course');
+
+        expect(useHeightSpy.mock.calls[0]?.[0].current).toBe(navigation());
+      });
+    });
+  });
+
+  describe.each`
+    path                                | marked        | current
+    ${'/lessons/design-1'}              | ${'คอร์สเรียน'} | ${'true'}
+    ${'/lessons/design-1/activities/a'} | ${'คอร์สเรียน'} | ${'true'}
+    ${'/exams/design-exam'}             | ${'แบบทดสอบ'} | ${'true'}
+    ${'/attempts/attempt-1'}            | ${'แบบทดสอบ'} | ${'true'}
+    ${'/learners/learner-1'}            | ${'โปรไฟล์'}   | ${'page'}
+  `('path = $path', ({ path, marked, current }) => {
+    describe('display', () => {
+      it('should mark only the place that holds the page', () => {
+        renderAt(path);
+
+        expect(
+          places()
+            .filter((link) => link.hasAttribute('aria-current'))
+            .map((link) => [
+              link.textContent,
+              link.getAttribute('aria-current'),
+            ]),
+        ).toEqual([[marked, current]]);
+      });
+    });
+  });
+});

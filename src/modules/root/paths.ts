@@ -1,0 +1,14 @@
+/** Every address of the site, as docs/design.md lists them. */
+export enum SitePath {
+  Welcome = '/',
+  SignIn = '/login',
+  Register = '/register',
+  Course = '/course',
+  Lesson = '/lessons/:lessonId',
+  Activity = '/lessons/:lessonId/activities/:activityId',
+  Exams = '/exams',
+  Exam = '/exams/:examId',
+  Result = '/attempts/:attemptId',
+  Leaderboard = '/leaderboard',
+  Profile = '/learners/:learnerId',
+}

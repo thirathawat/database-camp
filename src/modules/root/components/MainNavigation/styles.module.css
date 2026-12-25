@@ -1,0 +1,27 @@
+/*
+ * At the bottom below 60rem. The columns wrap into two rows when large text no
+ * longer fits four beside each other.
+ */
+.navigation {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-block-start: 1px solid var(--color-line);
+  background: var(--color-white);
+}
+
+@media (min-width: 60rem) {
+  .navigation {
+    position: static;
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}

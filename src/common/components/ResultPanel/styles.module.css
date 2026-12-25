@@ -1,0 +1,37 @@
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-part);
+  font-weight: 600;
+}
+.right {
+  background: var(--color-sky);
+}
+.wrong,
+.ungraded {
+  background: var(--color-wrong-surface);
+  color: var(--color-wrong);
+}
+.character {
+  width: 3rem;
+}
+.icon {
+  flex: none;
+}
+.right .icon {
+  color: var(--color-right);
+}
+/* Goes below the pictures rather than breaking words when there is no room. */
+.words {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+}

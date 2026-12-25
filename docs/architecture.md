@@ -113,7 +113,7 @@ The admin API reads and replaces lessons and exams as whole nested documents in 
 - **Privacy:** an email address is returned only to its owner. Registering does tell that an address is taken, which cannot be avoided without sending email. A submission is shown without its author.
 - **Markdown** in lessons and questions cannot contain HTML.
 
-There is no limit on sign-in attempts. Add one before the server is reachable from the internet.
+There is no limit on sign-in attempts. There is also none on how many attempts at an exam a learner saves, and the course, exam and profile pages read all of them with the text of their questions: 10,000 attempts take about 0.1 s for each page. Settle both before the server is reachable from the internet.
 
 ## API
 
@@ -178,16 +178,16 @@ src/testUtils    builders and setup for the specs
 
 ## Tests
 
-| Where                 | Proves                                                                    |
-| --------------------- | ------------------------------------------------------------------------- |
-| `internal/course`     | Completeness, grading and what a learner may see, for each kind           |
-| `internal/learner`    | Every learner rule, with storage in memory                                |
-| `internal/mongodb`    | Against a real MongoDB: queries, indexes and the competing requests above |
-| `internal/server`     | Status codes, cookies, roles, limits and the shared samples               |
-| `src/**/index.spec.*` | One script at a time, with its collaborators replaced                     |
-| `e2e`                 | The built app with a real database, from registering to the final exam    |
+| Where                 | Proves                                                                       |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `internal/course`     | Completeness, grading and what a learner may see, for each kind              |
+| `internal/learner`    | Every learner rule, with storage in memory                                   |
+| `internal/mongodb`    | Against a real MongoDB: queries, indexes and the competing requests above    |
+| `internal/server`     | Status codes, cookies, roles, limits and the shared samples                  |
+| `src/**/index.spec.*` | One script at a time, with its collaborators replaced, except pure functions |
+| `e2e`                 | The built app with a real database, from registering to the final exam       |
 
-A rule's edge cases belong to `course` or `learner`. Tests against MongoDB each use a database of their own, so they can run at the same time.
+A rule's edge cases belong to `course` or `learner`. Tests against MongoDB each use a database of their own, so they can run at the same time. The specs of `modules/api` that read the shared samples replace `fetch` and not the decoding, which is what the samples test.
 
 ## Dependencies
 

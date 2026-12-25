@@ -33,7 +33,7 @@ Leaderboard                  /leaderboard
 Profile                      /learners/{id}
 ```
 
-- **Main navigation:** คอร์สเรียน, แบบทดสอบ, อันดับ and โปรไฟล์. It sits at the bottom below `60rem` and at the top from there, always with text beside the icon. The learner's points stand at the top right.
+- **Main navigation:** คอร์สเรียน, แบบทดสอบ, อันดับ and โปรไฟล์. It sits at the bottom below `60rem` and at the top from there, always with text and an icon. The learner's points stand at the top right.
 - **Lesson and activity:** a list of the lesson's steps, with the reading first, takes the place of a second menu. Completed activities have a check mark. The reading has none, because the site does not record it. A link leads back to the course.
 - **Exam:** the main navigation is hidden while answering, so that the questions have the whole screen. A visible control leaves the exam, and so does the Back button of the browser. The answers stay.
 - **Signed out:** a page that needs an account leads to signing in or registering, and then to that page.

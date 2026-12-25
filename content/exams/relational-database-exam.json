@@ -83,7 +83,7 @@
     {
       "id": "car-keys",
       "topicId": "",
-      "story": "ตาราง car มี car_id, plate_no, color และ owner_id โดย car_id และ plate_no ไม่ซ้ำกัน ร้านเลือก car_id เป็นคีย์หลัก และ owner_id อ้างถึงตาราง owner",
+      "story": "ตาราง car มี car_id, plate_no, color และ owner_id โดย car_id และ plate_no ไม่ซ้ำกัน ร้านเลือก car_id เป็น Primary key และ owner_id อ้างถึงตาราง owner",
       "prompt": "จับคู่คอลัมน์หรือชุดคอลัมน์กับชนิดของคีย์",
       "exercise": {
         "kind": "MATCHING",
@@ -148,7 +148,7 @@
       "id": "term-groups",
       "topicId": "",
       "story": "",
-      "prompt": "แยกคำว่าแต่ละคำนับหรือหมายถึงแนวไหนของตาราง",
+      "prompt": "แยกว่าแต่ละคำเกี่ยวกับคอลัมน์หรือแถวของตาราง",
       "exercise": {
         "kind": "GROUPING",
         "groups": [

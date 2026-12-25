@@ -58,7 +58,7 @@ Changes in the other recovered activities:
 ## What a person still has to review
 
 - **Thai wording:** all of it was written without a second reader.
-- **Facts against what is taught:** the order of steps in top-down and bottom-up design, the parts of the three data dictionaries and the reading of multiplicity follow the common textbook form (Connolly and Begg), from memory. Compare them with the course's own source if there is one.
+- **Facts against what is taught:** definitions, keys, dependencies, normal forms and multiplicity were compared with published university slides, most of them based on Connolly and Begg, and every marked answer was worked out again. The book itself was not at hand. Compare the order of steps in top-down and bottom-up design and the parts of the three data dictionaries with the course's own source if there is one.
 - **Occurrence:** in that book, the Occurrence of an entity in the data dictionary links it to other entities. Ours follows the first version of the course, where it is how or when the entity occurs and links to other entities belong to the relationship dictionary. The lesson `entity-and-relationship-dictionary` and the question `not-in-entity-dictionary` depend on this.
 - **One right answer:** read each diagram and dependency story as a learner and look for a second reasonable design, especially the multi-branch hotel, the library loan and the clinic.
 - **Difficulty and points:** points (10 to 50) and hint costs are estimates. No learner has tried the exercises.

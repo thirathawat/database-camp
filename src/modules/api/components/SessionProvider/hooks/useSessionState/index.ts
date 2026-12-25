@@ -20,8 +20,15 @@ export default function useSessionState(): Session {
 
   useEffect(() => {
     const controller = new AbortController();
+    const showFailure = (isRetrying: boolean) =>
+      setSession({
+        status: SessionStatus.Failed,
+        retry: handleRetry,
+        isRetrying,
+      });
+    // NOTE: The failure stays meanwhile, and with it the button that was pressed.
     const handleRetry = () => {
-      setSession(LOADING);
+      showFailure(true);
       setRetryCount((count) => count + 1);
     };
     const handleChange = (change: SessionChange) => {
@@ -38,7 +45,7 @@ export default function useSessionState(): Session {
     };
     const handleFailure = () => {
       if (!controller.signal.aborted) {
-        setSession({ status: SessionStatus.Failed, retry: handleRetry });
+        showFailure(false);
       }
     };
     const unsubscribe = sessionChannel.subscribe(handleChange);

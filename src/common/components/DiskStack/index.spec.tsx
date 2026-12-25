@@ -1,12 +1,8 @@
 import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import type { DiskProps } from './components/Disk/types';
+import { describe, expect, it } from 'vitest';
+import diskStyles from './components/Disk/styles.module.css';
 
 describe('<DiskStack />', async () => {
-  const DiskSpy = vi.fn<(props: DiskProps) => ReactNode>(() => null);
-  vi.doMock('./components/Disk', () => ({ default: DiskSpy }));
-
   const { default: DiskStack } = await import('.');
 
   describe.each`
@@ -18,11 +14,18 @@ describe('<DiskStack />', async () => {
   `('filledCount = $filledCount', ({ filledCount, filled }) => {
     describe('display', () => {
       it('should fill that many of three disks from the bottom', () => {
-        render(<DiskStack filledCount={filledCount} />);
+        const { container } = render(<DiskStack filledCount={filledCount} />);
 
-        const disks = DiskSpy.mock.calls.map(([props]) => props);
-        expect(disks.map((disk) => disk.top)).toEqual([50, 30, 10]);
-        expect(disks.map((disk) => disk.isFilled)).toEqual(filled);
+        const disks = [...container.querySelectorAll('g')];
+        const tops = disks.map((disk) =>
+          disk.querySelector('ellipse')?.getAttribute('cy'),
+        );
+        expect(tops).toEqual(['50', '30', '10']);
+        expect(
+          disks.map((disk) =>
+            disk.classList.contains(diskStyles.filled as string),
+          ),
+        ).toEqual(filled);
       });
     });
   });

@@ -1,0 +1,10 @@
+/* Orange marks an earned badge; the icon on it is navy, which can be seen. */
+.medal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border-radius: 50%;
+  background: var(--color-orange);
+}

@@ -1,12 +1,8 @@
 import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import type { DiskStackProps } from 'common/components/DiskStack/types';
+import { describe, expect, it } from 'vitest';
+import diskStyles from 'common/components/DiskStack/components/Disk/styles.module.css';
 
 describe('<ProgressDisks />', async () => {
-  const DiskStackSpy = vi.fn<(props: DiskStackProps) => ReactNode>(() => null);
-  vi.doMock('common/components/DiskStack', () => ({ default: DiskStackSpy }));
-
   const { default: ProgressDisks } = await import('.');
 
   describe.each`
@@ -23,9 +19,13 @@ describe('<ProgressDisks />', async () => {
   `('$condition', ({ doneCount, totalCount, filledCount }) => {
     describe('display', () => {
       it('should fill the disks that the progress earns', () => {
-        render(<ProgressDisks doneCount={doneCount} totalCount={totalCount} />);
+        const { container } = render(
+          <ProgressDisks doneCount={doneCount} totalCount={totalCount} />,
+        );
 
-        expect(DiskStackSpy.mock.lastCall?.[0].filledCount).toBe(filledCount);
+        expect(
+          container.getElementsByClassName(diskStyles.filled as string),
+        ).toHaveLength(filledCount);
       });
     });
   });

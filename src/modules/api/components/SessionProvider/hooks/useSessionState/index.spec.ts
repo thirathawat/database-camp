@@ -100,15 +100,42 @@ describe('useSessionState()', async () => {
       const failed = result.current;
       stubReply({ body: account });
 
+      expect(failed).toMatchObject({ isRetrying: false });
+
       act(() => {
         if (failed.status === SessionStatus.Failed) {
           failed.retry();
         }
       });
 
-      expect(result.current).toStrictEqual({ status: SessionStatus.Loading });
+      expect(result.current).toMatchObject({
+        status: SessionStatus.Failed,
+        isRetrying: true,
+      });
       await waitFor(() =>
         expect(result.current.status).toBe(SessionStatus.SignedIn),
+      );
+    });
+
+    it('should be done retrying when it fails again', async () => {
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('down')));
+      const { result } = renderHook(() => useSessionState());
+      await waitFor(() =>
+        expect(result.current.status).toBe(SessionStatus.Failed),
+      );
+      const failed = result.current;
+
+      act(() => {
+        if (failed.status === SessionStatus.Failed) {
+          failed.retry();
+        }
+      });
+
+      await waitFor(() =>
+        expect(result.current).toMatchObject({
+          status: SessionStatus.Failed,
+          isRetrying: false,
+        }),
       );
     });
   });

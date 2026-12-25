@@ -1,22 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ButtonProps } from 'common/components/Button/types';
 import type { UseModalDialogReturn } from './hooks/useModalDialog/types';
 
 describe('<Dialog />', async () => {
   const onCloseSpy = vi.fn<() => void>();
   const useModalDialogSpy = vi.fn<() => UseModalDialogReturn>();
-  const ButtonSpy = vi.fn<(props: ButtonProps) => ReactNode>(
-    ({ children, onClick }) => (
-      <button type="button" onClick={onClick}>
-        {children}
-      </button>
-    ),
-  );
   vi.doMock('./hooks/useModalDialog', () => ({ default: useModalDialogSpy }));
-  vi.doMock('common/components/Button', () => ({ default: ButtonSpy }));
 
   const { default: Dialog } = await import('.');
 

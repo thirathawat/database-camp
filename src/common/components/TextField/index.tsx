@@ -10,13 +10,15 @@ export default function TextField({
   errorMessage,
   id,
   label,
+  rule,
   ...props
 }: TextFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
+  const ruleId = `${inputId}-rule`;
   const hasError = Boolean(errorMessage);
-  const descriptionIds = [describedBy, hasError && errorId]
+  const descriptionIds = [describedBy, rule && ruleId, hasError && errorId]
     .filter(Boolean)
     .join(' ');
 
@@ -36,6 +38,11 @@ export default function TextField({
         <p className={styles.error} id={errorId}>
           <CircleAlert size={20} aria-hidden="true" />
           {errorMessage}
+        </p>
+      )}
+      {rule && (
+        <p className={styles.rule} id={ruleId}>
+          {rule}
         </p>
       )}
     </div>

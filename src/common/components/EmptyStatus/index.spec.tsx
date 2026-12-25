@@ -1,21 +1,19 @@
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import type { CharacterProps } from 'common/components/Character/types';
+import { describe, expect, it } from 'vitest';
+import characterStyles from 'common/components/Character/styles.module.css';
 
 describe('<EmptyStatus />', async () => {
-  const CharacterSpy = vi.fn<(props: CharacterProps) => ReactNode>(() => null);
-  vi.doMock('common/components/Character', () => ({ default: CharacterSpy }));
-
   const { default: EmptyStatus } = await import('.');
 
   describe('normal behavior', () => {
     describe('display', () => {
       it('should show its words beside the smiling character', () => {
-        render(<EmptyStatus>ยังไม่มีบทเรียน</EmptyStatus>);
+        const { container } = render(<EmptyStatus>ยังไม่มีบทเรียน</EmptyStatus>);
 
         expect(screen.getByText('ยังไม่มีบทเรียน')).toBeDefined();
-        expect(CharacterSpy.mock.lastCall?.[0].mood).toBe('smile');
+        expect(
+          container.getElementsByClassName(characterStyles.smile as string),
+        ).toHaveLength(1);
       });
     });
   });

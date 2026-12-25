@@ -100,15 +100,37 @@ describe('useResource()', async () => {
       });
     });
 
-    it('should be loading again, then ready, when tried again', async () => {
+    it('should stay failed while it loads again, then be ready', async () => {
       const { result, resolve, reject, reload } = renderResource();
       await reject(0, noReply);
+      expect(result.current).toMatchObject({ isReloading: false });
 
       reload();
 
-      expect(result.current).toStrictEqual({ status: ResourceStatus.Loading });
+      expect(result.current).toMatchObject({
+        status: ResourceStatus.Failed,
+        problem: { code: LocalProblemCode.NoReply },
+        isReloading: true,
+      });
       await resolve(1, hotel);
-      expect(result.current).toMatchObject({ data: hotel });
+      expect(result.current).toMatchObject({
+        status: ResourceStatus.Ready,
+        data: hotel,
+        isReloading: false,
+      });
+    });
+
+    it('should be done loading when it fails again', async () => {
+      const { result, reject, reload } = renderResource();
+      await reject(0, noReply);
+      reload();
+
+      await reject(1, noReply);
+
+      expect(result.current).toMatchObject({
+        status: ResourceStatus.Failed,
+        isReloading: false,
+      });
     });
 
     it('should be not found when there is nothing to load', async () => {
@@ -141,7 +163,7 @@ describe('useResource()', async () => {
     });
 
     it('should keep the data and name the problem when that fails', async () => {
-      const { result, reject, reload } = await renderReady();
+      const { result, reject } = await renderReady();
 
       await reject(1, noReply);
 
@@ -150,9 +172,26 @@ describe('useResource()', async () => {
         data: hotel,
         reloadProblem: { code: LocalProblemCode.NoReply },
       });
+      expect(result.current).toMatchObject({ isReloading: false });
+    });
+
+    it('should keep the problem until the next load is over', async () => {
+      const { result, resolve, reject, reload } = await renderReady();
+      await reject(1, noReply);
+
       reload();
+
+      expect(result.current).toMatchObject({
+        data: hotel,
+        reloadProblem: { code: LocalProblemCode.NoReply },
+        isReloading: true,
+      });
+      await resolve(2, school);
       expect(result.current).toHaveProperty('reloadProblem', undefined);
-      expect(result.current).toMatchObject({ data: hotel });
+      expect(result.current).toMatchObject({
+        data: school,
+        isReloading: false,
+      });
     });
 
     it('should be not found when it is gone meanwhile', async () => {
@@ -165,6 +204,15 @@ describe('useResource()', async () => {
   });
 
   describe('key changes', () => {
+    it('should be loading, not failed, for another key', async () => {
+      const { result, rerender, reject } = renderResource();
+      await reject(0, noReply);
+
+      rerender({ lessonId: 'school' });
+
+      expect(result.current).toStrictEqual({ status: ResourceStatus.Loading });
+    });
+
     it('should cancel the previous load and drop its late reply', async () => {
       const { result, rerender, loadSpy, resolve } = renderResource();
 

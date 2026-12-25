@@ -1,14 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { createRef } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import type { CharacterProps } from 'common/components/Character/types';
+import { describe, expect, it } from 'vitest';
+import characterStyles from 'common/components/Character/styles.module.css';
 import { ResultKind } from './constants';
 
 describe('<ResultPanel />', async () => {
-  vi.doMock('common/components/Character', () => ({
-    default: ({ mood }: CharacterProps) => <span data-mood={mood} />,
-  }));
-
   const { default: ResultPanel } = await import('.');
   const { default: styles } = await import('./styles.module.css');
 
@@ -28,11 +24,11 @@ describe('<ResultPanel />', async () => {
   });
 
   describe.each`
-    kind          | icon              | mood
-    ${'right'}    | ${'circle-check'} | ${'smile'}
-    ${'wrong'}    | ${'circle-x'}     | ${'think'}
-    ${'ungraded'} | ${'circle-alert'} | ${undefined}
-  `('kind = $kind', ({ kind, icon, mood }) => {
+    kind          | icon              | characterCount | smileCount
+    ${'right'}    | ${'circle-check'} | ${1}           | ${1}
+    ${'wrong'}    | ${'circle-x'}     | ${1}           | ${0}
+    ${'ungraded'} | ${'circle-alert'} | ${0}           | ${0}
+  `('kind = $kind', ({ kind, icon, characterCount, smileCount }) => {
     describe('display', () => {
       it('should show the words with an icon and the look of the kind', () => {
         const ref = createRef<HTMLParagraphElement>();
@@ -45,12 +41,14 @@ describe('<ResultPanel />', async () => {
         const panel = screen.getByText('ผลของคำตอบ').parentElement;
         expect(panel).toBe(ref.current);
         expect(panel?.classList).toContain(styles[kind]);
-        const picture = panel?.querySelector('svg');
-        expect(picture?.classList).toContain(`lucide-${icon}`);
+        const picture = panel?.querySelector(`.lucide-${icon}`);
         expect(picture?.getAttribute('aria-hidden')).toBe('true');
         expect(
-          panel?.querySelector('[data-mood]')?.getAttribute('data-mood'),
-        ).toBe(mood);
+          panel?.getElementsByClassName(characterStyles.character as string),
+        ).toHaveLength(characterCount);
+        expect(
+          panel?.getElementsByClassName(characterStyles.smile as string),
+        ).toHaveLength(smileCount);
       });
 
       it('should be able to take the focus without being a tab stop', () => {

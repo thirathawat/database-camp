@@ -93,7 +93,7 @@ export type SessionChange =
 /** Who is using the app. */
 export type Session =
   | { status: SessionStatus.Loading }
-  | { status: SessionStatus.Failed; retry: () => void }
+  | { status: SessionStatus.Failed; retry: () => void; isRetrying: boolean }
   | {
       status: SessionStatus.SignedOut;
       /** The person signed out here, rather than the session having ended. */

@@ -1,16 +1,7 @@
 import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import type { ScrollableTableProps } from './components/ScrollableTable/types';
+import { describe, expect, it } from 'vitest';
 
 describe('<Markdown />', async () => {
-  const ScrollableTableSpy = vi.fn<(props: ScrollableTableProps) => ReactNode>(
-    ({ children }) => <table>{children}</table>,
-  );
-  vi.doMock('./components/ScrollableTable', () => ({
-    default: ScrollableTableSpy,
-  }));
-
   const { default: Markdown } = await import('.');
 
   describe('normal behavior', () => {
@@ -33,7 +24,11 @@ describe('<Markdown />', async () => {
           screen.getByRole('columnheader', { name: 'name' }),
         ).toBeDefined();
         expect(screen.getByRole('cell', { name: 'a' })).toBeDefined();
-        expect(ScrollableTableSpy).toHaveBeenCalledOnce();
+        expect(
+          screen
+            .getByRole('region', { name: 'ตาราง' })
+            .contains(screen.getByRole('table')),
+        ).toBe(true);
       });
 
       it('should keep HTML as text rather than make elements of it', () => {

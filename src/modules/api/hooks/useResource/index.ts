@@ -4,7 +4,8 @@ import getProblem from 'modules/api/utils/getProblem';
 import type { Outcome, Resource, UseResourceParams } from './types';
 
 /**
- * Loads one resource for a page, and loads it again on request.
+ * Loads one resource for a page, and loads it again on request. What the last
+ * load ended with stays until the next one is over, with `isReloading` beside it.
  *
  * @example
  * ```ts
@@ -29,7 +30,7 @@ export default function useResource<Data extends object>({
     const controller = new AbortController();
     const handleData = (data: Data) => {
       if (!controller.signal.aborted) {
-        setOutcome({ key, data });
+        setOutcome({ key, data, reloadCount });
       }
     };
     const handleFailure = (error: unknown) => {
@@ -40,22 +41,18 @@ export default function useResource<Data extends object>({
         key,
         data: previous?.data,
         problem: getProblem(error),
+        reloadCount,
       }));
     };
     loadLatest(controller.signal).then(handleData, handleFailure);
     return () => controller.abort();
   }, [key, reloadCount]);
 
-  const reload = () => {
-    setOutcome(
-      (previous) =>
-        previous?.data && { key: previous.key, data: previous.data },
-    );
-    setReloadCount((count) => count + 1);
-  };
+  const reload = () => setReloadCount((count) => count + 1);
 
   if (outcome?.key === key) {
     const { data, problem } = outcome;
+    const isReloading = outcome.reloadCount !== reloadCount;
     if (problem?.code === RefusalCode.NotFound) {
       return { status: ResourceStatus.NotFound };
     }
@@ -65,10 +62,11 @@ export default function useResource<Data extends object>({
         data,
         reloadProblem: problem,
         reload,
+        isReloading,
       };
     }
     if (problem) {
-      return { status: ResourceStatus.Failed, problem, reload };
+      return { status: ResourceStatus.Failed, problem, reload, isReloading };
     }
   }
   return { status: ResourceStatus.Loading };

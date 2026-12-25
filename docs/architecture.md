@@ -2,7 +2,7 @@
 
 One Go server answers the JSON API and delivers the built web client. MongoDB keeps the content and the learners. [Learning rules](learning-rules.md) defines the terms and the rules used here.
 
-This is the design the rewrite follows. [Progress](#progress) lists what exists.
+This describes the parts of Database Camp, what each may know, and the rules that keep its data right.
 
 ```mermaid
 flowchart LR
@@ -159,6 +159,8 @@ Every `PUT` and `DELETE` carries the `revision` that was read, a `DELETE` in its
 
 [API](api.md) has the samples, the conventions and the codes of refusals. Samples of every request and response live in `internal/server/testdata`. The server's tests and the client's specs read the same files, so a change on one side fails the tests of the other.
 
+The limits of a name and a password, the length of the leaderboard and the mark that passes an exam are the exception: the client repeats them from [learning rules](learning-rules.md) for its texts and its early checks, and no test compares them. Whoever changes one in the server changes it in `src/modules/account` or, for the pass mark, in `src/modules/exam` too.
+
 ## Client
 
 The client follows the structure of undercover-club: React, TypeScript, Vite, CSS Modules, and Valibot for every response.
@@ -180,14 +182,14 @@ src/testUtils    builders and setup for the specs
 
 ## Tests
 
-| Where                 | Proves                                                                       |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `internal/course`     | Completeness, grading and what a learner may see, for each kind              |
-| `internal/learner`    | Every learner rule, with storage in memory                                   |
-| `internal/mongodb`    | Against a real MongoDB: queries, indexes and the competing requests above    |
-| `internal/server`     | Status codes, cookies, roles, limits and the shared samples                  |
-| `src/**/index.spec.*` | One script at a time, with its collaborators replaced, except pure functions |
-| `e2e`                 | The built app with a real database, from registering to the final exam       |
+| Where                 | Proves                                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `internal/course`     | Completeness, grading and what a learner may see, for each kind                                                                                                 |
+| `internal/learner`    | Every learner rule, with storage in memory                                                                                                                      |
+| `internal/mongodb`    | Against a real MongoDB: queries, indexes and the competing requests above                                                                                       |
+| `internal/server`     | Status codes, cookies, roles, limits and the shared samples                                                                                                     |
+| `src/**/index.spec.*` | One script at a time. Pure functions and presentational children stay real; collaborators that send requests, keep state of the site or own a flow are replaced |
+| `e2e`                 | The built app with a real database, from registering to the final exam                                                                                          |
 
 A rule's edge cases belong to `course` or `learner`. Tests against MongoDB each use a database of their own, so they can run at the same time. The specs of `modules/api` that read the shared samples replace `fetch` and not the decoding, which is what the samples test.
 
@@ -201,7 +203,3 @@ A rule's edge cases belong to `course` or `learner`. Tests against MongoDB each 
 | `react-router`                    | Lessons, exams and profiles need addresses that can be shared |
 
 The rest of the client's tools are those of undercover-club.
-
-## Progress
-
-`internal/course` is done. Everything else is being built.

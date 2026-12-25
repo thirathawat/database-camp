@@ -69,4 +69,52 @@ describe('<TextField />', async () => {
       });
     });
   });
+
+  describe('field has a rule', () => {
+    describe('display', () => {
+      it('should be described by the rule', () => {
+        render(<TextField label="ชื่อ" rule="ไม่เกิน 40 ตัวอักษร" />);
+
+        const input = screen.getByRole('textbox', {
+          name: 'ชื่อ',
+          description: 'ไม่เกิน 40 ตัวอักษร',
+        });
+        expect(input.getAttribute('rule')).toBeNull();
+      });
+
+      it('should put label, box, error and rule in that order', () => {
+        render(<TextField label="ชื่อ" rule="ไม่เกิน 40" errorMessage="กรอกชื่อ" />);
+
+        const parts = screen.getByRole('textbox').parentElement?.children;
+        expect(
+          Array.from(parts ?? [], (part) => [part.tagName, part.textContent]),
+        ).toEqual([
+          ['LABEL', 'ชื่อ'],
+          ['INPUT', ''],
+          ['P', 'กรอกชื่อ'],
+          ['P', 'ไม่เกิน 40'],
+        ]);
+      });
+
+      it('should be described by the given note, the rule and the error', () => {
+        render(
+          <>
+            <TextField
+              label="ชื่อ"
+              aria-describedby="note"
+              rule="ไม่เกิน 40"
+              errorMessage="กรอกชื่อ"
+            />
+            <p id="note">ผู้อื่นเห็นได้</p>
+          </>,
+        );
+
+        expect(
+          screen.getByRole('textbox', {
+            description: 'ผู้อื่นเห็นได้ ไม่เกิน 40 กรอกชื่อ',
+          }),
+        ).toBeDefined();
+      });
+    });
+  });
 });

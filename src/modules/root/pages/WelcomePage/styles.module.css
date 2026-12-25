@@ -1,0 +1,47 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+  padding: var(--space-8) var(--space-4) var(--space-4);
+}
+.pitch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-5);
+  padding-inline: var(--space-2);
+}
+/* Each phrase of the title stays on a line of its own when it fits. */
+.phrase {
+  display: inline-block;
+}
+.promise {
+  max-width: 30rem;
+  font-size: var(--font-size-reading);
+}
+/* Leaves the options room for a column name on the smallest screens. */
+@media (width <= 22rem) {
+  .hero {
+    padding-inline: var(--space-2);
+    padding-block-end: var(--space-2);
+  }
+}
+@media (min-width: 60rem) {
+  .page {
+    gap: var(--space-12);
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: var(--space-12);
+    padding: var(--space-12);
+  }
+  .pitch {
+    padding-inline: 0;
+  }
+}

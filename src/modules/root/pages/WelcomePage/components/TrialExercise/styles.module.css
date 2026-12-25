@@ -1,0 +1,31 @@
+.trial {
+  display: flex;
+  flex-direction: column;
+}
+/* Looks over the upper edge of the panel. */
+.peek {
+  z-index: 1;
+  align-self: flex-end;
+  width: 5.75rem;
+  max-width: 40%;
+  margin: 0 var(--space-5) -11px 0;
+}
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+/* The region has to be there before a result. Out of the flow, an empty one
+   takes no gap. */
+.feedback:empty {
+  position: absolute;
+}
+.note {
+  color: var(--color-muted);
+}
+@media (min-width: 60rem) {
+  .peek {
+    width: 7rem;
+    margin-inline-end: var(--space-8);
+  }
+}

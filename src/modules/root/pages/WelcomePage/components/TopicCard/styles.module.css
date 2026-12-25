@@ -1,0 +1,8 @@
+/* The cards of a row are as high as the highest of them. */
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.summary {
+  color: var(--color-muted);
+}

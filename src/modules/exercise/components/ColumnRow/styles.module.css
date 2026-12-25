@@ -1,0 +1,19 @@
+/* The keys move below their column when there is no room beside it. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.name,
+.given {
+  flex: 1 1 8.5em;
+  min-width: 0;
+}
+.keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}

@@ -1,0 +1,16 @@
+.table > rect {
+  fill: var(--color-sky);
+}
+.table > text {
+  fill: var(--color-navy);
+  font-family: var(--font-control);
+  font-weight: 500;
+}
+@media (forced-colors: active) {
+  .table > rect {
+    stroke: CanvasText;
+  }
+  .table > text {
+    fill: CanvasText;
+  }
+}

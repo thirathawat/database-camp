@@ -1,0 +1,7 @@
+.picture {
+  min-width: 0;
+}
+.picture > svg {
+  display: block;
+  margin-inline: auto;
+}

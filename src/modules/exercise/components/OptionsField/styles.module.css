@@ -1,0 +1,14 @@
+.options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  margin-block-end: var(--space-3);
+  padding: 0;
+  color: var(--color-muted);
+}

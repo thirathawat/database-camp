@@ -1,0 +1,5 @@
+.field,
+.given {
+  flex: 1 1 11rem;
+  min-width: 0;
+}

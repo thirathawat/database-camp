@@ -1,0 +1,12 @@
+.link {
+  fill: none;
+  stroke: var(--color-blue);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (forced-colors: active) {
+  .link {
+    stroke: CanvasText;
+  }
+}

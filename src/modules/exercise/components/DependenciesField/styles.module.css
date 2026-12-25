@@ -1,0 +1,11 @@
+.dependencies {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+/* With large text on a narrow screen the word breaks, not the layout. */
+.dependencies > button {
+  justify-self: start;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

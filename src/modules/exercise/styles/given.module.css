@@ -1,0 +1,6 @@
+/* A part that the exercise gives is written out where a list would be. */
+.given {
+  padding-inline: var(--space-3);
+  font-family: var(--font-control);
+  overflow-wrap: anywhere;
+}

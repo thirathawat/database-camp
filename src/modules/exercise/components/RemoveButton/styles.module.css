@@ -1,0 +1,7 @@
+/* The type selector wins over the padding of the shared button. */
+button.remove {
+  flex: none;
+  width: var(--control-height);
+  min-height: var(--control-height);
+  padding: 0 0 var(--space-1);
+}

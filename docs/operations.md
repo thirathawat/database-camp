@@ -1,0 +1,124 @@
+# Operations
+
+One process serves the built client, the API under `/api` and a health check. Everything it has to remember is in MongoDB, so it can be restarted at any time.
+
+## Run with Docker
+
+1. Build the image:
+
+   ```sh
+   docker build --tag database-camp .
+   ```
+
+2. Load the starting content into an empty database, once:
+
+   ```sh
+   docker run --rm --env MONGODB_URI=mongodb://host.docker.internal:27017 database-camp seed
+   ```
+
+3. Start the site:
+
+   ```sh
+   docker run --rm --publish 8080:8080 --env MONGODB_URI=mongodb://host.docker.internal:27017 --env ALLOW_HTTP=true database-camp
+   ```
+
+4. Open <http://localhost:8080>.
+
+`host.docker.internal` is the computer that runs Docker Desktop or Rancher Desktop. On Linux, give the address of the database instead. `ALLOW_HTTP` is only for trying the site without HTTPS.
+
+## Run without Docker
+
+You need the Node.js and Go versions of the [quick start](../README.md#quick-start).
+
+1. Install the packages and build the client into `dist`:
+
+   ```sh
+   npm ci && npm run build
+   ```
+
+2. Build the server:
+
+   ```sh
+   go build -trimpath -o bin/databasecamp ./cmd/databasecamp
+   ```
+
+3. Start it from the project folder:
+
+   ```sh
+   ./bin/databasecamp
+   ```
+
+The server prints its address once it answers requests.
+
+## Configuration
+
+| Variable           | Default                     | Purpose                                                    |
+| ------------------ | --------------------------- | ---------------------------------------------------------- |
+| `PORT`             | `8080`                      | Port the server listens on                                 |
+| `WEB_DIR`          | `dist`                      | Folder of the built client                                 |
+| `MONGODB_URI`      | `mongodb://127.0.0.1:27017` | Address of the database, with its user and password        |
+| `MONGODB_DATABASE` | `databasecamp`              | Name of the database                                       |
+| `ALLOW_HTTP`       | `false`                     | `true` lets browsers keep the session cookie without HTTPS |
+
+The commands `seed` and `admin` read the same variables.
+
+## Appoint an admin
+
+Admins write the content through the API. There is no page for them.
+
+1. Register on the site with the address of the person.
+2. Make that account an admin:
+
+   ```sh
+   ./bin/databasecamp admin person@example.com
+   ```
+
+   With Docker:
+
+   ```sh
+   docker run --rm --env MONGODB_URI=mongodb://host.docker.internal:27017 database-camp admin person@example.com
+   ```
+
+The change counts from the person's next request. [Learning rules](learning-rules.md#admins) says what an admin can do. No command takes the role away again.
+
+## Change the content
+
+The files in `content` only fill an empty database. After that, content is changed through the [API](api.md). This example changes the title of a topic; run it against your own address.
+
+1. Sign in, which keeps the session in the file `cookies`:
+
+   ```sh
+   curl --cookie-jar cookies --json '{"email":"person@example.com","password":"the password"}' http://localhost:8080/api/session
+   ```
+
+2. Read the topic with its `revision`:
+
+   ```sh
+   curl --cookie cookies http://localhost:8080/api/admin/topics/er-model
+   ```
+
+3. Send the whole content back with the change and that revision:
+
+   ```sh
+   curl --cookie cookies --request PUT --json '{"revision":1,"content":{"title":"ER Model เบื้องต้น","summary":"วาดภาพข้อมูลด้วย Entity, Attribute และความสัมพันธ์ ก่อนลงมือสร้างตารางจริง","position":2}}' http://localhost:8080/api/admin/topics/er-model
+   ```
+
+A saved change of a published lesson or exam is visible at once. An exam that somebody is answering then refuses the old answers and offers the new questions. [Learning rules](learning-rules.md) says what may still change once learners have used it.
+
+## Put it behind HTTPS
+
+The server speaks plain HTTP, so a public deployment needs a reverse proxy that terminates HTTPS and keeps the original `Host` header. Leave `ALLOW_HTTP` unset.
+
+Before the site is reachable from the internet, also settle the limits that the server lacks: on sign-in attempts and on attempts at an exam. [Architecture](architecture.md#security) describes both.
+
+## Check health
+
+`GET /healthz` answers `204` while the server can reach MongoDB and `503` while it cannot, which it can take 10 seconds to find out. It does not check that the client was built or that there is content.
+
+## Restart, release and back up
+
+On `SIGTERM` or an interrupt, the server stops accepting requests and waits up to five seconds for those in progress. Learners stay signed in through a restart.
+
+Release the client and the server together. A learner with the page open may have to reload it.
+
+All data is in the one database. Back it up with `mongodump`, and before a release that changes how something is stored.

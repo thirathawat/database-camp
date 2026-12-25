@@ -11,7 +11,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "dev:server": "go run ./cmd/databasecamp"
+    "dev:server": "ALLOW_HTTP=true go run ./cmd/databasecamp"
   },
   "engines": {
     "node": "^24.15.0 || >=26"

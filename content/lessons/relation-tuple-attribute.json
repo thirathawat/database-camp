@@ -1,0 +1,136 @@
+{
+  "topicId": "relational-database",
+  "title": "ส่วนประกอบของตาราง",
+  "text": "## ตารางคือ Relation\n\nRelational Database เก็บข้อมูลเป็นตาราง ในทางทฤษฎีเรียกตารางว่า **Relation** ตัวอย่างนี้คือ Relation ชื่อ `member`\n\n| member_id | first_name | level |\n| --- | --- | --- |\n| M01 | มานี | ทอง |\n| M02 | ปิติ | เงิน |\n| M03 | ชูใจ | ทอง |\n\n## ชื่อเรียกส่วนต่าง ๆ\n\n| คำ | ความหมาย | ในตัวอย่าง |\n| --- | --- | --- |\n| Relation | ตารางทั้งตาราง | `member` |\n| Attribute | คอลัมน์ หรือคุณสมบัติหนึ่งอย่าง | `first_name` |\n| Tuple | แถวหนึ่งแถว หรือข้อมูลหนึ่งรายการ | M02, ปิติ, เงิน |\n| Domain | ชุดค่าที่ Attribute หนึ่งรับได้ | `level` รับได้แค่ เงิน หรือ ทอง |\n| Degree | จำนวน Attribute ของ Relation | 3 |\n| Cardinality | จำนวน Tuple ของ Relation | 3 |\n\nจำง่าย ๆ ว่า Degree นับคอลัมน์ ส่วน Cardinality นับแถว Degree เปลี่ยนเมื่อแก้โครงสร้างตาราง แต่ Cardinality เปลี่ยนทุกครั้งที่เพิ่มหรือลบข้อมูล\n\nคำว่า Cardinality ยังใช้อีกความหมายหนึ่งตอนพูดถึงความสัมพันธ์ระหว่างตาราง ซึ่งจะเรียนในหัวข้อ ER Model\n\n## โครงสร้างกับข้อมูล\n\nส่วนหัวของตาราง คือชื่อ Relation และชื่อ Attribute ทั้งหมด เป็นโครงสร้าง ออกแบบครั้งเดียวและเปลี่ยนไม่บ่อย ส่วน Tuple คือข้อมูลที่เพิ่มเข้ามาและหายไปทุกวัน\n\n## กฎของ Relation\n\n- ในฐานข้อมูลเดียวกัน ชื่อ Relation ต้องไม่ซ้ำกัน\n- ใน Relation เดียวกัน ชื่อ Attribute ต้องไม่ซ้ำกัน\n- หนึ่งช่อง (แถวตัดกับคอลัมน์) เก็บค่าเดียว\n- ค่าใน Attribute เดียวกันต้องมาจาก Domain เดียวกัน เช่น คอลัมน์ราคาไม่ควรมีคำว่า \"ถูกมาก\"\n- ลำดับของ Tuple และลำดับของ Attribute ไม่มีความหมาย สลับกันแล้วยังเป็น Relation เดิม\n- ไม่มี Tuple ที่เหมือนกันทุกค่าสองแถว\n\nภาษา SQL ยอมให้ตารางที่ไม่มีคีย์มีแถวซ้ำกันได้ ซึ่งผิดจากทฤษฎี การกำหนดคีย์จึงสำคัญ จะเรียนในบทถัดไป\n",
+  "videoUrl": "",
+  "position": 2,
+  "activities": [
+    {
+      "id": "name-the-parts",
+      "title": "เรียกชื่อให้ถูก",
+      "story": "ห้องสมุดมีตาราง book ที่มีคอลัมน์ book_id, title, author_name และ year เก็บหนังสือไว้ 120 เล่ม",
+      "prompt": "จับคู่สิ่งที่เห็นกับคำในทฤษฎี",
+      "points": 20,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "ตาราง book ทั้งตาราง",
+            "right": "Relation"
+          },
+          {
+            "left": "คอลัมน์ title",
+            "right": "Attribute"
+          },
+          {
+            "left": "ข้อมูลของหนังสือหนึ่งเล่ม",
+            "right": "Tuple"
+          },
+          {
+            "left": "จำนวน 4 คอลัมน์",
+            "right": "Degree"
+          },
+          {
+            "left": "จำนวน 120 แถว",
+            "right": "Cardinality"
+          }
+        ],
+        "decoys": ["Domain"]
+      },
+      "hints": [
+        {
+          "id": "name-the-parts-count-what",
+          "text": "มีสองคำที่เป็นตัวเลข คำหนึ่งนับคอลัมน์ อีกคำนับแถว",
+          "cost": 0
+        },
+        {
+          "id": "name-the-parts-degree",
+          "text": "Degree คือจำนวน Attribute",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "table-rules",
+      "title": "กฎของตาราง",
+      "story": "",
+      "prompt": "เติมคำให้ประโยคถูกต้อง",
+      "points": 20,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "domain",
+            "before": "ค่าใน Attribute เดียวกันต้องมาจาก",
+            "after": "เดียวกัน",
+            "text": "Domain"
+          },
+          {
+            "id": "tuple",
+            "before": "แถวหนึ่งแถวใน Relation เรียกว่า",
+            "after": "",
+            "text": "Tuple"
+          },
+          {
+            "id": "degree",
+            "before": "จำนวน Attribute ของ Relation เรียกว่า",
+            "after": "",
+            "text": "Degree"
+          }
+        ],
+        "decoys": ["Cardinality", "Relation", "Attribute"]
+      },
+      "hints": [
+        {
+          "id": "table-rules-table",
+          "text": "ดูตารางชื่อเรียกส่วนต่าง ๆ ในบทเรียน",
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "id": "which-is-a-relation",
+      "title": "ตารางไหนผิดกฎ",
+      "story": "คุณแกนร่างตารางเมนูของร้านกาแฟ แล้วอยากให้ตรงตามกฎของ Relation",
+      "prompt": "เลือกทุกข้อที่ผิดกฎของ Relation",
+      "points": 20,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "two-price-columns",
+            "text": "มีคอลัมน์ชื่อ price สองคอลัมน์",
+            "isCorrect": true
+          },
+          {
+            "id": "two-sizes-in-cell",
+            "text": "ช่องขนาดแก้วของลาเต้เขียนว่า \"S, M, L\"",
+            "isCorrect": true
+          },
+          {
+            "id": "rows-unsorted",
+            "text": "แถวไม่ได้เรียงตามตัวอักษร",
+            "isCorrect": false
+          },
+          {
+            "id": "name-column-last",
+            "text": "คอลัมน์ชื่อเมนูอยู่ขวาสุด",
+            "isCorrect": false
+          },
+          {
+            "id": "same-price",
+            "text": "เมนูสองอย่างราคาเท่ากัน",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "which-is-a-relation-order",
+          "text": "ลำดับของแถวและคอลัมน์ไม่มีความหมาย",
+          "cost": 5
+        }
+      ]
+    }
+  ]
+}

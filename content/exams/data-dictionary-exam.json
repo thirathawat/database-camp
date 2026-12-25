@@ -1,0 +1,181 @@
+{
+  "kind": "TOPIC",
+  "topicId": "data-dictionary",
+  "title": "แบบทดสอบท้ายหัวข้อ Data Dictionary",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "ผู้จัดทำเอกสาร"
+  },
+  "questions": [
+    {
+      "id": "three-dictionaries",
+      "topicId": "",
+      "story": "",
+      "prompt": "จับคู่คำถามกับพจนานุกรมที่ตอบได้",
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "คอลัมน์ price เก็บทศนิยมกี่ตำแหน่ง",
+            "right": "Attribute Data Dictionary"
+          },
+          {
+            "left": "ลูกค้าหนึ่งคนมีได้กี่ออเดอร์",
+            "right": "Relationship Data Dictionary"
+          },
+          {
+            "left": "คำว่า member ในระบบนี้หมายถึงใคร",
+            "right": "Entity Data Dictionary"
+          }
+        ],
+        "decoys": []
+      }
+    },
+    {
+      "id": "alias-field",
+      "topicId": "",
+      "story": "",
+      "prompt": "ในระบบหอพัก พนักงานเรียก tenant ว่า \"ลูกหอ\" ควรจดคำนี้ในช่องใด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "alias",
+            "text": "Alias",
+            "isCorrect": true
+          },
+          {
+            "id": "data-type",
+            "text": "Data type",
+            "isCorrect": false
+          },
+          {
+            "id": "multiplicity",
+            "text": "Multiplicity",
+            "isCorrect": false
+          },
+          {
+            "id": "default",
+            "text": "Default",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-relationship-row",
+      "topicId": "",
+      "story": "Relationship Data Dictionary เขียนว่า member 1..1, ยืม, 0..* loan",
+      "prompt": "จากแถวนี้ ข้อใดถูกต้อง",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "member-many-loans",
+            "text": "สมาชิกหนึ่งคนอาจยังไม่เคยยืมเลยก็ได้",
+            "isCorrect": true
+          },
+          {
+            "id": "loan-one-member",
+            "text": "การยืมหนึ่งครั้งมีสมาชิกคนเดียว",
+            "isCorrect": true
+          },
+          {
+            "id": "loan-many-members",
+            "text": "การยืมหนึ่งครั้งมีสมาชิกหลายคนได้",
+            "isCorrect": false
+          },
+          {
+            "id": "member-must-borrow",
+            "text": "สมาชิกทุกคนต้องมีการยืมอย่างน้อยหนึ่งครั้ง",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "postcode-type",
+      "topicId": "",
+      "story": "",
+      "prompt": "รหัสไปรษณีย์ควรเก็บด้วยชนิดใด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "char",
+            "text": "CHAR(5)",
+            "isCorrect": true
+          },
+          {
+            "id": "int",
+            "text": "INT",
+            "isCorrect": false
+          },
+          {
+            "id": "date",
+            "text": "DATE",
+            "isCorrect": false
+          },
+          {
+            "id": "float",
+            "text": "FLOAT",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "attribute-rows",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมชื่อช่องของ Attribute Data Dictionary",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "data-type",
+            "before": "DATE และ INT เป็นค่าของช่อง",
+            "after": "",
+            "text": "Data type"
+          },
+          {
+            "id": "nullable",
+            "before": "การบอกว่าคอลัมน์ปล่อยว่างได้หรือไม่อยู่ในช่อง",
+            "after": "",
+            "text": "Null"
+          },
+          {
+            "id": "default",
+            "before": "ค่าที่ใส่ให้เมื่อไม่ได้ระบุอยู่ในช่อง",
+            "after": "",
+            "text": "Default"
+          }
+        ],
+        "decoys": ["Alias", "Multiplicity"]
+      }
+    },
+    {
+      "id": "sort-dictionary-entries",
+      "topicId": "",
+      "story": "",
+      "prompt": "แยกข้อความที่จดไว้ว่าอยู่ในพจนานุกรมแบบใด",
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Entity",
+            "items": ["room คือห้องที่เปิดให้เช่า", "booking เกิดเมื่อลูกค้ากดจอง"]
+          },
+          {
+            "name": "Relationship",
+            "items": ["guest 1..1 จอง 0..* booking"]
+          },
+          {
+            "name": "Attribute",
+            "items": ["room.price เป็น DECIMAL(10,2)", "guest.email ปล่อยว่างได้"]
+          }
+        ]
+      }
+    }
+  ]
+}

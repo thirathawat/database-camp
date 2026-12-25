@@ -1,0 +1,190 @@
+{
+  "kind": "TOPIC",
+  "topicId": "functional-dependency",
+  "title": "แบบทดสอบท้ายหัวข้อ Functional Dependency",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "นักวิเคราะห์ Dependency"
+  },
+  "questions": [
+    {
+      "id": "book-dependencies",
+      "topicId": "",
+      "story": "ร้านหนังสือเก็บ isbn (หนังสือแต่ละเรื่องไม่ซ้ำกัน), title (ซ้ำได้), publisher_id (สำนักพิมพ์แต่ละแห่งไม่ซ้ำกัน) และ publisher_name (ซ้ำได้) หนังสือหนึ่ง isbn มีสำนักพิมพ์เดียว สำนักพิมพ์หนึ่งมีหนังสือได้หลาย isbn",
+      "prompt": "เติม dependency โดยตรงให้ครบ โดยใช้ตัวกำหนดที่เล็กที่สุด",
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "isbn",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "title",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "isbn",
+                "isGiven": true
+              }
+            ],
+            "dependent": {
+              "text": "publisher_id",
+              "isGiven": false
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "publisher_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "publisher_name",
+              "isGiven": true
+            }
+          }
+        ],
+        "decoys": ["title_length"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "seat-dependency",
+      "topicId": "",
+      "story": "โรงหนังขายตั๋ว แต่ละรอบฉาย (showtime_id) ใช้เลขที่นั่ง (seat_no) ชุดเดียวกัน ที่นั่งหนึ่งในรอบหนึ่งมีตั๋ว (ticket_id) ได้ใบเดียว",
+      "prompt": "เติมตัวกำหนดให้ถูกต้อง",
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "showtime_id",
+                "isGiven": false
+              },
+              {
+                "text": "seat_no",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "ticket_id",
+              "isGiven": true
+            }
+          }
+        ],
+        "decoys": ["price", "movie_name"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "not-a-dependency",
+      "topicId": "",
+      "story": "ตาราง hotel มี hotel_id (ไม่ซ้ำ), hotel_name (ซ้ำได้) และ city (หลายโรงแรมอยู่เมืองเดียวกันได้)",
+      "prompt": "เลือกทุกข้อที่ไม่จำเป็นต้องจริง",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "city-to-hotel",
+            "text": "city → hotel_id",
+            "isCorrect": true
+          },
+          {
+            "id": "name-to-hotel",
+            "text": "hotel_name → hotel_id",
+            "isCorrect": true
+          },
+          {
+            "id": "hotel-to-city",
+            "text": "hotel_id → city",
+            "isCorrect": false
+          },
+          {
+            "id": "hotel-to-name",
+            "text": "hotel_id → hotel_name",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "kind-of-dependency",
+      "topicId": "",
+      "story": "ตาราง attendance มี Primary key เป็น (class_id, student_id) และมี dependency ว่า class_id, student_id → class_name โดย class_id กำหนด class_name",
+      "prompt": "dependency นี้เป็นชนิดใด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "partial",
+            "text": "Partial",
+            "isCorrect": true
+          },
+          {
+            "id": "full",
+            "text": "Full",
+            "isCorrect": false
+          },
+          {
+            "id": "transitive",
+            "text": "Transitive",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain-terms",
+      "topicId": "",
+      "story": "พัสดุแต่ละชิ้นอยู่ในโซนเดียว และโซน (zone_id) กำหนดค่าส่ง (zone_fee)",
+      "prompt": "จับคู่ dependency กับชนิด ในตาราง parcel ที่มี parcel_no เป็น Primary key",
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "parcel_no → zone_id",
+            "right": "โดยตรง"
+          },
+          {
+            "left": "parcel_no → zone_fee",
+            "right": "Transitive"
+          }
+        ],
+        "decoys": ["Partial"]
+      }
+    },
+    {
+      "id": "determinant-words",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "determinant",
+            "before": "ใน X → Y เรียก X ว่า",
+            "after": "",
+            "text": "ตัวกำหนด"
+          },
+          {
+            "id": "same",
+            "before": "ถ้าสองแถวมีค่า X เท่ากัน ค่า Y ต้อง",
+            "after": "",
+            "text": "เท่ากัน"
+          }
+        ],
+        "decoys": ["ต่างกัน", "คีย์นอก", "ว่าง"]
+      }
+    }
+  ]
+}

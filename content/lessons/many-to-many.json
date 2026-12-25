@@ -1,0 +1,451 @@
+{
+  "topicId": "database-design",
+  "title": "ตารางกลางของ Many to Many",
+  "text": "## ปัญหาของ Many to Many\n\nนักเรียนหนึ่งคนอยู่ได้หลายชมรม และชมรมหนึ่งมีนักเรียนหลายคน ตารางจริงเก็บเรื่องนี้ด้วย Foreign key ตัวเดียวไม่ได้\n\n- ใส่ `club_id` ใน `student` ได้ชมรมเดียวต่อคน\n- ใส่ `student_id` ใน `club` ได้นักเรียนคนเดียวต่อชมรม\n- ใส่รหัสหลายตัวในช่องเดียว เช่น \"C1,C3\" ผิดกฎหนึ่งช่องหนึ่งค่า และค้นหายาก\n\n## ตารางกลาง\n\nในการออกแบบระดับตารางจริง (physical design) ให้สร้าง **ตารางกลาง** ที่มี Foreign key ไปทั้งสองฝั่ง ความสัมพันธ์ M:N หนึ่งเส้นจึงกลายเป็น One to Many สองเส้น\n\n| ตาราง | คอลัมน์ |\n| --- | --- |\n| `student` | `student_id` (PK), `full_name` |\n| `club` | `club_id` (PK), `club_name` |\n| `club_member` | `student_id` (PK, FK), `club_id` (PK, FK), `joined_at` |\n\n`student` หนึ่งต่อหลาย `club_member` และ `club` หนึ่งต่อหลาย `club_member`\n\nข้อมูลที่เป็นของ \"คู่\" เช่น วันที่เข้าชมรม อยู่ในตารางกลาง\n\n## Primary key ของตารางกลาง\n\n- ถ้าคู่เดิมเกิดได้ครั้งเดียว ใช้ Foreign key ทั้งสองร่วมกันเป็น Primary key ได้ คอลัมน์นั้นจึงเป็นทั้ง PK และ FK\n- ถ้าคู่เดิมเกิดซ้ำได้ เช่น ลูกค้าคนเดิมเช่ารถคันเดิมหลายครั้ง ใช้แค่คู่นั้นเป็น Primary key ไม่ได้ วิธีที่ใช้บ่อยคือให้รายการมีรหัสของตัวเอง เช่น `rental_id` แล้วให้สองคอลัมน์ที่อ้างถึงเป็น FK เฉย ๆ\n\n## ตัวอย่างข้อมูลในตารางกลาง\n\n| student_id | club_id | joined_at |\n| --- | --- | --- |\n| S1 | C1 | 2026-05-10 |\n| S1 | C3 | 2026-06-01 |\n| S2 | C1 | 2026-05-12 |\n\nS1 อยู่สองชมรม และ C1 มีสมาชิกสองคน โดยทุกช่องยังเก็บค่าเดียว\n\n## ระดับของแผนภาพ\n\nในแผนภาพเชิงแนวคิด (conceptual) การลากเส้น M:N ตรง ๆ ไม่ผิด แต่เมื่อโจทย์ขอแบบที่จะสร้างเป็นตารางจริง ต้องมีตารางกลางเสมอ\n",
+  "videoUrl": "",
+  "position": 3,
+  "activities": [
+    {
+      "id": "library-loan-table",
+      "title": "เพิ่มตารางการยืม",
+      "story": "ห้องสมุดชุมชนมีตาราง member (สมาชิก) และ book (หนังสือแต่ละเล่ม) อยู่แล้ว\n\n- สมาชิกหนึ่งคนยืมหนังสือได้หลายเล่ม และหนังสือเล่มหนึ่งถูกยืมได้หลายคนในเวลาต่างกัน คนเดิมยืมเล่มเดิมซ้ำได้\n- ให้เก็บการยืมในตาราง loan: loan_id (ระบุการยืม), member_id (อ้างถึงสมาชิก), book_id (อ้างถึงหนังสือ), borrowed_at (วันยืม), returned_at (วันคืน)",
+      "prompt": "ออกแบบระดับตารางจริง: เพิ่มตาราง loan พร้อมคีย์และความสัมพันธ์ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "points": 40,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "member",
+              "columns": [
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "phone",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "book",
+              "columns": [
+                {
+                  "name": "book_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "title",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "author_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "loan",
+              "columns": [
+                {
+                  "name": "loan_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "book_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "borrowed_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "returned_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "member",
+              "to": "loan",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "book",
+              "to": "loan",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "member",
+              "columns": [
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "phone",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "book",
+              "columns": [
+                {
+                  "name": "book_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "title",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "author_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": ["author", "member_book"],
+        "decoyColumns": ["book_ids", "loan_count"],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "library-loan-table-two-lines",
+          "text": "ตารางกลางมีความสัมพันธ์กับทั้งสองตาราง",
+          "cost": 0
+        },
+        {
+          "id": "library-loan-table-key",
+          "text": "คนเดิมยืมเล่มเดิมซ้ำได้ ดังนั้นคู่ member_id กับ book_id ระบุการยืมไม่ได้",
+          "cost": 10
+        }
+      ]
+    },
+    {
+      "id": "review-library-design",
+      "title": "ตรวจงานออกแบบห้องสมุด",
+      "story": "ห้องสมุดชุมชนมีตาราง member (สมาชิก) และ book (หนังสือแต่ละเล่ม) อยู่แล้ว\n\n- สมาชิกหนึ่งคนยืมหนังสือได้หลายเล่ม และหนังสือเล่มหนึ่งถูกยืมได้หลายคนในเวลาต่างกัน คนเดิมยืมเล่มเดิมซ้ำได้\n- ให้เก็บการยืมในตาราง loan: loan_id (ระบุการยืม), member_id (อ้างถึงสมาชิก), book_id (อ้างถึงหนังสือ), borrowed_at (วันยืม), returned_at (วันคืน)\n\nแผนภาพต้องเป็นระดับตารางจริง",
+      "prompt": "ตรวจแผนภาพนี้ แล้วเลือกข้อผิดพลาดให้ครบ ถ้าขาดหรือเกินทั้งตาราง ให้นับแค่ตาราง ไม่ต้องนับคอลัมน์และความสัมพันธ์ของตารางนั้นอีก แต่ยังต้องตรวจคอลัมน์ของตารางอื่นตามปกติ ถ้าเชื่อมสองตารางที่ไม่ควรเชื่อมกันโดยตรง ให้นับเป็นมีความสัมพันธ์เกิน ถ้าเชื่อมถูกคู่แต่กลับฝั่ง one ให้นับเป็นกำหนดชนิดของความสัมพันธ์ผิด",
+      "points": 30,
+      "exercise": {
+        "kind": "PEER_REVIEW",
+        "diagramActivityId": "library-loan-table",
+        "samples": [
+          {
+            "id": "library-correct",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "member",
+                  "columns": [
+                    {
+                      "name": "member_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "full_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "phone",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "book",
+                  "columns": [
+                    {
+                      "name": "book_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "title",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "author_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "loan",
+                  "columns": [
+                    {
+                      "name": "loan_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "member_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "book_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "borrowed_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "returned_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "member",
+                  "to": "loan",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "book",
+                  "to": "loan",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          },
+          {
+            "id": "library-no-loan-table",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "member",
+                  "columns": [
+                    {
+                      "name": "member_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "full_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "phone",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "book",
+                  "columns": [
+                    {
+                      "name": "book_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "title",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "author_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "member",
+                  "to": "book",
+                  "cardinality": "MANY_TO_MANY"
+                }
+              ]
+            }
+          },
+          {
+            "id": "library-pair-as-key",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "member",
+                  "columns": [
+                    {
+                      "name": "member_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "full_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "phone",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "book",
+                  "columns": [
+                    {
+                      "name": "book_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "title",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "author_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "loan",
+                  "columns": [
+                    {
+                      "name": "member_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "book_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "borrowed_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "returned_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "member",
+                  "to": "loan",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "book",
+                  "to": "loan",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "review-library-design-same-pair",
+          "text": "ลองคิดว่าถ้าคนเดิมยืมเล่มเดิมอีกครั้ง แผนภาพนี้เก็บได้ไหม",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "junction-choice",
+      "title": "ต้องมีตารางกลางเมื่อไร",
+      "story": "คุณแกนออกแบบตารางจริงให้ร้านของตัวเอง",
+      "prompt": "เลือกทุกความสัมพันธ์ที่ต้องใช้ตารางกลาง",
+      "points": 20,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "orders-menus",
+            "text": "ออเดอร์หนึ่งมีหลายเมนู และเมนูหนึ่งอยู่ในหลายออเดอร์",
+            "isCorrect": true
+          },
+          {
+            "id": "courses-teachers",
+            "text": "คอร์สหนึ่งมีผู้สอนหลายคน และผู้สอนคนหนึ่งสอนหลายคอร์ส",
+            "isCorrect": true
+          },
+          {
+            "id": "customer-orders",
+            "text": "ลูกค้าหนึ่งคนมีหลายออเดอร์ ออเดอร์หนึ่งมีลูกค้าคนเดียว",
+            "isCorrect": false
+          },
+          {
+            "id": "staff-card",
+            "text": "พนักงานหนึ่งคนมีบัตรหนึ่งใบ บัตรหนึ่งใบเป็นของคนเดียว",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "junction-choice-both-many",
+          "text": "ดูว่าทั้งสองฝั่งเป็น \"หลาย\" หรือไม่",
+          "cost": 5
+        }
+      ]
+    }
+  ]
+}

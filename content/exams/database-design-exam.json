@@ -1,0 +1,316 @@
+{
+  "kind": "TOPIC",
+  "topicId": "database-design",
+  "title": "แบบทดสอบท้ายหัวข้อ การออกแบบฐานข้อมูล",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "นักออกแบบ Database"
+  },
+  "questions": [
+    {
+      "id": "core-entity-first",
+      "topicId": "",
+      "story": "ทีมหนึ่งเริ่มจากตารางการจองตั๋วซึ่งเป็นหัวใจของระบบ แล้วค่อยขยายไปหาเที่ยวบิน ผู้โดยสาร และการชำระเงิน",
+      "prompt": "แนวทางนี้คืออะไร",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "inside-out",
+            "text": "Inside-out",
+            "isCorrect": true
+          },
+          {
+            "id": "top-down",
+            "text": "Top-down",
+            "isCorrect": false
+          },
+          {
+            "id": "bottom-up",
+            "text": "Bottom-up",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "bottom-up-order",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมลำดับของการออกแบบแบบ Bottom-up",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "first",
+            "before": "เริ่มจากรวบรวม",
+            "after": "",
+            "text": "Attribute"
+          },
+          {
+            "id": "second",
+            "before": "จากนั้นจัดกลุ่มเป็น",
+            "after": "",
+            "text": "Entity"
+          },
+          {
+            "id": "third",
+            "before": "สุดท้ายหา",
+            "after": "ระหว่างกลุ่ม",
+            "text": "Relationship"
+          }
+        ],
+        "decoys": ["Domain", "Tuple"]
+      }
+    },
+    {
+      "id": "gym-booking-design",
+      "topicId": "",
+      "story": "ฟิตเนสเก็บครูฝึก คลาส และสมาชิก ครูฝึกหนึ่งคนสอนหลายคลาส คลาสหนึ่งมีครูฝึกคนเดียว สมาชิกจองได้หลายคลาส คลาสหนึ่งมีสมาชิกหลายคน สมาชิกคนหนึ่งจองคลาสเดียวกันได้ครั้งเดียว ตาราง booking ใช้คอลัมน์ที่อ้างถึงคลาสและสมาชิกร่วมกันเป็น Primary key คอลัมน์ที่อ้างถึงตารางอื่นใช้ชื่อเดียวกับ Primary key ของตารางนั้น",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "trainer",
+              "columns": [
+                {
+                  "name": "trainer_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "trainer_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "gym_class",
+              "columns": [
+                {
+                  "name": "class_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "class_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "trainer_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "member",
+              "columns": [
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "booking",
+              "columns": [
+                {
+                  "name": "class_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "booked_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "trainer",
+              "to": "gym_class",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "gym_class",
+              "to": "booking",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "member",
+              "to": "booking",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "trainer",
+              "columns": [
+                {
+                  "name": "trainer_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "trainer_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "gym_class",
+              "columns": [
+                {
+                  "name": "class_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "class_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "member",
+              "columns": [
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "booking",
+              "columns": [
+                {
+                  "name": "booked_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": ["class_ids", "booking_id"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "price-in-order-line",
+      "topicId": "",
+      "story": "ร้านกาแฟต้องการรู้ว่าแต่ละออเดอร์สั่งเมนูไหนกี่แก้ว",
+      "prompt": "ออเดอร์มีหลายเมนู และเมนูอยู่ในหลายออเดอร์ จำนวนแก้วของแต่ละเมนูควรเก็บที่ตารางใด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "order-item",
+            "text": "ตารางกลาง order_item",
+            "isCorrect": true
+          },
+          {
+            "id": "menu",
+            "text": "ตาราง menu",
+            "isCorrect": false
+          },
+          {
+            "id": "orders",
+            "text": "ตาราง orders",
+            "isCorrect": false
+          },
+          {
+            "id": "customer",
+            "text": "ตาราง customer",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "design-checks",
+      "topicId": "",
+      "story": "",
+      "prompt": "เลือกทุกข้อที่ควรแก้ในงานออกแบบ",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "copied-name",
+            "text": "ตาราง loan เก็บชื่อสมาชิกซ้ำ ทั้งที่มี member_id อยู่แล้ว",
+            "isCorrect": true
+          },
+          {
+            "id": "id-list",
+            "text": "ตาราง student มีคอลัมน์ subject_ids เก็บรหัสหลายวิชาในช่องเดียว",
+            "isCorrect": true
+          },
+          {
+            "id": "fk-many-side",
+            "text": "ตาราง pet มี owner_id เป็น Foreign key",
+            "isCorrect": false
+          },
+          {
+            "id": "type-table",
+            "text": "ประเภทห้องที่เปลี่ยนชื่อได้ถูกแยกเป็นตาราง room_type",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "approach-fit",
+      "topicId": "",
+      "story": "",
+      "prompt": "จับคู่สถานการณ์กับแนวทางที่ใช้",
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "ลิสต์ช่องทุกช่องจากใบแจ้งหนี้เดิม แล้วจัดกลุ่ม",
+            "right": "Bottom-up"
+          },
+          {
+            "left": "คุยกับผู้ใช้ว่าทั้งระบบมีสิ่งใดบ้าง แล้วหาความสัมพันธ์ก่อนลงรายละเอียด",
+            "right": "Top-down"
+          },
+          {
+            "left": "เริ่มจากคำสั่งซื้อ แล้วขยายออกไปหาสิ่งรอบ ๆ",
+            "right": "Inside-out"
+          }
+        ],
+        "decoys": []
+      }
+    }
+  ]
+}

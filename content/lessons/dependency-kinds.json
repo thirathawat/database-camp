@@ -1,0 +1,165 @@
+{
+  "topicId": "functional-dependency",
+  "title": "Full, Partial และ Transitive",
+  "text": "## Full Functional Dependency\n\nX → Y เป็น **Full** เมื่อต้องใช้ X ทั้งชุด ตัดคอลัมน์ใดออกแล้วกำหนด Y ไม่ได้\n\n`student_id`, `subject_code` → `score` เป็น Full เพราะขาดอันใดอันหนึ่งก็ไม่รู้คะแนน\n\n`teacher_id` → `first_name` ก็เป็น Full เพราะมีคอลัมน์เดียว\n\n## Partial Dependency\n\nเป็น **Partial** เมื่อใช้แค่บางส่วนของตัวกำหนดก็พอ ในตาราง `score` (`student_id`, `subject_code`, `student_name`, `score`)\n\n`student_id`, `subject_code` → `student_name` เป็น Partial เพราะ `student_id` ตัวเดียวก็กำหนด `student_name` แล้ว\n\n## Transitive Dependency\n\nเป็นการกำหนดต่อเป็นทอด ถ้า A → B และ B → C (โดย B ไม่กำหนด A กลับ) จะได้ A → C ผ่าน B\n\nตาราง `employee`\n\n| employee_id | department_id | department_name |\n| --- | --- | --- |\n| E1 | D1 | บัญชี |\n| E2 | D1 | บัญชี |\n\n`employee_id` → `department_id` และ `department_id` → `department_name` ดังนั้น `employee_id` → `department_name` เป็น Transitive\n\ndependency ที่ไม่ผ่านคอลัมน์อื่นเรียกว่า dependency โดยตรง\n\n## เขียน dependency โดยตรง\n\nเวลาเขียนรายการ dependency ของตาราง ให้เขียนแบบโดยตรงและใช้ตัวกำหนดเล็กที่สุด จากตัวอย่างข้างบนจะได้สองข้อ\n\n- `employee_id` → `department_id`\n- `department_id` → `department_name`\n\nไม่ต้องเขียน `employee_id` → `department_name` เพราะอนุมานได้\n\n## เช็กทีละข้อ\n\n1. ตัวกำหนดมีหลายคอลัมน์ไหม ถ้ามี ลองตัดออกทีละตัวว่ายังรู้ค่าได้หรือเปล่า ถ้าได้คือ Partial\n2. มีคอลัมน์ตรงกลางไหม ที่ตัวกำหนดรู้ค่าของมันก่อน แล้วมันจึงบอกค่าปลายทาง ถ้ามีคือ Transitive\n3. ถ้าต้องใช้ตัวกำหนดครบทุกคอลัมน์และไม่ได้ผ่านใคร ก็เป็น Full และเป็นข้อที่เขียนได้โดยตรง\n\n## ทำไมต้องแยกชนิด\n\nPartial และ Transitive เป็นต้นเหตุของข้อมูลซ้ำซ้อน จากตัวอย่าง ชื่อแผนก \"บัญชี\" ถูกเก็บซ้ำตามจำนวนพนักงาน หัวข้อ Normalization จะใช้สองแนวคิดนี้แยกตาราง\n",
+  "videoUrl": "",
+  "position": 2,
+  "activities": [
+    {
+      "id": "classify-dependencies",
+      "title": "จัดชนิดของ dependency",
+      "story": "ตาราง order_line มี order_id, menu_id, menu_name, quantity, customer_id และ customer_name โดย (order_id, menu_id) เป็น Primary key หนึ่งออเดอร์มีลูกค้าคนเดียว menu_id กำหนด menu_name และ customer_id กำหนด customer_name",
+      "prompt": "แยกแต่ละ dependency ตามชนิด ถ้าเป็นทอดผ่านคอลัมน์อื่น ให้จัดเป็น Transitive แม้ตัวกำหนดมีคอลัมน์เดียว",
+      "points": 30,
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Full",
+            "items": ["order_id, menu_id → quantity"]
+          },
+          {
+            "name": "Partial",
+            "items": [
+              "order_id, menu_id → menu_name",
+              "order_id, menu_id → customer_id"
+            ]
+          },
+          {
+            "name": "Transitive",
+            "items": ["order_id → customer_name"]
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "classify-dependencies-part",
+          "text": "ดูว่าใช้คีย์แค่บางส่วนก็รู้ค่าได้ไหม",
+          "cost": 0
+        },
+        {
+          "id": "classify-dependencies-chain",
+          "text": "order_id → customer_id → customer_name เป็นทอดต่อกัน",
+          "cost": 10
+        }
+      ]
+    },
+    {
+      "id": "advisor-chain",
+      "title": "เขียน dependency โดยตรง",
+      "story": "มหาวิทยาลัยเก็บ student_id, student_name, advisor_id, advisor_name และ advisor_room รหัสทั้งสองไม่ซ้ำ นักศึกษามีอาจารย์ที่ปรึกษาหนึ่งคน อาจารย์ดูแลได้หลายคน ชื่อคนซ้ำกันได้ และอาจารย์หลายคนใช้ห้องเดียวกันได้",
+      "prompt": "เพิ่ม dependency โดยตรงให้ครบ หนึ่งข้อต่อหนึ่งคอลัมน์ที่ถูกกำหนด ใช้ตัวกำหนดเล็กที่สุด และไม่ต้องเขียนข้อที่อนุมานผ่านคอลัมน์อื่น",
+      "points": 40,
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "student_id",
+                "isGiven": true
+              }
+            ],
+            "dependent": {
+              "text": "student_name",
+              "isGiven": false
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "student_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "advisor_id",
+              "isGiven": false
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "advisor_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "advisor_name",
+              "isGiven": false
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "advisor_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "advisor_room",
+              "isGiven": false
+            }
+          }
+        ],
+        "decoys": ["faculty_name"],
+        "showsGaps": false
+      },
+      "hints": [
+        {
+          "id": "advisor-chain-four",
+          "text": "มีคอลัมน์ที่ถูกกำหนดสี่คอลัมน์",
+          "cost": 0
+        },
+        {
+          "id": "advisor-chain-advisor",
+          "text": "ข้อมูลของอาจารย์ขึ้นกับ advisor_id โดยตรง",
+          "cost": 10
+        },
+        {
+          "id": "advisor-chain-missing",
+          "text": "อย่าลืมว่านักศึกษากำหนดว่าใครเป็นอาจารย์ที่ปรึกษา",
+          "cost": 15
+        }
+      ]
+    },
+    {
+      "id": "full-dependency-blanks",
+      "title": "เลือกคำให้ตรงความหมาย",
+      "story": "",
+      "prompt": "เติมชนิดของ dependency",
+      "points": 20,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "full",
+            "before": "ต้องใช้ตัวกำหนดครบทุกคอลัมน์ เรียกว่า",
+            "after": "dependency",
+            "text": "Full"
+          },
+          {
+            "id": "partial",
+            "before": "ใช้แค่บางส่วนของตัวกำหนดก็พอ เรียกว่า",
+            "after": "dependency",
+            "text": "Partial"
+          },
+          {
+            "id": "transitive",
+            "before": "กำหนดต่อกันเป็นทอดผ่านคอลัมน์อื่น เรียกว่า",
+            "after": "dependency",
+            "text": "Transitive"
+          }
+        ],
+        "decoys": ["Multi-valued", "Derived"]
+      },
+      "hints": [
+        {
+          "id": "full-dependency-blanks-names",
+          "text": "ชื่อทั้งสามอยู่ในหัวข้อย่อยของบทเรียน",
+          "cost": 0
+        }
+      ]
+    }
+  ]
+}

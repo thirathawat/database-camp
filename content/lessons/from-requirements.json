@@ -1,0 +1,691 @@
+{
+  "topicId": "database-design",
+  "title": "จากความต้องการเป็นตาราง",
+  "text": "## อ่านความต้องการให้เป็นโครงสร้าง\n\nลองอ่านประโยคนี้ \"ฟิตเนสมีคลาสหลายคลาส ครูฝึกหนึ่งคนสอนได้หลายคลาส คลาสหนึ่งมีครูฝึกคนเดียว เก็บชื่อคลาส เวลาเริ่ม และชื่อครูฝึก\"\n\n1. **คำนามที่มีรายละเอียดของตัวเอง** เป็นตาราง: `trainer`, `class`\n2. **รายละเอียด** เป็นคอลัมน์: `trainer_name`, `class_name`, `starts_at`\n3. **แต่ละตารางต้องมี Primary key**: `trainer_id`, `class_id`\n4. **คำกริยาที่เชื่อมคำนาม** เป็นความสัมพันธ์: ครูฝึกหนึ่งต่อหลายคลาส\n\n## ใส่ Foreign key ฝั่ง many\n\nความสัมพันธ์ One to Many ในตารางจริงต้องมี Foreign key ที่ฝั่ง many และมักใช้ชื่อเดียวกับ Primary key ที่อ้างถึง\n\n| ตาราง | คอลัมน์ |\n| --- | --- |\n| `trainer` | `trainer_id` (PK), `trainer_name` |\n| `class` | `class_id` (PK), `class_name`, `starts_at`, `trainer_id` (FK) |\n\n## ค่าที่เป็นรายการให้เลือก\n\nถ้าประเภทของบางอย่าง \"เพิ่มหรือเปลี่ยนชื่อได้\" เช่น ประเภทสมาชิก ให้แยกเป็นตารางของมันเอง แล้วให้ตารางสมาชิกอ้างด้วย Foreign key เวลาเปลี่ยนชื่อประเภทจะแก้แถวเดียว\n\n## เลือกคีย์ให้ไม่ชนกัน\n\nค่าที่ดูไม่ซ้ำในที่เดียวอาจซ้ำเมื่อรวมหลายที่ เช่น โรงแรมสองสาขามีห้องเลข 101 ทั้งคู่ ถ้าฐานข้อมูลเดียวเก็บทุกสาขา `room_no` จะใช้เป็น Primary key ไม่ได้ ต้องมีรหัสห้องของระบบ เช่น `room_id`\n\n## ตรวจงานก่อนส่ง\n\n- ทุกข้อมูลในความต้องการมีคอลัมน์ให้อยู่\n- ข้อมูลหนึ่งเรื่องอยู่ที่เดียว ไม่ก๊อปชื่อครูฝึกไปไว้ในคลาส\n- ทุกความสัมพันธ์มี Foreign key และชนิดถูกทิศ\n- ไม่มีตารางหรือคอลัมน์ที่ไม่มีใครขอ\n",
+  "videoUrl": "",
+  "position": 2,
+  "activities": [
+    {
+      "id": "multi-branch-hotel",
+      "title": "ออกแบบฐานข้อมูลโรงแรมหลายสาขา",
+      "story": "คุณแกนต้องการฐานข้อมูลเดียวสำหรับโรงแรมหลายสาขา\n\n- customer_type เก็บประเภทแขก ซึ่งเพิ่มหรือเปลี่ยนชื่อได้: type_id (ระบุประเภท), type_name\n- guest เก็บแขก: guest_id (ระบุแขก), first_name, last_name, points แขกแต่ละคนมีประเภทเดียว ประเภทหนึ่งมีแขกหลายคน\n- branch เก็บสาขา: branch_id (ระบุสาขา), branch_name, branch_address, contact_no, website\n- room เก็บห้อง: room_id (ระบุห้อง), room_no, room_name, level แต่ละสาขามีหลายห้อง ห้องหนึ่งอยู่สาขาเดียว และเลขห้องซ้ำกันได้ระหว่างสาขา\n- record เก็บการเข้าพัก: record_id (ระบุการเข้าพัก), created_at การเข้าพักหนึ่งครั้งมีแขกคนเดียวและห้องเดียว แขกและห้องมีการเข้าพักได้หลายครั้ง",
+      "prompt": "ออกแบบตาราง คอลัมน์ คีย์ และความสัมพันธ์ให้ครบ ความสัมพันธ์แบบหนึ่งต่อหลายต้องมี Foreign key ที่ชื่อเดียวกับ Primary key ที่อ้างถึง และเลือกตารางฝั่ง one ไว้ก่อน",
+      "points": 50,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "customer_type",
+              "columns": [
+                {
+                  "name": "type_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "type_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "guest",
+              "columns": [
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "last_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "points",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "type_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "branch",
+              "columns": [
+                {
+                  "name": "branch_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "branch_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "branch_address",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "contact_no",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "website",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "room",
+              "columns": [
+                {
+                  "name": "room_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "level",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "branch_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "record",
+              "columns": [
+                {
+                  "name": "record_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "created_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "room_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "customer_type",
+              "to": "guest",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "branch",
+              "to": "room",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "guest",
+              "to": "record",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "room",
+              "to": "record",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [],
+          "relationships": []
+        },
+        "decoyTables": ["hotel", "discount"],
+        "decoyColumns": ["age", "room_price"],
+        "showsGaps": false
+      },
+      "hints": [
+        {
+          "id": "multi-branch-hotel-tables",
+          "text": "มีห้าตาราง ชื่อตารางอยู่ต้นข้อในรายการของโจทย์",
+          "cost": 0
+        },
+        {
+          "id": "multi-branch-hotel-relationships",
+          "text": "มีสี่ความสัมพันธ์ คือ ประเภทกับแขก สาขากับห้อง แขกกับการเข้าพัก และห้องกับการเข้าพัก",
+          "cost": 10
+        },
+        {
+          "id": "multi-branch-hotel-foreign-keys",
+          "text": "Foreign key คือ guest.type_id, room.branch_id, record.guest_id และ record.room_id",
+          "cost": 15
+        }
+      ]
+    },
+    {
+      "id": "review-hotel-design",
+      "title": "ตรวจงานออกแบบโรงแรม",
+      "story": "คุณแกนต้องการฐานข้อมูลเดียวสำหรับโรงแรมหลายสาขา\n\n- customer_type เก็บประเภทแขก ซึ่งเพิ่มหรือเปลี่ยนชื่อได้: type_id (ระบุประเภท), type_name\n- guest เก็บแขก: guest_id (ระบุแขก), first_name, last_name, points แขกแต่ละคนมีประเภทเดียว ประเภทหนึ่งมีแขกหลายคน\n- branch เก็บสาขา: branch_id (ระบุสาขา), branch_name, branch_address, contact_no, website\n- room เก็บห้อง: room_id (ระบุห้อง), room_no, room_name, level แต่ละสาขามีหลายห้อง ห้องหนึ่งอยู่สาขาเดียว และเลขห้องซ้ำกันได้ระหว่างสาขา\n- record เก็บการเข้าพัก: record_id (ระบุการเข้าพัก), created_at การเข้าพักหนึ่งครั้งมีแขกคนเดียวและห้องเดียว แขกและห้องมีการเข้าพักได้หลายครั้ง\n\nความสัมพันธ์แบบหนึ่งต่อหลายต้องมี Foreign key ที่ชื่อเดียวกับ Primary key ที่อ้างถึง",
+      "prompt": "ตรวจแผนภาพนี้ แล้วเลือกข้อผิดพลาดให้ครบ ถ้าขาดหรือเกินทั้งตาราง ให้นับแค่ตาราง ไม่ต้องนับคอลัมน์และความสัมพันธ์ของตารางนั้นอีก แต่ยังต้องตรวจคอลัมน์ของตารางอื่นตามปกติ ถ้าเชื่อมสองตารางที่ไม่ควรเชื่อมกันโดยตรง ให้นับเป็นมีความสัมพันธ์เกิน ถ้าเชื่อมถูกคู่แต่กลับฝั่ง one ให้นับเป็นกำหนดชนิดของความสัมพันธ์ผิด",
+      "points": 30,
+      "exercise": {
+        "kind": "PEER_REVIEW",
+        "diagramActivityId": "multi-branch-hotel",
+        "samples": [
+          {
+            "id": "hotel-correct",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "customer_type",
+                  "columns": [
+                    {
+                      "name": "type_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "type_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "guest",
+                  "columns": [
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "first_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "last_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "points",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "type_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "branch",
+                  "columns": [
+                    {
+                      "name": "branch_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_address",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "contact_no",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "website",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "room",
+                  "columns": [
+                    {
+                      "name": "room_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "room_no",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "room_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "level",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "record",
+                  "columns": [
+                    {
+                      "name": "record_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "created_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "room_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "customer_type",
+                  "to": "guest",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "branch",
+                  "to": "room",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "guest",
+                  "to": "record",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "room",
+                  "to": "record",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          },
+          {
+            "id": "hotel-unmarked-key-reversed-branch",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "customer_type",
+                  "columns": [
+                    {
+                      "name": "type_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "type_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "guest",
+                  "columns": [
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "first_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "last_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "points",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "type_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "branch",
+                  "columns": [
+                    {
+                      "name": "branch_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_address",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "contact_no",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "website",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "room",
+                  "columns": [
+                    {
+                      "name": "room_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "room_no",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "room_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "level",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "record",
+                  "columns": [
+                    {
+                      "name": "record_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "created_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "room_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "customer_type",
+                  "to": "guest",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "room",
+                  "to": "branch",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "guest",
+                  "to": "record",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "room",
+                  "to": "record",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          },
+          {
+            "id": "hotel-record-without-room",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "customer_type",
+                  "columns": [
+                    {
+                      "name": "type_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "type_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "guest",
+                  "columns": [
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "first_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "last_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "points",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "type_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "branch",
+                  "columns": [
+                    {
+                      "name": "branch_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_address",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "contact_no",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "website",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "room",
+                  "columns": [
+                    {
+                      "name": "room_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "room_no",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "room_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "level",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "branch_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "record",
+                  "columns": [
+                    {
+                      "name": "record_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "created_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "guest_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "customer_type",
+                  "to": "guest",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "branch",
+                  "to": "room",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "guest",
+                  "to": "record",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "review-hotel-design-checklist",
+          "text": "ไล่ตรวจทีละอย่าง: ตาราง คอลัมน์ คีย์ แล้วความสัมพันธ์",
+          "cost": 0
+        },
+        {
+          "id": "review-hotel-design-direction",
+          "text": "อ่านความสัมพันธ์แต่ละเส้นว่าฝั่งไหนคือ one",
+          "cost": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "topicId": "er-model",
+  "title": "Entity และ Attribute",
+  "text": "## ER Model คืออะไร\n\n**ER Model (Entity Relationship Model)** เป็นวิธีอธิบายข้อมูลของระบบด้วยภาพ ก่อนจะสร้างตารางจริง ภาพที่ได้เรียกว่า **ER Diagram** มีประโยชน์ดังนี้\n\n- ใช้คุยกับคนในทีมและเจ้าของงานว่าจะเก็บอะไร\n- เห็นภาพรวมของฐานข้อมูลในหน้าเดียว\n- เป็นเอกสารให้คนที่มาทำต่ออ่าน\n\n## Entity\n\n**Entity** คือกลุ่มของสิ่งที่มีคุณสมบัติเหมือนกันและเราต้องการเก็บข้อมูล เช่น นักเรียน ครู ห้องพัก หรือการจอง สิ่งนั้นจับต้องได้หรือไม่ก็ได้ การจองจับต้องไม่ได้แต่เป็น Entity ได้\n\nของหนึ่งชิ้นในกลุ่ม เช่น ห้อง 201 เรียกว่า Entity occurrence หรือ instance\n\n## Attribute\n\n**Attribute** คือคุณสมบัติของ Entity เช่น Entity นักเรียนมีรหัสนักเรียน ชื่อ และวันเกิด\n\nวิธีแยกง่าย ๆ คือถามว่า \"เราต้องเก็บรายละเอียดของสิ่งนี้อีกไหม\" ถ้าใช่ มันน่าจะเป็น Entity ถ้าเป็นแค่ค่าหนึ่งที่บรรยายสิ่งอื่น มันคือ Attribute\n\n| ชนิด | ความหมาย | ตัวอย่าง |\n| --- | --- | --- |\n| Simple | แบ่งย่อยต่อไม่ได้ | เพศ |\n| Composite | แบ่งเป็นส่วนย่อยได้ | ที่อยู่ แบ่งเป็น บ้านเลขที่ จังหวัด รหัสไปรษณีย์ |\n| Multi-valued | หนึ่งรายการมีได้หลายค่า | เบอร์โทรหลายเบอร์ |\n| Derived | คำนวณได้จากข้อมูลอื่น | อายุ คำนวณจากวันเกิด |\n\nDerived attribute มักไม่เก็บไว้ เพราะค่าจะล้าสมัย\n\n## จาก Entity เป็นตาราง\n\nตอนสร้างจริง Entity มักกลายเป็นตาราง และ Attribute กลายเป็นคอลัมน์ ในคอร์สนี้ตั้งชื่อตารางและคอลัมน์เป็นภาษาอังกฤษแบบ snake_case เช่น `guest` และ `first_name`\n\nคอลัมน์ที่ใช้ระบุแถวคือ Primary key เช่น `guest_id` ในการวาดแผนภาพของคอร์สนี้ ให้ทำเครื่องหมาย PK ที่คอลัมน์นั้น\n",
+  "videoUrl": "",
+  "position": 1,
+  "activities": [
+    {
+      "id": "entity-or-attribute",
+      "title": "Entity หรือ Attribute",
+      "story": "โรงเรียนแห่งหนึ่งต้องการเก็บข้อมูลนักเรียนและครู โดยเก็บชื่อและเบอร์โทรของแต่ละคน และวันเกิดของนักเรียน",
+      "prompt": "แยกแต่ละคำว่าเป็น Entity หรือ Attribute",
+      "points": 10,
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Entity",
+            "items": ["นักเรียน", "ครู"]
+          },
+          {
+            "name": "Attribute",
+            "items": ["ชื่อครู", "เบอร์โทรนักเรียน", "วันเกิดนักเรียน"]
+          }
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "attribute-kinds",
+      "title": "ชนิดของ Attribute",
+      "story": "ฟิตเนสเก็บข้อมูลสมาชิก ได้แก่ หมู่เลือด ที่อยู่ซึ่งแบ่งเป็นหลายส่วน เบอร์ฉุกเฉินที่ใส่ได้หลายเบอร์ และอายุที่คิดจากวันเกิด",
+      "prompt": "จับคู่ข้อมูลกับชนิดของ Attribute",
+      "points": 20,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "หมู่เลือด",
+            "right": "Simple"
+          },
+          {
+            "left": "ที่อยู่",
+            "right": "Composite"
+          },
+          {
+            "left": "เบอร์ฉุกเฉิน",
+            "right": "Multi-valued"
+          },
+          {
+            "left": "อายุ",
+            "right": "Derived"
+          }
+        ],
+        "decoys": []
+      },
+      "hints": [
+        {
+          "id": "attribute-kinds-age",
+          "text": "ค่าที่คำนวณจากข้อมูลอื่นคือ Derived",
+          "cost": 0
+        },
+        {
+          "id": "attribute-kinds-phones",
+          "text": "มีได้หลายค่าคือ Multi-valued",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "hotel-columns",
+      "title": "ใส่คอลัมน์ให้โรงแรม",
+      "story": "โรงแรมแห่งหนึ่งมีตาราง guest (แขก) และ room (ห้องพัก)\n\n- แขกเก็บรหัสแขก (guest_id) ซึ่งใช้ระบุตัวแขก ชื่อ (first_name) นามสกุล (last_name) และเบอร์โทร (contact_tel)\n- ห้องพักเก็บหมายเลขห้อง (room_no) ซึ่งใช้ระบุห้อง และชื่อห้อง (room_name)",
+      "prompt": "ใส่คอลัมน์ให้ครบและกำหนด Primary key ยังไม่ต้องเชื่อมความสัมพันธ์",
+      "points": 30,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "guest",
+              "columns": [
+                {
+                  "name": "guest_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "last_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "contact_tel",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "room",
+              "columns": [
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "guest",
+              "columns": []
+            },
+            {
+              "name": "room",
+              "columns": []
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": ["age", "room_count"],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "hotel-columns-per-table",
+          "text": "เอาคอลัมน์ที่โจทย์บอกใส่ตารางของมันทีละตาราง",
+          "cost": 0
+        },
+        {
+          "id": "hotel-columns-keys",
+          "text": "คอลัมน์ที่ใช้ระบุแถวคือ guest_id และ room_no",
+          "cost": 10
+        }
+      ]
+    }
+  ]
+}

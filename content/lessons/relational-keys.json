@@ -1,0 +1,122 @@
+{
+  "topicId": "relational-database",
+  "title": "คีย์ของตาราง",
+  "text": "## ทำไมต้องมีคีย์\n\nเราต้องชี้แถวที่ต้องการได้โดยไม่ผิดตัว ดูตาราง `student`\n\n| student_id | national_id | full_name | room |\n| --- | --- | --- | --- |\n| S01 | 1100100000011 | สมชาย ใจดี | 1 |\n| S02 | 1100100000029 | สมชาย ใจดี | 2 |\n\nชื่อซ้ำกันได้ จึงใช้ `full_name` ชี้แถวไม่ได้ ส่วน `student_id` และ `national_id` ไม่ซ้ำ\n\n## คีย์แต่ละชนิด\n\n**Super key** คือ Attribute หรือกลุ่ม Attribute ที่ค่าไม่ซ้ำกันเลย จึงระบุ Tuple ได้ เช่น `student_id`, `national_id` และ `student_id` คู่กับ `full_name`\n\n**Candidate key** คือ Super key ที่เล็กที่สุด ถ้าเอา Attribute ตัวใดตัวหนึ่งออกจะระบุแถวไม่ได้อีก ในตัวอย่าง `student_id` และ `national_id` เป็น Candidate key แต่ `student_id` คู่กับ `full_name` ไม่ใช่ เพราะตัด `full_name` ออกได้\n\n**Primary key** คือ Candidate key ที่เลือกมาใช้เป็นหลัก ตารางหนึ่งมี Primary key ได้ชุดเดียว ค่าต้องไม่ซ้ำและต้องไม่ว่าง\n\n**Alternate key** คือ Candidate key ที่ไม่ได้ถูกเลือก เช่น `national_id` เมื่อเลือก `student_id` เป็น Primary key\n\n**Composite key** คือคีย์ที่ประกอบด้วยหลาย Attribute เช่น ตารางผลการเรียนใช้ `student_id` คู่กับ `subject_code`\n\n## Foreign key\n\n**Foreign key** คือ Attribute ที่อ้างถึงคีย์ (ปกติคือ Primary key) ของอีกตารางหนึ่ง หรือของตารางเดียวกัน ใช้เชื่อมข้อมูลเข้าด้วยกัน\n\n| loan_id | student_id | book_title |\n| --- | --- | --- |\n| L1 | S02 | ดาราศาสตร์เบื้องต้น |\n\n`student_id` ในตาราง `loan` เป็น Foreign key ที่ชี้ไปยัง `student` ค่าของมันต้องมีอยู่จริงในตารางต้นทาง หรือเว้นว่างถ้าตารางอนุญาต และซ้ำได้ เพราะนักเรียนคนหนึ่งยืมได้หลายครั้ง\n\n## เลือก Primary key อย่างไร\n\nเลือกค่าที่ไม่ว่าง ไม่ซ้ำ ไม่ค่อยเปลี่ยน และสั้น ร้านจำนวนมากจึงสร้างรหัสของตัวเอง เช่น `member_id` แทนการใช้เบอร์โทรที่เปลี่ยนได้\n",
+  "videoUrl": "",
+  "position": 3,
+  "activities": [
+    {
+      "id": "sort-the-keys",
+      "title": "คีย์ชุดไหนเป็นแบบไหน",
+      "story": "ตาราง employee มีคอลัมน์ employee_id, email, first_name และ last_name โดย employee_id ไม่ซ้ำ email ไม่ซ้ำ และพนักงานอาจชื่อและนามสกุลซ้ำกันได้",
+      "prompt": "แยกคอลัมน์แต่ละชุดเข้ากลุ่ม",
+      "points": 30,
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Candidate key",
+            "items": ["employee_id", "email"]
+          },
+          {
+            "name": "Super key ที่ไม่ใช่ Candidate key",
+            "items": ["employee_id คู่กับ first_name", "email คู่กับ last_name"]
+          },
+          {
+            "name": "ไม่ใช่ Super key",
+            "items": ["first_name", "first_name คู่กับ last_name"]
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "sort-the-keys-minimal",
+          "text": "ถ้าตัดคอลัมน์ออกได้แล้วยังระบุแถวได้ ชุดนั้นยังไม่เล็กที่สุด",
+          "cost": 0
+        },
+        {
+          "id": "sort-the-keys-names",
+          "text": "ชื่อกับนามสกุลซ้ำกันได้",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "find-the-foreign-key",
+      "title": "คอลัมน์เชื่อมตาราง",
+      "story": "คลินิกมีตาราง owner (owner_id, owner_name) และตาราง pet (pet_id, pet_name, owner_id) เจ้าของหนึ่งคนมีสัตว์เลี้ยงได้หลายตัว",
+      "prompt": "ข้อใดเป็น Foreign key",
+      "points": 10,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "pet-owner-id",
+            "text": "owner_id ในตาราง pet",
+            "isCorrect": true
+          },
+          {
+            "id": "owner-owner-id",
+            "text": "owner_id ในตาราง owner",
+            "isCorrect": false
+          },
+          {
+            "id": "pet-pet-id",
+            "text": "pet_id ในตาราง pet",
+            "isCorrect": false
+          },
+          {
+            "id": "owner-name",
+            "text": "owner_name ในตาราง owner",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "key-sentences",
+      "title": "สรุปเรื่องคีย์",
+      "story": "",
+      "prompt": "เติมชื่อคีย์ให้ถูกต้อง",
+      "points": 20,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "candidate",
+            "before": "Super key ที่เล็กที่สุดเรียกว่า",
+            "after": "",
+            "text": "Candidate key"
+          },
+          {
+            "id": "primary",
+            "before": "Candidate key ที่เลือกมาใช้เป็นหลักเรียกว่า",
+            "after": "",
+            "text": "Primary key"
+          },
+          {
+            "id": "alternate",
+            "before": "Candidate key ที่ไม่ได้ถูกเลือกเรียกว่า",
+            "after": "",
+            "text": "Alternate key"
+          },
+          {
+            "id": "foreign",
+            "before": "คอลัมน์ที่อ้างถึงคีย์ของตารางอื่นเรียกว่า",
+            "after": "",
+            "text": "Foreign key"
+          }
+        ],
+        "decoys": ["Super key", "Composite key"]
+      },
+      "hints": [
+        {
+          "id": "key-sentences-kinds",
+          "text": "อ่านหัวข้อคีย์แต่ละชนิดอีกครั้ง",
+          "cost": 0
+        }
+      ]
+    }
+  ]
+}

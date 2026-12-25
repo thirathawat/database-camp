@@ -1,0 +1,239 @@
+{
+  "kind": "TOPIC",
+  "topicId": "data-anomaly",
+  "title": "แบบทดสอบท้ายหัวข้อ ข้อมูลซ้ำซ้อนและ Anomaly",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "ผู้หยั่งรู้ปัญหา"
+  },
+  "questions": [
+    {
+      "id": "event-venue-insert",
+      "topicId": "",
+      "story": "บริษัทจัดงานเก็บชื่อสถานที่และความจุไว้ในตารางการจองงาน ซึ่งมี booking_id เป็น Primary key จึงบันทึกสถานที่ใหม่ที่ยังไม่มีงานจองไม่ได้",
+      "prompt": "ปัญหานี้คืออะไร",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "insert",
+            "text": "Insert Anomaly",
+            "isCorrect": true
+          },
+          {
+            "id": "modification",
+            "text": "Modification Anomaly",
+            "isCorrect": false
+          },
+          {
+            "id": "delete",
+            "text": "Delete Anomaly",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "sort-anomalies",
+      "topicId": "",
+      "story": "ตาราง enrollment เก็บนักเรียน วิชา และอาจารย์ไว้รวมกัน",
+      "prompt": "แยกเหตุการณ์ตามชนิดของ Anomaly",
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Insert Anomaly",
+            "items": ["เพิ่มวิชาใหม่ไม่ได้จนกว่าจะมีนักเรียนลง"]
+          },
+          {
+            "name": "Modification Anomaly",
+            "items": ["เปลี่ยนชื่ออาจารย์ไม่ครบทุกแถว จึงมีสองชื่อ"]
+          },
+          {
+            "name": "Delete Anomaly",
+            "items": ["นักเรียนคนสุดท้ายถอนวิชา แล้วชื่อวิชาหายไป"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "redundant-columns",
+      "topicId": "",
+      "story": "ตาราง sale มี sale_id (Primary key), sold_at, product_id, product_name และ product_price โดยชื่อและราคาเป็นของสินค้าแต่ละชิ้น ไม่เปลี่ยนตามการขาย",
+      "prompt": "เลือกทุกคอลัมน์ที่ควรย้ายออกจากตาราง sale",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "product-name",
+            "text": "product_name",
+            "isCorrect": true
+          },
+          {
+            "id": "product-price",
+            "text": "product_price",
+            "isCorrect": true
+          },
+          {
+            "id": "sale-id",
+            "text": "sale_id",
+            "isCorrect": false
+          },
+          {
+            "id": "sold-at",
+            "text": "sold_at",
+            "isCorrect": false
+          },
+          {
+            "id": "product-id",
+            "text": "product_id",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "courier-split",
+      "topicId": "",
+      "story": "บริษัทส่งของแยกข้อมูลคนส่งออกจากพัสดุ คนส่งมีรหัส courier_id ชื่อ courier_name และเบอร์ phone พัสดุมีเลข parcel_no น้ำหนัก weight และ courier_id ที่อ้างถึงคนส่ง คนส่งหนึ่งคนส่งหลายชิ้น",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "courier",
+              "columns": [
+                {
+                  "name": "courier_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "courier_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "phone",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "parcel",
+              "columns": [
+                {
+                  "name": "parcel_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "weight",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "courier_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "courier",
+              "to": "parcel",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "courier",
+              "columns": [
+                {
+                  "name": "courier_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "parcel",
+              "columns": [
+                {
+                  "name": "parcel_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": [],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "reduce-redundancy",
+      "topicId": "",
+      "story": "",
+      "prompt": "วิธีใดแก้ Data Redundancy ได้ตรงจุด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "split",
+            "text": "แยกข้อมูลที่ซ้ำไปเก็บในตารางใหม่ แล้วอ้างถึงด้วย Foreign key",
+            "isCorrect": true
+          },
+          {
+            "id": "same-table",
+            "text": "เก็บข้อมูลที่ซ้ำไว้ในตารางเดียวให้ครบทุกแถว",
+            "isCorrect": false
+          },
+          {
+            "id": "bigger-columns",
+            "text": "ขยายความยาวของคอลัมน์",
+            "isCorrect": false
+          },
+          {
+            "id": "delete-rows",
+            "text": "ลบแถวที่มีค่าซ้ำออก",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "modification-sentence",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "anomaly",
+            "before": "แก้เบอร์ร้านในแถวเดียวจากหลายแถวที่เก็บซ้ำ จะเกิด",
+            "after": "",
+            "text": "Modification Anomaly"
+          },
+          {
+            "id": "effect",
+            "before": "ผลคือข้อมูลของร้านเดียวกัน",
+            "after": "",
+            "text": "ขัดแย้งกัน"
+          }
+        ],
+        "decoys": ["Insert Anomaly", "ถูกลบหมด"]
+      }
+    }
+  ]
+}

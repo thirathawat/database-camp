@@ -1,0 +1,203 @@
+{
+  "kind": "TOPIC",
+  "topicId": "relational-database",
+  "title": "แบบทดสอบท้ายหัวข้อ Relational Database",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "ผู้ตระหนักรู้ Relational Database"
+  },
+  "questions": [
+    {
+      "id": "noodle-shop-database",
+      "topicId": "",
+      "story": "คุณแกนกำลังจะเก็บข้อมูลของร้านก๋วยเตี๋ยวไก่ แต่ยังไม่เข้าใจว่าทำไมต้องใช้ระบบฐานข้อมูล",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "share",
+            "before": "การใช้ระบบฐานข้อมูลช่วยให้คุณแกน",
+            "after": "ระหว่างคอมพิวเตอร์ได้",
+            "text": "แชร์ข้อมูล"
+          },
+          {
+            "id": "dbms",
+            "before": "ซอฟต์แวร์ที่ใช้จัดการข้อมูลในฐานข้อมูลเรียกว่า",
+            "after": "",
+            "text": "DBMS"
+          },
+          {
+            "id": "application",
+            "before": "ระบบจัดการการขายที่พนักงานใช้เป็น",
+            "after": "",
+            "text": "Database Application"
+          },
+          {
+            "id": "design",
+            "before": "คุณแกนควร",
+            "after": "เพื่อรวบรวมข้อมูลที่มีความสัมพันธ์กัน",
+            "text": "ออกแบบฐานข้อมูล"
+          },
+          {
+            "id": "database",
+            "before": "การออกแบบที่ดีช่วยให้เก็บข้อมูลใน",
+            "after": "ได้ถูกต้อง และหยิบมาใช้ได้ง่าย",
+            "text": "ฐานข้อมูล"
+          }
+        ],
+        "decoys": ["File-based System", "Fixed Query"]
+      }
+    },
+    {
+      "id": "degree-and-cardinality",
+      "topicId": "",
+      "story": "ตารางห้องพักมีคอลัมน์ 5 คอลัมน์ และมีข้อมูล 40 ห้อง",
+      "prompt": "ตารางนี้มี Degree และ Cardinality เท่าไร",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "five-and-forty",
+            "text": "Degree 5, Cardinality 40",
+            "isCorrect": true
+          },
+          {
+            "id": "forty-and-five",
+            "text": "Degree 40, Cardinality 5",
+            "isCorrect": false
+          },
+          {
+            "id": "five-and-five",
+            "text": "Degree 5, Cardinality 5",
+            "isCorrect": false
+          },
+          {
+            "id": "two-hundred",
+            "text": "Degree 200, Cardinality 40",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "car-keys",
+      "topicId": "",
+      "story": "ตาราง car มี car_id, plate_no, color และ owner_id โดย car_id และ plate_no ไม่ซ้ำกัน ร้านเลือก car_id เป็นคีย์หลัก และ owner_id อ้างถึงตาราง owner",
+      "prompt": "จับคู่คอลัมน์หรือชุดคอลัมน์กับชนิดของคีย์",
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "plate_no",
+            "right": "Alternate key"
+          },
+          {
+            "left": "car_id",
+            "right": "Primary key"
+          },
+          {
+            "left": "car_id คู่กับ color",
+            "right": "Super key ที่ไม่ใช่ Candidate key"
+          },
+          {
+            "left": "owner_id",
+            "right": "Foreign key"
+          }
+        ],
+        "decoys": ["ไม่ใช่คีย์"]
+      }
+    },
+    {
+      "id": "minimal-keys",
+      "topicId": "",
+      "story": "โรงหนังมีตาราง seat (seat_id, row_name, seat_number) โดย seat_id ไม่ซ้ำ หนึ่งแถวมีหลายที่นั่ง และเลขที่นั่งเดียวกันมีในหลายแถว แต่ในแถวเดียวกันไม่ซ้ำ",
+      "prompt": "เลือกทุกข้อที่เป็น Candidate key",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "seat-id",
+            "text": "seat_id",
+            "isCorrect": true
+          },
+          {
+            "id": "row-and-number",
+            "text": "row_name คู่กับ seat_number",
+            "isCorrect": true
+          },
+          {
+            "id": "row-only",
+            "text": "row_name",
+            "isCorrect": false
+          },
+          {
+            "id": "number-only",
+            "text": "seat_number",
+            "isCorrect": false
+          },
+          {
+            "id": "seat-id-and-row",
+            "text": "seat_id คู่กับ row_name",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "term-groups",
+      "topicId": "",
+      "story": "",
+      "prompt": "แยกคำว่าแต่ละคำนับหรือหมายถึงแนวไหนของตาราง",
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "เกี่ยวกับคอลัมน์",
+            "items": ["Attribute", "Degree"]
+          },
+          {
+            "name": "เกี่ยวกับแถว",
+            "items": ["Tuple", "Cardinality"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "relation-rules",
+      "topicId": "",
+      "story": "",
+      "prompt": "ข้อใดถูกต้องเกี่ยวกับ Relation",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "same-domain",
+            "text": "ค่าใน Attribute เดียวกันต้องอยู่ใน Domain เดียวกัน",
+            "isCorrect": true
+          },
+          {
+            "id": "duplicate-relation-names",
+            "text": "มี Relation ชื่อเดียวกันได้หลายอันเพื่อเก็บข้อมูลที่เกิดซ้ำ",
+            "isCorrect": false
+          },
+          {
+            "id": "duplicate-attribute-names",
+            "text": "มี Attribute ชื่อเดียวกันใน Relation เดียวได้หลายอัน",
+            "isCorrect": false
+          },
+          {
+            "id": "tuple-order",
+            "text": "ลำดับของ Tuple มีความหมาย",
+            "isCorrect": false
+          },
+          {
+            "id": "many-values",
+            "text": "หนึ่งช่องเก็บได้หลายค่า",
+            "isCorrect": false
+          }
+        ]
+      }
+    }
+  ]
+}

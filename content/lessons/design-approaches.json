@@ -1,0 +1,101 @@
+{
+  "topicId": "database-design",
+  "title": "แนวทางการออกแบบ",
+  "text": "## ออกแบบจากตรงไหนก่อน\n\nก่อนสร้างตาราง เราต้องรู้ว่าจะเก็บอะไรและข้อมูลเกี่ยวกันอย่างไร เส้นทางไปถึงคำตอบมีได้หลายแบบ\n\n## Top-down\n\nเริ่มจากภาพใหญ่แล้วค่อยลงรายละเอียด\n\n1. หา **Entity** ของระบบ เช่น สมาชิก หนังสือ การยืม\n2. หา **Relationship** ระหว่าง Entity\n3. เติม **Attribute** ของแต่ละ Entity\n\nลำดับคือ Entity → Relationship → Attribute เหมาะกับระบบใหม่ที่คุยกับผู้ใช้ได้ว่ามีอะไรบ้าง\n\n## Bottom-up\n\nเริ่มจากรายละเอียดเล็กที่สุดแล้วรวมขึ้นไป\n\n1. เก็บรายการ **Attribute** จากแบบฟอร์ม ใบเสร็จ หรือไฟล์เดิม\n2. จัด Attribute ที่ขึ้นต่อกันให้อยู่กลุ่มเดียว เกิดเป็น **Entity**\n3. หา **Relationship** ระหว่างกลุ่ม\n\nลำดับคือ Attribute → Entity → Relationship การทำ Normalization ซึ่งจะเรียนในหัวข้อท้าย ๆ ใช้แนวคิดนี้\n\n## Inside-out\n\nเริ่มจาก **Entity หลัก** ที่เป็นใจกลางของระบบ แล้วค่อยขยายออกไปหา Entity, Relationship และ Attribute ที่เกี่ยวข้อง เช่น ร้านอาหารเริ่มจาก \"ออเดอร์\" แล้วขยายไปหาโต๊ะ เมนู และพนักงาน\n\n## เลือกแบบไหน\n\n| แนวทาง | จุดเริ่ม | เหมาะเมื่อ |\n| --- | --- | --- |\n| Top-down | Entity ทั้งระบบ | ระบบใหม่ เห็นภาพรวมชัด |\n| Bottom-up | Attribute | มีแบบฟอร์มหรือไฟล์เดิมให้แกะ |\n| Inside-out | Entity หลักหนึ่งหรือสองอย่าง | ระบบใหญ่ แต่รู้ว่าแกนของงานคืออะไร |\n\nงานจริงมักผสมกัน เช่น วาดแบบ Top-down แล้วตรวจซ้ำด้วย Normalization แบบ Bottom-up สิ่งสำคัญคือผลลัพธ์ต้องตอบความต้องการของผู้ใช้ และเก็บข้อมูลหนึ่งเรื่องไว้ที่เดียว\n",
+  "videoUrl": "",
+  "position": 1,
+  "activities": [
+    {
+      "id": "approach-starting-points",
+      "title": "จุดเริ่มของแต่ละแนวทาง",
+      "story": "",
+      "prompt": "จับคู่แนวทางกับจุดเริ่มต้นของมัน",
+      "points": 10,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "Top-down",
+            "right": "หา Entity ของทั้งระบบก่อน"
+          },
+          {
+            "left": "Bottom-up",
+            "right": "รวบรวม Attribute ก่อน"
+          },
+          {
+            "left": "Inside-out",
+            "right": "เริ่มจาก Entity หลักแล้วขยายออกไป"
+          }
+        ],
+        "decoys": ["สร้างตารางแล้วค่อยถามความต้องการ"]
+      },
+      "hints": []
+    },
+    {
+      "id": "which-approach",
+      "title": "ร้านนี้ใช้แนวทางไหน",
+      "story": "ร้านซักรีดมีใบรับผ้าแบบกระดาษมาหลายปี คุณแกนเอาใบเหล่านั้นมาจดว่ามีช่องอะไรบ้าง แล้วค่อยจัดช่องที่เกี่ยวกันเป็นกลุ่ม",
+      "prompt": "คุณแกนกำลังออกแบบด้วยแนวทางใด",
+      "points": 10,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "bottom-up",
+            "text": "Bottom-up",
+            "isCorrect": true
+          },
+          {
+            "id": "top-down",
+            "text": "Top-down",
+            "isCorrect": false
+          },
+          {
+            "id": "inside-out",
+            "text": "Inside-out",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": []
+    },
+    {
+      "id": "top-down-steps",
+      "title": "ลำดับขั้นของ Top-down",
+      "story": "",
+      "prompt": "เติมลำดับขั้นของการออกแบบแบบ Top-down",
+      "points": 20,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "first",
+            "before": "ขั้นแรกหา",
+            "after": "",
+            "text": "Entity"
+          },
+          {
+            "id": "second",
+            "before": "ขั้นที่สองหา",
+            "after": "ระหว่างสิ่งที่พบ",
+            "text": "Relationship"
+          },
+          {
+            "id": "third",
+            "before": "ขั้นที่สามเติม",
+            "after": "ของแต่ละกลุ่ม",
+            "text": "Attribute"
+          }
+        ],
+        "decoys": ["Tuple", "Domain"]
+      },
+      "hints": [
+        {
+          "id": "top-down-steps-order",
+          "text": "Top-down ไปจากภาพใหญ่ไปหารายละเอียด",
+          "cost": 0
+        }
+      ]
+    }
+  ]
+}

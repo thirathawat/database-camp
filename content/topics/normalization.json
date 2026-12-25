@@ -1,0 +1,5 @@
+{
+  "title": "Normalization",
+  "summary": "แยกตารางทีละขั้นตั้งแต่ 1NF ถึง BCNF เพื่อลดข้อมูลซ้ำซ้อนและ Anomaly",
+  "position": 7
+}

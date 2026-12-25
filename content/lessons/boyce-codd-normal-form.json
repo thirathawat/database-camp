@@ -1,0 +1,117 @@
+{
+  "topicId": "normalization",
+  "title": "Boyce-Codd Normal Form (BCNF)",
+  "text": "## เข้มกว่า 3NF อีกนิด\n\nตารางอยู่ใน **BCNF** เมื่อทุก dependency X → Y ที่ Y ไม่ได้เป็นส่วนของ X อยู่แล้ว ตัวกำหนด X ต้องเป็น **Super key**\n\n3NF ยอมให้ตัวกำหนดไม่เป็น Super key ได้ ถ้าคอลัมน์ที่ถูกกำหนดเป็นส่วนของ Candidate key ส่วน BCNF ไม่ยอม ตารางใน BCNF จึงอยู่ใน 3NF เสมอ แต่ 3NF ไม่จำเป็นต้องเป็น BCNF\n\n## ตัวอย่าง\n\nสถาบันกวดวิชามีกฎดังนี้\n\n- นักเรียนเรียนวิชาหนึ่งกับครูคนเดียว\n- ครูหนึ่งคนสอนวิชาเดียว\n- วิชาหนึ่งมีครูหลายคน\n\n| student_id | subject_code | teacher_id |\n| --- | --- | --- |\n| S1 | M | T1 |\n| S2 | M | T1 |\n| S1 | E | T2 |\n\ndependency คือ\n\n- `student_id`, `subject_code` → `teacher_id`\n- `teacher_id` → `subject_code`\n\nCandidate key มีสองชุด คือ (`student_id`, `subject_code`) และ (`student_id`, `teacher_id`) ทุกคอลัมน์จึงเป็นส่วนของคีย์ ตารางอยู่ใน 3NF แต่ `teacher_id` เป็นตัวกำหนดที่ไม่ใช่ Super key จึง **ไม่อยู่ใน BCNF** และข้อมูล \"T1 สอนวิชา M\" ถูกเก็บซ้ำ\n\n## วิธีตรวจ BCNF\n\n1. เขียน dependency ทั้งหมดที่เป็นจริงตามกฎของงาน\n2. หา Candidate key ของตาราง\n3. ดูตัวกำหนดทีละตัวว่าระบุแถวเดียวได้หรือเปล่า ถ้าตัวไหนทำไม่ได้ ตารางยังไม่อยู่ใน BCNF\n\nตารางส่วนใหญ่ที่อยู่ใน 3NF ก็อยู่ใน BCNF อยู่แล้ว ปัญหามักเกิดเมื่อตารางมี Candidate key หลายชุดที่ใช้คอลัมน์ร่วมกัน\n\n## แยกอย่างไร\n\n- `teacher` (`teacher_id`, `subject_code`)\n- `enrollment` (`student_id`, `teacher_id`)\n\nการแยกนี้หายซ้ำ แต่กฎ \"นักเรียนเรียนวิชาหนึ่งกับครูคนเดียว\" จะตรวจด้วยคีย์ของตารางเดียวไม่ได้แล้ว ต้องตรวจด้วยวิธีอื่น นี่คือข้อแลกเปลี่ยนที่บางครั้งทำให้คนเลือกอยู่ที่ 3NF\n",
+  "videoUrl": "",
+  "position": 3,
+  "activities": [
+    {
+      "id": "bcnf-rule",
+      "title": "เงื่อนไขของ BCNF",
+      "story": "",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "points": 20,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "determinant",
+            "before": "ตารางอยู่ใน BCNF เมื่อตัวกำหนดทุกตัวเป็น",
+            "after": "",
+            "text": "Super key"
+          },
+          {
+            "id": "stricter",
+            "before": "ตารางที่อยู่ใน BCNF จะอยู่ใน",
+            "after": "ด้วยเสมอ",
+            "text": "3NF"
+          }
+        ],
+        "decoys": ["Foreign key", "Partial dependency", "0NF"]
+      },
+      "hints": [
+        {
+          "id": "bcnf-rule-rule",
+          "text": "BCNF พูดถึงตัวกำหนดเพียงอย่างเดียว",
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "id": "locker-bcnf",
+      "title": "ตัวกำหนดตัวไหนทำให้ไม่เป็น BCNF",
+      "story": "ฟิตเนสมีกฎว่า สมาชิกมีตู้ได้สาขาละหนึ่งตู้ ตู้แต่ละตู้อยู่สาขาเดียว และตู้หนึ่งมีสมาชิกใช้ร่วมกันได้หลายคน ตาราง assignment มี member_id, branch_id, locker_id จึงมี dependency สองข้อ คือ member_id, branch_id → locker_id และ locker_id → branch_id",
+      "prompt": "dependency ใดขัดกับ BCNF",
+      "points": 30,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "locker-to-branch",
+            "text": "locker_id → branch_id",
+            "isCorrect": true
+          },
+          {
+            "id": "member-branch-to-locker",
+            "text": "member_id, branch_id → locker_id",
+            "isCorrect": false
+          },
+          {
+            "id": "none",
+            "text": "ไม่มี ตารางอยู่ใน BCNF แล้ว",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "locker-bcnf-super-key",
+          "text": "ดูว่าตัวกำหนดระบุแถวเดียวได้ไหม",
+          "cost": 0
+        },
+        {
+          "id": "locker-bcnf-locker",
+          "text": "ตู้หนึ่งตู้อาจมีสมาชิกหลายคนผลัดกันใช้ในตารางนี้",
+          "cost": 10
+        }
+      ]
+    },
+    {
+      "id": "normal-form-levels",
+      "title": "ตารางนี้อยู่ขั้นไหน",
+      "story": "ทุกตารางด้านล่างอยู่ใน 1NF แล้ว และมี Candidate key เดียวตามที่เขียน",
+      "prompt": "จับคู่ตารางกับขั้นสูงสุดที่ตารางนั้นผ่าน",
+      "points": 40,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "คีย์ (order_id, menu_id) และ menu_id → menu_name",
+            "right": "1NF"
+          },
+          {
+            "left": "คีย์ member_id และ type_id → type_name โดย type_id ไม่ใช่คีย์",
+            "right": "2NF"
+          },
+          {
+            "left": "คีย์ room_id และ dependency อื่นไม่มี",
+            "right": "BCNF"
+          }
+        ],
+        "decoys": ["3NF"]
+      },
+      "hints": [
+        {
+          "id": "normal-form-levels-partial",
+          "text": "มี Partial dependency แปลว่ายังไม่ถึง 2NF",
+          "cost": 0
+        },
+        {
+          "id": "normal-form-levels-transitive",
+          "text": "มี Transitive dependency แปลว่ายังไม่ถึง 3NF",
+          "cost": 10
+        }
+      ]
+    }
+  ]
+}

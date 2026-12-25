@@ -1,0 +1,127 @@
+{
+  "topicId": "normalization",
+  "title": "First Normal Form (1NF)",
+  "text": "## Normalization คืออะไร\n\n**Normalization** คือการจัดโครงสร้างตารางทีละขั้น โดยดูจากคีย์และ dependency เพื่อลดข้อมูลซ้ำซ้อนและ Anomaly ไม่ได้ทำให้ฐานข้อมูลเก็บได้มากขึ้น แต่ทำให้ข้อมูลถูกต้องและดูแลง่าย\n\nขั้นเรียกว่า Normal Form ได้แก่ 1NF, 2NF, 3NF และ BCNF แต่ละขั้นมีเงื่อนไขของขั้นก่อนรวมอยู่ด้วย ตารางที่อยู่ใน 3NF จึงอยู่ใน 2NF และ 1NF ส่วนตารางใน 1NF อาจยังไม่อยู่ใน 2NF\n\n## เงื่อนไขของ 1NF\n\nทุกช่องเก็บ **ค่าเดียวที่ไม่แยกย่อยต่อในการใช้งาน (atomic)** ไม่มีรายการหรือกลุ่มคอลัมน์ที่ซ้ำกัน\n\nตารางนี้ไม่อยู่ใน 1NF\n\n| member_id | full_name | phones |\n| --- | --- | --- |\n| M1 | มานี | 0810000001, 0890000009 |\n\nการเพิ่มคอลัมน์ `phone1`, `phone2`, `phone3` ก็เป็นกลุ่มซ้ำเช่นกัน คนที่มีเบอร์ที่สี่จะเก็บไม่ได้ และค้นหาต้องดูทุกคอลัมน์\n\n## ค่าเดียวหมายถึงอะไร\n\nขึ้นกับว่าระบบใช้ค่านั้นอย่างไร ชื่อเต็มเก็บช่องเดียวได้ถ้าไม่มีใครต้องค้นด้วยนามสกุล แต่ถ้าต้องเรียงตามนามสกุลก็ควรแยกคอลัมน์ ส่วนรายการของหลายอย่าง เช่น เบอร์โทรหลายเบอร์หรือวัตถุดิบหลายชนิด ต้องแยกเสมอ เพราะเราจะอยากนับ ค้นหา หรือลบทีละอย่าง\n\n## วิธีแก้\n\nแยกค่าที่มีหลายค่าไปเป็นตารางใหม่ หนึ่งแถวต่อหนึ่งค่า\n\n`member`\n\n| member_id | full_name |\n| --- | --- |\n| M1 | มานี |\n\n`member_phone`\n\n| member_id | phone |\n| --- | --- |\n| M1 | 0810000001 |\n| M1 | 0890000009 |\n\nตาราง `member_phone` ใช้ `member_id` คู่กับ `phone` เป็น Primary key และ `member_id` เป็น Foreign key ด้วย ความสัมพันธ์คือ `member` หนึ่งต่อหลาย `member_phone`\n",
+  "videoUrl": "",
+  "position": 1,
+  "activities": [
+    {
+      "id": "which-is-1nf",
+      "title": "ตารางไหนอยู่ใน 1NF",
+      "story": "คุณแกนร่างตารางเก็บสูตรเครื่องดื่มของร้านไว้หลายแบบ",
+      "prompt": "เลือกทุกแบบที่อยู่ใน 1NF",
+      "points": 20,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "one-ingredient-per-row",
+            "text": "หนึ่งแถวต่อหนึ่งวัตถุดิบ: drink_id, ingredient_name, amount",
+            "isCorrect": true
+          },
+          {
+            "id": "one-price",
+            "text": "หนึ่งแถวต่อหนึ่งเครื่องดื่ม: drink_id, drink_name, price",
+            "isCorrect": true
+          },
+          {
+            "id": "list-in-cell",
+            "text": "drink_id, ingredients โดยช่อง ingredients เขียนว่า \"นม, กาแฟ, น้ำตาล\"",
+            "isCorrect": false
+          },
+          {
+            "id": "numbered-columns",
+            "text": "drink_id, ingredient1, ingredient2, ingredient3",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "which-is-1nf-repeating",
+          "text": "ทั้งรายการในช่องเดียวและคอลัมน์เรียงเลขเป็นกลุ่มซ้ำ",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "split-phones",
+      "title": "แยกเบอร์โทรออกมา",
+      "story": "ฟิตเนสมีสมาชิก: member_id (ระบุสมาชิก), full_name สมาชิกหนึ่งคนมีเบอร์ได้หลายเบอร์ ให้เก็บในตาราง member_phone ที่มี member_id และ phone โดยสองคอลัมน์รวมกันเป็น Primary key และ member_id อ้างถึงสมาชิก",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้อยู่ใน 1NF โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "points": 30,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "member",
+              "columns": [
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "member_phone",
+              "columns": [
+                {
+                  "name": "member_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "phone",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "member",
+              "to": "member_phone",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "member",
+              "columns": []
+            },
+            {
+              "name": "member_phone",
+              "columns": []
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": ["phones", "phone2"],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "split-phones-one-per-row",
+          "text": "ตาราง member_phone มีหนึ่งแถวต่อหนึ่งเบอร์",
+          "cost": 0
+        },
+        {
+          "id": "split-phones-keys",
+          "text": "member_id ใน member_phone เป็นทั้ง PK และ FK",
+          "cost": 10
+        }
+      ]
+    }
+  ]
+}

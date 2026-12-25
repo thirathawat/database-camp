@@ -1,0 +1,247 @@
+{
+  "kind": "TOPIC",
+  "topicId": "normalization",
+  "title": "แบบทดสอบท้ายหัวข้อ Normalization",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "ผู้เชี่ยวชาญ Normalization"
+  },
+  "questions": [
+    {
+      "id": "normal-form-conditions",
+      "topicId": "",
+      "story": "",
+      "prompt": "จับคู่ขั้นกับสิ่งที่ขั้นนั้นกำจัด",
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "1NF",
+            "right": "ช่องที่เก็บหลายค่าและกลุ่มคอลัมน์ซ้ำ"
+          },
+          {
+            "left": "2NF",
+            "right": "Partial dependency"
+          },
+          {
+            "left": "3NF",
+            "right": "Transitive dependency ผ่านคอลัมน์ที่ไม่ใช่คีย์"
+          },
+          {
+            "left": "BCNF",
+            "right": "ตัวกำหนดที่ไม่ใช่ Super key"
+          }
+        ],
+        "decoys": []
+      }
+    },
+    {
+      "id": "hobbies-not-atomic",
+      "topicId": "",
+      "story": "ตาราง person มีคอลัมน์ hobbies ที่เก็บ \"ว่ายน้ำ, อ่านหนังสือ\" ในช่องเดียว",
+      "prompt": "ข้อใดถูกต้องเกี่ยวกับตารางนี้",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "fails-first",
+            "text": "ยังไม่ผ่าน 1NF",
+            "isCorrect": true
+          },
+          {
+            "id": "passes-first",
+            "text": "ผ่าน 1NF แต่ไม่ผ่าน 2NF",
+            "isCorrect": false
+          },
+          {
+            "id": "passes-all",
+            "text": "ผ่านทุกขั้นถึง BCNF",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "concert-2nf",
+      "topicId": "",
+      "story": "ตารางเดิมมี Primary key (concert_id, seat_no) และคอลัมน์ concert_name, sold_at โดย concert_id กำหนด concert_name แยกเป็น concert ซึ่งใช้ concert_id เป็น Primary key กับ ticket_sale ซึ่งใช้คีย์เดิม และให้ ticket_sale.concert_id อ้างถึง concert",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้อยู่ใน 2NF โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "concert",
+              "columns": [
+                {
+                  "name": "concert_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "concert_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "ticket_sale",
+              "columns": [
+                {
+                  "name": "concert_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "seat_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "sold_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "concert",
+              "to": "ticket_sale",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "concert",
+              "columns": []
+            },
+            {
+              "name": "ticket_sale",
+              "columns": []
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": [],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "employee-3nf-columns",
+      "topicId": "",
+      "story": "ตาราง employee มี employee_id (Primary key), employee_name, hired_at, position_id และ base_salary โดย position_id กำหนด base_salary",
+      "prompt": "คอลัมน์ใดต้องย้ายออกจากตาราง employee เพื่อให้อยู่ใน 3NF",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "position-salary",
+            "text": "base_salary",
+            "isCorrect": true
+          },
+          {
+            "id": "employee-name",
+            "text": "employee_name",
+            "isCorrect": false
+          },
+          {
+            "id": "position-id",
+            "text": "position_id",
+            "isCorrect": false
+          },
+          {
+            "id": "hired-at",
+            "text": "hired_at",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "three-nf-facts",
+      "topicId": "",
+      "story": "",
+      "prompt": "เลือกทุกข้อที่ถูกต้อง",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "bcnf-implies-3nf",
+            "text": "ตารางใน BCNF อยู่ใน 3NF ด้วย",
+            "isCorrect": true
+          },
+          {
+            "id": "single-key-2nf",
+            "text": "ตารางใน 1NF ที่ Candidate key ทุกชุดมีคอลัมน์เดียว อยู่ใน 2NF",
+            "isCorrect": true
+          },
+          {
+            "id": "3nf-implies-bcnf",
+            "text": "ตารางใน 3NF อยู่ใน BCNF เสมอ",
+            "isCorrect": false
+          },
+          {
+            "id": "2nf-skips-1nf",
+            "text": "ตารางใน 2NF ไม่จำเป็นต้องอยู่ใน 1NF",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "rental-dependencies",
+      "topicId": "",
+      "story": "บริษัทเช่ารถ: การเช่าหนึ่งครั้ง (rental_id) ใช้รถคันเดียว รถแต่ละคัน (car_id) เป็นรุ่นเดียว และรุ่น (model_id) กำหนดค่าเช่าต่อวัน (daily_rate) รถหลายคันเป็นรุ่นเดียวกันได้ และหลายรุ่นราคาเท่ากันได้",
+      "prompt": "เติม dependency โดยตรง โดยใช้ตัวกำหนดที่เล็กที่สุด",
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "rental_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "car_id",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "car_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "model_id",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "model_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "daily_rate",
+              "isGiven": true
+            }
+          }
+        ],
+        "decoys": ["rate_total"],
+        "showsGaps": true
+      }
+    }
+  ]
+}

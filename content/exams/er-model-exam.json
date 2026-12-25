@@ -1,0 +1,280 @@
+{
+  "kind": "TOPIC",
+  "topicId": "er-model",
+  "title": "แบบทดสอบท้ายหัวข้อ ER Model",
+  "instruction": "ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "เทพแห่ง ER Model"
+  },
+  "questions": [
+    {
+      "id": "cinema-entities",
+      "topicId": "",
+      "story": "โรงภาพยนตร์ต้องการเก็บข้อมูลภาพยนตร์ โรงฉาย และตั๋ว พร้อมรายละเอียดของแต่ละอย่าง",
+      "prompt": "แยกแต่ละคำว่าเป็น Entity หรือ Attribute",
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Entity",
+            "items": ["ภาพยนตร์", "โรงฉาย", "ตั๋ว"]
+          },
+          {
+            "name": "Attribute",
+            "items": ["ความยาวของภาพยนตร์", "ราคาตั๋ว", "จำนวนที่นั่งของโรง"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "derived-attribute",
+      "topicId": "",
+      "story": "",
+      "prompt": "ข้อใดเป็น Derived attribute",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "total-price",
+            "text": "ราคารวมของออเดอร์ ซึ่งคิดจากราคาและจำนวนของทุกรายการ",
+            "isCorrect": true
+          },
+          {
+            "id": "order-date",
+            "text": "วันที่สั่ง",
+            "isCorrect": false
+          },
+          {
+            "id": "customer-phone",
+            "text": "เบอร์โทรของลูกค้า",
+            "isCorrect": false
+          },
+          {
+            "id": "order-id",
+            "text": "รหัสออเดอร์",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "attribute-sentences",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมชนิดของ Attribute",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "composite",
+            "before": "ชื่อเต็มที่แบ่งเป็นคำนำหน้า ชื่อ และนามสกุลได้ เป็น",
+            "after": "",
+            "text": "Composite attribute"
+          },
+          {
+            "id": "multi-valued",
+            "before": "อีเมลที่คนหนึ่งคนมีได้หลายอีเมล เป็น",
+            "after": "",
+            "text": "Multi-valued attribute"
+          }
+        ],
+        "decoys": ["Simple attribute", "Derived attribute"]
+      }
+    },
+    {
+      "id": "parking-cardinality",
+      "topicId": "",
+      "story": "ลานจอดรถรายเดือนให้สมาชิกลงทะเบียนรถได้หลายคัน รถแต่ละคันลงทะเบียนกับสมาชิกคนเดียว",
+      "prompt": "ความสัมพันธ์ระหว่างสมาชิกกับรถเป็นแบบใด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "member-one-to-many-car",
+            "text": "สมาชิกหนึ่งต่อรถหลายคัน",
+            "isCorrect": true
+          },
+          {
+            "id": "car-one-to-many-member",
+            "text": "รถหนึ่งต่อสมาชิกหลายคน",
+            "isCorrect": false
+          },
+          {
+            "id": "one-to-one",
+            "text": "One to One",
+            "isCorrect": false
+          },
+          {
+            "id": "many-to-many",
+            "text": "Many to Many",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "campus-relationships",
+      "topicId": "",
+      "story": "มหาวิทยาลัยมีคณะ นักศึกษา และตู้ล็อกเกอร์ คณะหนึ่งมีนักศึกษาหลายคน นักศึกษาหนึ่งคนอยู่คณะเดียว นักศึกษาใช้ตู้ได้คนละหนึ่งตู้ และตู้หนึ่งมีคนใช้คนเดียว",
+      "prompt": "เชื่อมความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "faculty",
+              "columns": [
+                {
+                  "name": "faculty_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "faculty_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "student",
+              "columns": [
+                {
+                  "name": "student_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "faculty_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "locker",
+              "columns": [
+                {
+                  "name": "locker_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "student_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "faculty",
+              "to": "student",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "student",
+              "to": "locker",
+              "cardinality": "ONE_TO_ONE"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "faculty",
+              "columns": [
+                {
+                  "name": "faculty_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "faculty_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "student",
+              "columns": [
+                {
+                  "name": "student_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "faculty_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "locker",
+              "columns": [
+                {
+                  "name": "locker_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "student_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": [],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "diagram-purpose",
+      "topicId": "",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่สิ่งที่ ER Diagram ช่วยได้",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "store-real-data",
+            "text": "ใช้เก็บข้อมูลจริงของระบบ",
+            "isCorrect": true
+          },
+          {
+            "id": "talk",
+            "text": "สื่อสารกับผู้ร่วมงานเรื่องการออกแบบ",
+            "isCorrect": false
+          },
+          {
+            "id": "document",
+            "text": "เป็นเอกสารรายละเอียดของงาน",
+            "isCorrect": false
+          },
+          {
+            "id": "overview",
+            "text": "ทำให้เห็นภาพรวมของฐานข้อมูล",
+            "isCorrect": false
+          }
+        ]
+      }
+    }
+  ]
+}

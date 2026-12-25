@@ -1,0 +1,847 @@
+{
+  "kind": "FINAL",
+  "topicId": "",
+  "title": "แบบทดสอบท้ายคอร์ส",
+  "instruction": "แบบทดสอบรวมทุกหัวข้อ ทำให้ถูกอย่างน้อยครึ่งหนึ่งจึงจะผ่านและได้เหรียญตรา ข้อที่ไม่ตอบถือว่าผิด",
+  "badge": {
+    "name": "ผู้พิชิต Database Camp"
+  },
+  "questions": [
+    {
+      "id": "final-key-terms",
+      "topicId": "",
+      "story": "",
+      "prompt": "จับคู่ความหมายกับคำ",
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "กลุ่มคอลัมน์ที่เล็กที่สุดซึ่งระบุแถวได้",
+            "right": "Candidate key"
+          },
+          {
+            "left": "คอลัมน์ที่อ้างถึงคีย์ของตารางอื่น",
+            "right": "Foreign key"
+          },
+          {
+            "left": "จำนวนคอลัมน์ของตาราง",
+            "right": "Degree"
+          },
+          {
+            "left": "จำนวนแถวของตาราง",
+            "right": "Cardinality"
+          }
+        ],
+        "decoys": ["Domain", "Super key"]
+      }
+    },
+    {
+      "id": "final-dbms-role",
+      "topicId": "",
+      "story": "",
+      "prompt": "ข้อใดเป็นหน้าที่ของ DBMS",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "manage",
+            "text": "สร้าง จัดการ และควบคุมการเข้าถึงฐานข้อมูล",
+            "isCorrect": true
+          },
+          {
+            "id": "draw-screens",
+            "text": "ออกแบบหน้าจอของแอป",
+            "isCorrect": false
+          },
+          {
+            "id": "write-requirements",
+            "text": "เก็บความต้องการจากลูกค้าแทนเรา",
+            "isCorrect": false
+          },
+          {
+            "id": "guarantee-design",
+            "text": "ทำให้การออกแบบตารางถูกต้องเองโดยอัตโนมัติ",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-composite-key",
+      "topicId": "",
+      "story": "ตาราง trip มี bus_no, departed_at และ driver_name รถคันหนึ่งออกได้หลายเที่ยว หลายคันออกเวลาเดียวกันได้ แต่คันเดียวกันออกเวลาเดียวกันสองเที่ยวไม่ได้ คนขับหนึ่งคนขับได้หลายเที่ยว",
+      "prompt": "ข้อใดเป็น Candidate key ของตารางนี้",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "pair",
+            "text": "bus_no คู่กับ departed_at",
+            "isCorrect": true
+          },
+          {
+            "id": "bus",
+            "text": "bus_no",
+            "isCorrect": false
+          },
+          {
+            "id": "time",
+            "text": "departed_at",
+            "isCorrect": false
+          },
+          {
+            "id": "driver",
+            "text": "driver_name",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-attribute-kinds",
+      "topicId": "",
+      "story": "",
+      "prompt": "แยกข้อมูลของพนักงานตามชนิดของ Attribute",
+      "exercise": {
+        "kind": "GROUPING",
+        "groups": [
+          {
+            "name": "Composite",
+            "items": ["ที่อยู่ที่แยกเป็นถนน จังหวัด และรหัสไปรษณีย์"]
+          },
+          {
+            "name": "Multi-valued",
+            "items": ["ทักษะที่มีได้หลายอย่าง"]
+          },
+          {
+            "name": "Derived",
+            "items": ["อายุงานที่คำนวณจากวันเริ่มงาน"]
+          },
+          {
+            "name": "Simple",
+            "items": ["หมู่เลือด"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-coffee-orders",
+      "topicId": "",
+      "story": "ร้านกาแฟเก็บลูกค้า (customer) ออเดอร์ (orders) และเมนู (menu) ลูกค้าหนึ่งคนสั่งได้หลายออเดอร์ ออเดอร์หนึ่งมีลูกค้าคนเดียว ออเดอร์หนึ่งมีหลายเมนู เมนูหนึ่งอยู่ในหลายออเดอร์ ตารางกลาง order_item ใช้คอลัมน์ที่อ้างถึงออเดอร์และเมนูร่วมกันเป็น Primary key คอลัมน์ที่อ้างถึงตารางอื่นใช้ชื่อเดียวกับ Primary key ของตารางนั้น",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "customer",
+              "columns": [
+                {
+                  "name": "customer_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "customer_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "orders",
+              "columns": [
+                {
+                  "name": "order_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "ordered_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "customer_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "menu",
+              "columns": [
+                {
+                  "name": "menu_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "menu_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "price",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "order_item",
+              "columns": [
+                {
+                  "name": "order_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "menu_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "quantity",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "customer",
+              "to": "orders",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "orders",
+              "to": "order_item",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "menu",
+              "to": "order_item",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "customer",
+              "columns": [
+                {
+                  "name": "customer_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "customer_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "orders",
+              "columns": [
+                {
+                  "name": "order_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "ordered_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "menu",
+              "columns": [
+                {
+                  "name": "menu_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "menu_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "price",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "order_item",
+              "columns": [
+                {
+                  "name": "quantity",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": ["menu_ids", "item_no"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "final-clinic-links",
+      "topicId": "",
+      "story": "คลินิกสัตว์: เจ้าของหนึ่งคนมีสัตว์เลี้ยงหลายตัว สัตว์หนึ่งตัวมีเจ้าของคนเดียว สัตว์หนึ่งตัวมาตรวจได้หลายครั้ง สัตวแพทย์หนึ่งคนตรวจได้หลายครั้ง การตรวจหนึ่งครั้งมีสัตว์หนึ่งตัวและสัตวแพทย์หนึ่งคน",
+      "prompt": "เชื่อมความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "owner",
+              "columns": [
+                {
+                  "name": "owner_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "owner_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "pet",
+              "columns": [
+                {
+                  "name": "pet_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "pet_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "owner_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "vet",
+              "columns": [
+                {
+                  "name": "vet_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "vet_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "visit",
+              "columns": [
+                {
+                  "name": "visit_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "visited_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "pet_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "vet_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "owner",
+              "to": "pet",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "pet",
+              "to": "visit",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "vet",
+              "to": "visit",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "owner",
+              "columns": [
+                {
+                  "name": "owner_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "owner_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "pet",
+              "columns": [
+                {
+                  "name": "pet_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "pet_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "owner_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "vet",
+              "columns": [
+                {
+                  "name": "vet_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "vet_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "visit",
+              "columns": [
+                {
+                  "name": "visit_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "visited_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "pet_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "vet_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": [],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "final-relationship-dictionary",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "bounds",
+            "before": "จำนวนน้อยที่สุดและมากที่สุดของฝั่งหนึ่งในความสัมพันธ์เรียกว่า",
+            "after": "",
+            "text": "Multiplicity"
+          },
+          {
+            "id": "alias",
+            "before": "ชื่อเรียกอื่นของ Entity จดไว้ในช่อง",
+            "after": "",
+            "text": "Alias"
+          },
+          {
+            "id": "type",
+            "before": "ชนิดของค่าในคอลัมน์จดไว้ในช่อง",
+            "after": "",
+            "text": "Data type"
+          }
+        ],
+        "decoys": ["Degree", "Occurrence", "Domain"]
+      }
+    },
+    {
+      "id": "final-delete-anomaly",
+      "topicId": "",
+      "story": "ห้องสมุดเก็บการยืมไว้กับข้อมูลหนังสือในตารางเดียว เมื่อลบรายการยืมสุดท้ายของหนังสือเล่มหนึ่ง ชื่อหนังสือเล่มนั้นก็หายไปด้วย",
+      "prompt": "ปัญหานี้คืออะไร",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "delete",
+            "text": "Delete Anomaly",
+            "isCorrect": true
+          },
+          {
+            "id": "insert",
+            "text": "Insert Anomaly",
+            "isCorrect": false
+          },
+          {
+            "id": "modification",
+            "text": "Modification Anomaly",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-salon-dependencies",
+      "topicId": "",
+      "story": "ร้านทำผม: การจองหนึ่งครั้ง (booking_id) มีลูกค้าคนเดียวและบริการเดียว บริการ (service_id) กำหนดราคา (service_price) รหัสลูกค้า (customer_id) กำหนดชื่อ (customer_name) ราคาและชื่อซ้ำกันได้",
+      "prompt": "เติม dependency โดยตรง โดยใช้ตัวกำหนดที่เล็กที่สุด",
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "booking_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "customer_id",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "booking_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "service_id",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "service_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "service_price",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "customer_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "customer_name",
+              "isGiven": true
+            }
+          }
+        ],
+        "decoys": ["discount"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "final-score-dependencies",
+      "topicId": "",
+      "story": "ตารางคะแนน: นักเรียนแต่ละคน (student_id) มีชื่อเดียว และได้คะแนนหนึ่งค่าในแต่ละวิชา (subject_code) ชื่อซ้ำกันได้",
+      "prompt": "เติม dependency ให้ครบ",
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "student_id",
+                "isGiven": false
+              },
+              {
+                "text": "subject_code",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "score",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "student_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "student_name",
+              "isGiven": true
+            }
+          }
+        ],
+        "decoys": ["room_no"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "final-partial-dependency",
+      "topicId": "",
+      "story": "ตาราง assignment มี Primary key (nurse_id, ward_id) โดย nurse_id กำหนด nurse_name, ward_id กำหนด ward_floor และ shift_count เป็นจำนวนเวรของพยาบาลคนนั้นในหอผู้ป่วยนั้น",
+      "prompt": "เลือกทุก dependency ที่เป็น Partial",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "nurse-name",
+            "text": "nurse_id, ward_id → nurse_name",
+            "isCorrect": true
+          },
+          {
+            "id": "ward-floor",
+            "text": "nurse_id, ward_id → ward_floor",
+            "isCorrect": true
+          },
+          {
+            "id": "shift-count",
+            "text": "nurse_id, ward_id → shift_count",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-dorm-3nf",
+      "topicId": "",
+      "story": "หอพักมีตารางรวม และมี dependency โดยตรงคือ tenant_id → full_name, room_no และ room_no → room_type_id และ room_type_id → monthly_rent เพียงเท่านี้ ห้องหนึ่งมีผู้เช่าได้หลายคน แยกเป็น tenant, room และ room_type โดยคอลัมน์ที่อ้างถึงตารางอื่นเป็น Foreign key",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้อยู่ใน 3NF โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "tenant",
+              "columns": [
+                {
+                  "name": "tenant_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "full_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "room",
+              "columns": [
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_type_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "room_type",
+              "columns": [
+                {
+                  "name": "room_type_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "monthly_rent",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "room",
+              "to": "tenant",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "room_type",
+              "to": "room",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "tenant",
+              "columns": [
+                {
+                  "name": "tenant_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "room",
+              "columns": [
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "room_type",
+              "columns": [
+                {
+                  "name": "room_type_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": ["total_rent"],
+        "showsGaps": true
+      }
+    },
+    {
+      "id": "final-transitive-form",
+      "topicId": "",
+      "story": "ตาราง product(product_id, product_name, category_id, category_name) อยู่ใน 1NF มี product_id เป็น Candidate key เดียว และ category_id กำหนด category_name",
+      "prompt": "ตาราง product ผ่านขั้นสูงสุดขั้นใด",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "second",
+            "text": "2NF",
+            "isCorrect": true
+          },
+          {
+            "id": "first",
+            "text": "1NF",
+            "isCorrect": false
+          },
+          {
+            "id": "third",
+            "text": "3NF",
+            "isCorrect": false
+          },
+          {
+            "id": "bcnf",
+            "text": "BCNF",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "final-normal-form-terms",
+      "topicId": "",
+      "story": "",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "atomic",
+            "before": "ตารางที่ทุกช่องเก็บค่าเดียวอยู่ใน",
+            "after": "",
+            "text": "1NF"
+          },
+          {
+            "id": "partial",
+            "before": "การกำจัด Partial dependency ทำให้ได้",
+            "after": "",
+            "text": "2NF"
+          },
+          {
+            "id": "transitive",
+            "before": "การกำจัด Transitive dependency ทำให้ได้",
+            "after": "",
+            "text": "3NF"
+          }
+        ],
+        "decoys": ["BCNF", "0NF"]
+      }
+    }
+  ]
+}

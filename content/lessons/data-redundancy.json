@@ -1,0 +1,142 @@
+{
+  "topicId": "data-anomaly",
+  "title": "ข้อมูลซ้ำซ้อน",
+  "text": "## Data Redundancy คืออะไร\n\n**Data Redundancy** คือการเก็บข้อเท็จจริงเดียวกันซ้ำหลายที่ ดูตารางที่ร้านกาแฟใช้จดการสั่งของจากผู้ขาย\n\n| order_id | item_name | supplier_id | supplier_name | supplier_phone |\n| --- | --- | --- | --- | --- |\n| O1 | เมล็ดกาแฟ | S1 | ไร่ดอยสูง | 0810000001 |\n| O2 | นมสด | S2 | ฟาร์มโคนม | 0820000002 |\n| O3 | ผงโกโก้ | S1 | ไร่ดอยสูง | 0810000001 |\n\nชื่อและเบอร์ของ S1 ถูกเก็บสองแถว ยิ่งสั่งบ่อยก็ยิ่งซ้ำ ข้อเท็จจริง \"S1 ชื่อไร่ดอยสูง เบอร์ 0810000001\" ควรมีที่เดียว\n\n## ผลเสีย\n\n- เปลืองพื้นที่\n- แก้ข้อมูลต้องแก้ทุกแถว ถ้าแก้ไม่ครบจะขัดแย้งกันเอง\n- เกิด Anomaly ตอนเพิ่ม แก้ และลบ ซึ่งจะเรียนในบทถัดไป\n\n## แก้อย่างไร\n\nแยกข้อมูลที่ซ้ำไปเก็บในตารางใหม่ แล้วให้ตารางเดิมอ้างถึงด้วย Foreign key\n\n| ตาราง | คอลัมน์ |\n| --- | --- |\n| `supplier` | `supplier_id` (PK), `supplier_name`, `supplier_phone` |\n| `purchase` | `order_id` (PK), `item_name`, `supplier_id` (FK) |\n\nตอนนี้ชื่อและเบอร์ของผู้ขายมีแถวเดียว เบอร์เปลี่ยนก็แก้ครั้งเดียว\n\n## มองหาความซ้ำซ้อน\n\nสัญญาณที่พบบ่อยคือคอลัมน์หลายตัวเปลี่ยนค่าพร้อมกันเสมอ ในตัวอย่าง เมื่อ `supplier_id` เป็น S1 ชื่อและเบอร์ก็เป็นชุดเดิมทุกครั้ง แปลว่าสองคอลัมน์นั้นเป็นเรื่องของผู้ขาย ไม่ใช่เรื่องของการสั่งซื้อ\n\n## อะไรไม่นับว่าซ้ำซ้อน\n\n`supplier_id` ยังปรากฏหลายแถวใน `purchase` แต่เป็นแค่ตัวชี้ที่จำเป็นต่อการเชื่อมข้อมูล ส่วนราคาของการสั่งสองครั้งที่บังเอิญเท่ากันก็เป็นข้อเท็จจริงคนละเรื่อง การดูว่าซ้ำซ้อนหรือไม่จึงต้องถามว่า \"นี่คือเรื่องเดียวกันที่ถูกเขียนซ้ำหรือเปล่า\" ไม่ใช่ดูแค่ว่าค่าหน้าตาเหมือนกัน\n",
+  "videoUrl": "",
+  "position": 1,
+  "activities": [
+    {
+      "id": "spot-the-redundancy",
+      "title": "อะไรคือข้อมูลซ้ำซ้อน",
+      "story": "ตารางลงทะเบียนของสถาบันสอนดนตรีมีคอลัมน์ enroll_id, student_name, course_id, course_name, course_fee นักเรียนสิบคนลงคอร์สเปียโน",
+      "prompt": "เลือกทุกคอลัมน์ที่เก็บข้อเท็จจริงของคอร์สซ้ำในสิบแถว โดยไม่นับคอลัมน์ที่ใช้อ้างถึงคอร์ส",
+      "points": 20,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "course-name",
+            "text": "course_name",
+            "isCorrect": true
+          },
+          {
+            "id": "course-fee",
+            "text": "course_fee",
+            "isCorrect": true
+          },
+          {
+            "id": "enroll-id",
+            "text": "enroll_id",
+            "isCorrect": false
+          },
+          {
+            "id": "student-name",
+            "text": "student_name",
+            "isCorrect": false
+          },
+          {
+            "id": "course-id",
+            "text": "course_id",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "spot-the-redundancy-facts",
+          "text": "ชื่อและค่าเรียนขึ้นกับคอร์ส ไม่ได้ขึ้นกับการลงทะเบียนแต่ละครั้ง",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "split-the-course",
+      "title": "แยกตารางให้หายซ้ำ",
+      "story": "สถาบันสอนดนตรีแยกข้อมูลคอร์สออกจากการลงทะเบียน\n\n- ตาราง course เก็บ course_id (ระบุคอร์ส), course_name, course_fee\n- ตาราง enrollment เก็บ enroll_id (ระบุการลงทะเบียน), student_name, course_id (อ้างถึงคอร์ส)\n\nคอร์สหนึ่งมีการลงทะเบียนได้หลายครั้ง",
+      "prompt": "เติมคอลัมน์ คีย์ และความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "points": 30,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "course",
+              "columns": [
+                {
+                  "name": "course_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "course_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "course_fee",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "enrollment",
+              "columns": [
+                {
+                  "name": "enroll_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "student_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "course_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "course",
+              "to": "enrollment",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "course",
+              "columns": []
+            },
+            {
+              "name": "enrollment",
+              "columns": []
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": [],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "split-the-course-course-once",
+          "text": "ชื่อและค่าเรียนอยู่ในตาราง course ที่เดียว",
+          "cost": 0
+        },
+        {
+          "id": "split-the-course-link",
+          "text": "enrollment อ้างถึงคอร์สด้วย course_id ซึ่งเป็น Foreign key",
+          "cost": 10
+        }
+      ]
+    }
+  ]
+}

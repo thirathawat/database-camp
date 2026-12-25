@@ -1,0 +1,132 @@
+{
+  "topicId": "data-dictionary",
+  "title": "พจนานุกรมของ Attribute",
+  "text": "## รายละเอียดของคอลัมน์\n\n**Attribute Data Dictionary** บอกว่าแต่ละคอลัมน์เก็บอะไรและรับค่าแบบไหน คนเขียนโปรแกรมใช้เป็นแบบตอนสร้างตารางจริง\n\n| ช่อง | ความหมาย |\n| --- | --- |\n| Entity name | Attribute นี้อยู่ใน Entity ใด |\n| Attribute name | ชื่อคอลัมน์ |\n| Description | เก็บอะไร หน่วยอะไร |\n| Data type และความยาว | ชนิดของค่า เช่น `VARCHAR(100)`, `INT`, `DATE` |\n| Null | ปล่อยว่างได้หรือไม่ |\n| Multi-valued | หนึ่งรายการมีหลายค่าได้หรือไม่ |\n| Default | ค่าที่ใส่ให้เมื่อไม่ได้ระบุ |\n| Derived | คำนวณจากข้อมูลอื่นหรือไม่ และคำนวณอย่างไร |\n\n## ตัวอย่าง\n\n| Attribute | Description | Data type | Null | Multi-valued |\n| --- | --- | --- | --- | --- |\n| `member_id` | รหัสสมาชิก | CHAR(6) | ไม่ได้ | ไม่ |\n| `full_name` | ชื่อและนามสกุล | VARCHAR(150) | ไม่ได้ | ไม่ |\n| `birth_date` | วันเกิด | DATE | ได้ | ไม่ |\n| `points` | แต้มสะสม | INT | ไม่ได้ | ไม่ |\n\n## ทำไมต้องจดละเอียด\n\nถ้าไม่กำหนดตั้งแต่แรก คนหนึ่งอาจเก็บราคาเป็นข้อความ อีกคนเก็บเป็นตัวเลข แล้วเอามารวมยอดไม่ได้ คำอธิบายควรบอกหน่วยด้วย เช่น น้ำหนักเป็นกรัมหรือกิโลกรัม ราคารวมภาษีแล้วหรือยัง\n\n## เลือกชนิดข้อมูล\n\n- เบอร์โทรและรหัสไปรษณีย์ใช้ข้อความ ไม่ใช้ตัวเลข เพราะมีเลข 0 นำหน้าได้ และไม่มีใครเอามาบวกลบ\n- เงินใช้ชนิดทศนิยมแบบแม่นยำ เช่น `DECIMAL(10,2)` ไม่ใช้ `FLOAT` ที่ปัดเศษคลาดเคลื่อน\n- วันที่ใช้ `DATE` ถ้าต้องรู้เวลาด้วยใช้ `TIMESTAMP`\n- จำนวนนับใช้ `INT`\n\n## ค่าว่าง (Null)\n\nNull แปลว่า \"ไม่มีค่า\" หรือ \"ยังไม่รู้\" ไม่ใช่ศูนย์ และไม่ใช่ข้อความว่าง Primary key เป็น Null ไม่ได้\n\nตัวอย่างเช่น `returned_at` ของการยืมหนังสือเป็น Null ได้ แปลว่ายังไม่คืน ส่วน `borrowed_at` ไม่ควรเป็น Null เพราะการยืมทุกครั้งมีวันยืมเสมอ\n\n## ค่าเริ่มต้นและค่าที่คำนวณได้\n\nDefault ช่วยให้ไม่ต้องกรอกค่าเดิมซ้ำ เช่น `points` เริ่มที่ 0 ส่วนค่า Derived อย่างอายุ ให้จดวิธีคำนวณไว้ว่ามาจาก `birth_date`\n",
+  "videoUrl": "",
+  "position": 2,
+  "activities": [
+    {
+      "id": "choose-data-types",
+      "title": "เลือกชนิดข้อมูล",
+      "story": "ร้านเช่าชุดกำลังกำหนดคอลัมน์ของตาราง rental",
+      "prompt": "จับคู่ข้อมูลกับชนิดที่เหมาะที่สุด",
+      "points": 20,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "ค่าเช่าเป็นบาทและสตางค์",
+            "right": "DECIMAL(10,2)"
+          },
+          {
+            "left": "เบอร์โทรของผู้เช่า",
+            "right": "VARCHAR(20)"
+          },
+          {
+            "left": "วันที่ต้องคืนชุด",
+            "right": "DATE"
+          },
+          {
+            "left": "จำนวนชุดที่เช่า",
+            "right": "INT"
+          }
+        ],
+        "decoys": ["FLOAT"]
+      },
+      "hints": [
+        {
+          "id": "choose-data-types-phone",
+          "text": "เบอร์โทรมีเลข 0 นำหน้า",
+          "cost": 0
+        },
+        {
+          "id": "choose-data-types-money",
+          "text": "เงินต้องไม่ปัดเศษคลาดเคลื่อน",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "dictionary-column-fact",
+      "title": "ข้อมูลใดอยู่ใน Attribute Data Dictionary",
+      "story": "",
+      "prompt": "เลือกทุกข้อที่เป็นช่องของ Attribute Data Dictionary",
+      "points": 20,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "data-type",
+            "text": "Data type และความยาว",
+            "isCorrect": true
+          },
+          {
+            "id": "nullable",
+            "text": "ปล่อยว่างได้หรือไม่",
+            "isCorrect": true
+          },
+          {
+            "id": "default",
+            "text": "ค่าเริ่มต้น",
+            "isCorrect": true
+          },
+          {
+            "id": "multiplicity",
+            "text": "Multiplicity ของความสัมพันธ์",
+            "isCorrect": false
+          },
+          {
+            "id": "occurrence",
+            "text": "Entity เกิดขึ้นเมื่อใด",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "dictionary-column-fact-column-level",
+          "text": "เลือกเฉพาะเรื่องที่เป็นของคอลัมน์เดียว",
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "id": "null-meaning",
+      "title": "ค่าว่างและคอลัมน์",
+      "story": "",
+      "prompt": "เติมคำให้ถูกต้อง",
+      "points": 20,
+      "exercise": {
+        "kind": "COMPLETION",
+        "blanks": [
+          {
+            "id": "null",
+            "before": "ค่าที่ยังไม่รู้เก็บเป็น",
+            "after": "",
+            "text": "Null"
+          },
+          {
+            "id": "key",
+            "before": "คอลัมน์ที่เป็น",
+            "after": "ปล่อยว่างไม่ได้",
+            "text": "Primary key"
+          },
+          {
+            "id": "derived",
+            "before": "อายุที่คำนวณจากวันเกิดเป็น attribute แบบ",
+            "after": "",
+            "text": "Derived"
+          }
+        ],
+        "decoys": ["ศูนย์", "Multi-valued"]
+      },
+      "hints": [
+        {
+          "id": "null-meaning-zero",
+          "text": "ไม่มีค่า ไม่เหมือนกับเลขศูนย์",
+          "cost": 0
+        }
+      ]
+    }
+  ]
+}

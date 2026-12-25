@@ -1,0 +1,356 @@
+{
+  "topicId": "er-model",
+  "title": "ความสัมพันธ์",
+  "text": "## ความสัมพันธ์คืออะไร\n\n**Relationship** คือความเชื่อมโยงระหว่าง Entity เช่น ลูกค้า \"สั่ง\" ออเดอร์ หรือ ครู \"สอน\" วิชา การกำหนดความสัมพันธ์ดูจากว่าข้อมูลของสองฝั่งเกี่ยวกันอย่างไร และแถวหนึ่งจับคู่กับอีกฝั่งได้กี่แถว\n\n## ชนิดของความสัมพันธ์\n\nต้องถามทั้งสองทิศเสมอ\n\n| ชนิด | คำถามจากฝั่ง A | คำถามจากฝั่ง B | ตัวอย่าง |\n| --- | --- | --- | --- |\n| One to One (1:1) | A หนึ่งคนมี B ได้หนึ่ง | B หนึ่งอันเป็นของ A ได้หนึ่ง | พนักงานกับบัตรพนักงาน |\n| One to Many (1:N) | A หนึ่งคนมี B ได้หลายอัน | B หนึ่งอันเป็นของ A ได้หนึ่ง | ลูกค้ากับออเดอร์ |\n| Many to Many (M:N) | A หนึ่งคนมี B ได้หลายอัน | B หนึ่งอันเป็นของ A ได้หลายคน | นักเรียนกับชมรม |\n\nในความสัมพันธ์แบบ One to Many ทิศทางสำคัญ ฝั่ง \"one\" คือฝั่งที่ถูกใช้ซ้ำ ในแผนภาพของคอร์สนี้ให้เลือกตารางฝั่ง one ไว้ก่อน เช่น `customer` หนึ่งต่อหลาย `orders` ถ้าสลับฝั่ง ความหมายจะกลายเป็นออเดอร์หนึ่งใบมีลูกค้าหลายคน\n\n## ความสัมพันธ์กับ Foreign key\n\n- **1:N** ใส่ Foreign key ไว้ที่ตารางฝั่ง many เช่น ตารางออเดอร์มี `customer_id`\n- **1:1** ใส่ Foreign key ไว้ฝั่งใดฝั่งหนึ่ง และห้ามค่าซ้ำ\n- **M:N** ใน ER Model วาดเป็นเส้นเดียวได้ แต่ตารางจริงต้องมีตารางกลางมาคั่น\n\n## ตัวอย่าง\n\nร้านเช่าจักรยานมีลูกค้าและรายการเช่า ลูกค้าหนึ่งคนเช่าได้หลายครั้ง รายการเช่าหนึ่งรายการเป็นของลูกค้าคนเดียว จึงเป็น `customer` หนึ่งต่อหลาย `rental` และตาราง `rental` มี `customer_id` เป็น Foreign key\n\nระบบหนึ่งมีได้หลายความสัมพันธ์ ให้อ่านความต้องการทีละประโยค แล้ววาดทีละเส้น\n",
+  "videoUrl": "",
+  "position": 2,
+  "activities": [
+    {
+      "id": "pick-the-cardinality",
+      "title": "ความสัมพันธ์แบบไหน",
+      "story": "",
+      "prompt": "จับคู่สถานการณ์กับชนิดของความสัมพันธ์",
+      "points": 20,
+      "exercise": {
+        "kind": "MATCHING",
+        "pairs": [
+          {
+            "left": "ห้องสมุด: สมาชิกมีบัตรสมาชิกคนละใบ และบัตรใบหนึ่งเป็นของคนเดียว",
+            "right": "One to One"
+          },
+          {
+            "left": "คลินิก: หมอมีนัดได้หลายนัด แต่นัดหนึ่งมีหมอคนเดียว",
+            "right": "One to Many"
+          },
+          {
+            "left": "โรงเรียน: นักเรียนลงได้หลายวิชา และวิชาหนึ่งมีนักเรียนหลายคน",
+            "right": "Many to Many"
+          }
+        ],
+        "decoys": ["None to One"]
+      },
+      "hints": [
+        {
+          "id": "pick-the-cardinality-both-ways",
+          "text": "ลองถามจากทั้งสองฝั่งว่าหนึ่งรายการจับคู่ได้กี่รายการ",
+          "cost": 0
+        },
+        {
+          "id": "pick-the-cardinality-card",
+          "text": "ถ้าทั้งสองฝั่งตอบว่าหลาย คือ Many to Many",
+          "cost": 5
+        }
+      ]
+    },
+    {
+      "id": "hospital-relationships",
+      "title": "เชื่อมความสัมพันธ์ของโรงพยาบาล",
+      "story": "โรงพยาบาลแห่งหนึ่งมีตาราง patient (คนไข้), staff (บุคลากร), record (ประวัติการรักษา) และ room (ห้องพัก)\n\n- คนไข้หนึ่งคนมารักษาได้หลายครั้ง ประวัติการรักษาหนึ่งรายการเป็นของคนไข้คนเดียว\n- บุคลากรหนึ่งคนรับผิดชอบการรักษาได้หลายครั้ง การรักษาหนึ่งครั้งมีผู้รับผิดชอบคนเดียว\n- ห้องหนึ่งห้องใช้รักษาได้หลายครั้ง การรักษาหนึ่งครั้งใช้ห้องเดียว",
+      "prompt": "เชื่อมความสัมพันธ์ให้ครบ โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "points": 30,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "patient",
+              "columns": [
+                {
+                  "name": "patient_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "last_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "blood_type",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "contact_tel",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "staff",
+              "columns": [
+                {
+                  "name": "staff_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "last_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "contact_tel",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "position",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "record",
+              "columns": [
+                {
+                  "name": "record_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "patient_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "staff_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "created_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "description",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "room",
+              "columns": [
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "patient",
+              "to": "record",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "staff",
+              "to": "record",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "room",
+              "to": "record",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "patient",
+              "columns": [
+                {
+                  "name": "patient_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "last_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "blood_type",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "contact_tel",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "staff",
+              "columns": [
+                {
+                  "name": "staff_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "first_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "last_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "contact_tel",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "position",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "record",
+              "columns": [
+                {
+                  "name": "record_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "patient_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "staff_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "created_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "description",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "room",
+              "columns": [
+                {
+                  "name": "room_no",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "room_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": [],
+        "decoyColumns": [],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "hospital-relationships-sentences",
+          "text": "รายการในโจทย์มีสามข้อ หนึ่งข้อคือหนึ่งความสัมพันธ์",
+          "cost": 0
+        },
+        {
+          "id": "hospital-relationships-foreign-keys",
+          "text": "ดู Foreign key ของตาราง record ว่าชี้ไปตารางไหนบ้าง",
+          "cost": 10
+        }
+      ]
+    },
+    {
+      "id": "where-the-foreign-key-goes",
+      "title": "Foreign key อยู่ฝั่งไหน",
+      "story": "หอพักแห่งหนึ่งมีอาคารและห้อง อาคารหนึ่งมีหลายห้อง ห้องหนึ่งอยู่ในอาคารเดียว",
+      "prompt": "ข้อใดออกแบบถูกต้อง",
+      "points": 20,
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "room-has-building",
+            "text": "ตาราง room มีคอลัมน์ building_id เป็น Foreign key",
+            "isCorrect": true
+          },
+          {
+            "id": "building-has-room",
+            "text": "ตาราง building มีคอลัมน์ room_id เป็น Foreign key",
+            "isCorrect": false
+          },
+          {
+            "id": "building-has-list",
+            "text": "ตาราง building มีคอลัมน์ room_ids เก็บรหัสห้องทุกห้องในช่องเดียว",
+            "isCorrect": false
+          },
+          {
+            "id": "no-key",
+            "text": "ไม่ต้องมี Foreign key เพราะชื่อห้องบอกได้อยู่แล้ว",
+            "isCorrect": false
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "where-the-foreign-key-goes-many-side",
+          "text": "Foreign key อยู่ที่ตารางฝั่ง many",
+          "cost": 5
+        }
+      ]
+    }
+  ]
+}

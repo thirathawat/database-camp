@@ -1,0 +1,548 @@
+{
+  "topicId": "normalization",
+  "title": "2NF และ 3NF",
+  "text": "## Second Normal Form (2NF)\n\nตารางอยู่ใน 2NF เมื่อ **อยู่ใน 1NF** และคอลัมน์ที่ไม่ได้เป็นส่วนของ Candidate key ใดเลย ขึ้นกับ Candidate key **ทั้งชุด** คือไม่มี Partial dependency\n\nตาราง `score` มี Primary key (`student_id`, `subject_code`)\n\n| student_id | subject_code | student_name | score |\n| --- | --- | --- | --- |\n| S1 | M101 | มานะ | 80 |\n| S1 | S101 | มานะ | 75 |\n\n`student_name` ขึ้นกับ `student_id` อย่างเดียว จึงต้องแยก\n\n- `student` (`student_id`, `student_name`)\n- `score` (`student_id`, `subject_code`, `score`)\n\nตารางที่ Candidate key ทุกชุดมีคอลัมน์เดียวไม่มี Partial dependency ได้ จึงอยู่ใน 2NF เมื่ออยู่ใน 1NF แล้ว\n\n## Third Normal Form (3NF)\n\nอยู่ใน 3NF เมื่อ **อยู่ใน 2NF** และคอลัมน์ที่ไม่ใช่คีย์ไม่ขึ้นกับคีย์แบบ **Transitive** ผ่านคอลัมน์ที่ไม่ใช่คีย์อีกตัว\n\nตาราง `doctor` (`doctor_id`, `doctor_name`, `department_id`, `department_name`)\n\n`doctor_id` → `department_id` → `department_name` จึงแยกเป็น\n\n- `doctor` (`doctor_id`, `doctor_name`, `department_id`)\n- `department` (`department_id`, `department_name`)\n\n`department_id` ยังอยู่ใน `doctor` ในฐานะ Foreign key\n\n## ทำไมไม่หยุดที่ 2NF\n\nตาราง `doctor` ข้างบนอยู่ใน 2NF แล้ว เพราะคีย์มีคอลัมน์เดียว แต่ชื่อแผนกยังถูกเก็บซ้ำตามจำนวนหมอ ถ้าแผนกเปลี่ยนชื่อต้องแก้หลายแถว 3NF จึงเป็นขั้นที่งานทั่วไปมักตั้งเป็นเป้า\n\nการแยกไม่ได้ทำให้ข้อมูลหาย เพราะรวมสองตารางกลับด้วย `department_id` ก็ได้ข้อมูลชุดเดิม\n\n## ขั้นตอนที่ใช้ได้จริง\n\n1. เขียน dependency โดยตรงให้ครบ\n2. จัดคอลัมน์ที่มีตัวกำหนดเดียวกันไว้ตารางเดียว ตัวกำหนดเป็น Primary key\n3. ตัวกำหนดที่ปรากฏในตารางอื่นเป็น Foreign key\n4. ถ้ายังไม่มีตารางไหนเก็บ Candidate key ของตารางเดิมครบทั้งชุด ให้เพิ่มตารางที่มีคอลัมน์ของคีย์นั้น ไม่อย่างนั้นจะรวมกลับเป็นข้อมูลเดิมไม่ได้\n\nประโยคจำง่ายคือ คอลัมน์ที่ไม่ใช่คีย์ควรบอกเรื่องของ \"คีย์ ทั้งคีย์ และคีย์เท่านั้น\"\n",
+  "videoUrl": "",
+  "position": 2,
+  "activities": [
+    {
+      "id": "warehouse-2nf",
+      "title": "หา dependency ก่อนแยก",
+      "story": "โกดังเก็บตาราง stock ที่มี Primary key (warehouse_id, product_id) และคอลัมน์ quantity, warehouse_address, product_name คลังเดียวกันมีที่อยู่เดียว สินค้าเดียวกันมีชื่อเดียว จำนวนคงเหลือเป็นของสินค้าแต่ละอย่างในแต่ละคลัง ที่อยู่และชื่อสินค้าซ้ำกันได้",
+      "prompt": "เติมตัวกำหนดของแต่ละคอลัมน์ โดยใช้ตัวกำหนดที่เล็กที่สุด",
+      "points": 30,
+      "exercise": {
+        "kind": "FUNCTIONAL_DEPENDENCIES",
+        "dependencies": [
+          {
+            "determinants": [
+              {
+                "text": "warehouse_id",
+                "isGiven": false
+              },
+              {
+                "text": "product_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "quantity",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "warehouse_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "warehouse_address",
+              "isGiven": true
+            }
+          },
+          {
+            "determinants": [
+              {
+                "text": "product_id",
+                "isGiven": false
+              }
+            ],
+            "dependent": {
+              "text": "product_name",
+              "isGiven": true
+            }
+          }
+        ],
+        "decoys": ["quantity_unit"],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "warehouse-2nf-smallest",
+          "text": "บางคอลัมน์ใช้คีย์แค่ครึ่งเดียว",
+          "cost": 0
+        },
+        {
+          "id": "warehouse-2nf-quantity",
+          "text": "quantity ต้องรู้ทั้งคลังและสินค้า",
+          "cost": 10
+        }
+      ]
+    },
+    {
+      "id": "clinic-3nf",
+      "title": "แยกตารางคลินิกให้อยู่ใน 3NF",
+      "story": "คลินิกมีตารางรวมหนึ่งตาราง และมี dependency โดยตรงเพียงเท่านี้\n\n- appointment_id → appointment_at, patient_id, doctor_id\n- patient_id → patient_name, phone\n- doctor_id → doctor_name, department_id\n- department_id → department_name\n\nแยกเป็นตาราง appointment, patient, doctor และ department โดยหนึ่งตัวกำหนดได้หนึ่งตาราง ตัวกำหนดเป็น Primary key คอลัมน์ที่อ้างถึงตารางอื่นเป็น Foreign key",
+      "prompt": "เติมตาราง คอลัมน์ คีย์ และความสัมพันธ์ให้อยู่ใน 3NF โดยเลือกตารางฝั่ง one ไว้ก่อน",
+      "points": 50,
+      "exercise": {
+        "kind": "DIAGRAM",
+        "solution": {
+          "tables": [
+            {
+              "name": "appointment",
+              "columns": [
+                {
+                  "name": "appointment_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "appointment_at",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "patient_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                },
+                {
+                  "name": "doctor_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "patient",
+              "columns": [
+                {
+                  "name": "patient_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "patient_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "phone",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            },
+            {
+              "name": "doctor",
+              "columns": [
+                {
+                  "name": "doctor_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "doctor_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "department_id",
+                  "isPrimaryKey": false,
+                  "isForeignKey": true
+                }
+              ]
+            },
+            {
+              "name": "department",
+              "columns": [
+                {
+                  "name": "department_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                },
+                {
+                  "name": "department_name",
+                  "isPrimaryKey": false,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": [
+            {
+              "from": "patient",
+              "to": "appointment",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "doctor",
+              "to": "appointment",
+              "cardinality": "ONE_TO_MANY"
+            },
+            {
+              "from": "department",
+              "to": "doctor",
+              "cardinality": "ONE_TO_MANY"
+            }
+          ]
+        },
+        "given": {
+          "tables": [
+            {
+              "name": "appointment",
+              "columns": [
+                {
+                  "name": "appointment_id",
+                  "isPrimaryKey": true,
+                  "isForeignKey": false
+                }
+              ]
+            }
+          ],
+          "relationships": []
+        },
+        "decoyTables": ["visit_detail"],
+        "decoyColumns": ["patient_age", "doctor_phone"],
+        "showsGaps": true
+      },
+      "hints": [
+        {
+          "id": "clinic-3nf-per-line",
+          "text": "หนึ่งข้อในรายการ dependency คือหนึ่งตาราง",
+          "cost": 0
+        },
+        {
+          "id": "clinic-3nf-links",
+          "text": "คอลัมน์ฝั่งขวาที่เป็นตัวกำหนดของข้ออื่นคือ Foreign key",
+          "cost": 10
+        },
+        {
+          "id": "clinic-3nf-doctor",
+          "text": "แผนกเชื่อมกับหมอ ไม่ได้เชื่อมกับการนัดโดยตรง",
+          "cost": 15
+        }
+      ]
+    },
+    {
+      "id": "review-clinic-3nf",
+      "title": "ตรวจการแยกตารางของคลินิก",
+      "story": "dependency โดยตรง\n\n- appointment_id → appointment_at, patient_id, doctor_id\n- patient_id → patient_name, phone\n- doctor_id → doctor_name, department_id\n- department_id → department_name\n\nต้องได้ตาราง appointment, patient, doctor และ department ที่อยู่ใน 3NF โดยคอลัมน์ที่อ้างถึงตารางอื่นเป็น Foreign key",
+      "prompt": "ตรวจแผนภาพนี้ แล้วเลือกข้อผิดพลาดให้ครบ ถ้าขาดหรือเกินทั้งตาราง ให้นับแค่ตาราง ไม่ต้องนับคอลัมน์และความสัมพันธ์ของตารางนั้นอีก แต่ยังต้องตรวจคอลัมน์ของตารางอื่นตามปกติ ถ้าเชื่อมสองตารางที่ไม่ควรเชื่อมกันโดยตรง ให้นับเป็นมีความสัมพันธ์เกิน ถ้าเชื่อมถูกคู่แต่กลับฝั่ง one ให้นับเป็นกำหนดชนิดของความสัมพันธ์ผิด",
+      "points": 30,
+      "exercise": {
+        "kind": "PEER_REVIEW",
+        "diagramActivityId": "clinic-3nf",
+        "samples": [
+          {
+            "id": "clinic-correct",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "appointment",
+                  "columns": [
+                    {
+                      "name": "appointment_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "appointment_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "patient_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "doctor_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "patient",
+                  "columns": [
+                    {
+                      "name": "patient_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "patient_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "phone",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "doctor",
+                  "columns": [
+                    {
+                      "name": "doctor_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "doctor_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "department_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "department",
+                  "columns": [
+                    {
+                      "name": "department_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "department_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "patient",
+                  "to": "appointment",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "doctor",
+                  "to": "appointment",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "department",
+                  "to": "doctor",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          },
+          {
+            "id": "clinic-department-inside-doctor",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "appointment",
+                  "columns": [
+                    {
+                      "name": "appointment_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "appointment_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "patient_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "doctor_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "patient",
+                  "columns": [
+                    {
+                      "name": "patient_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "patient_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "phone",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "doctor",
+                  "columns": [
+                    {
+                      "name": "doctor_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "doctor_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "department_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "department_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "patient",
+                  "to": "appointment",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "doctor",
+                  "to": "appointment",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          },
+          {
+            "id": "clinic-copied-patient-name",
+            "diagram": {
+              "tables": [
+                {
+                  "name": "appointment",
+                  "columns": [
+                    {
+                      "name": "appointment_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "appointment_at",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "patient_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "doctor_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    },
+                    {
+                      "name": "patient_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "patient",
+                  "columns": [
+                    {
+                      "name": "patient_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "patient_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "phone",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                },
+                {
+                  "name": "doctor",
+                  "columns": [
+                    {
+                      "name": "doctor_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "doctor_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "department_id",
+                      "isPrimaryKey": false,
+                      "isForeignKey": true
+                    }
+                  ]
+                },
+                {
+                  "name": "department",
+                  "columns": [
+                    {
+                      "name": "department_id",
+                      "isPrimaryKey": true,
+                      "isForeignKey": false
+                    },
+                    {
+                      "name": "department_name",
+                      "isPrimaryKey": false,
+                      "isForeignKey": false
+                    }
+                  ]
+                }
+              ],
+              "relationships": [
+                {
+                  "from": "patient",
+                  "to": "appointment",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "doctor",
+                  "to": "appointment",
+                  "cardinality": "ONE_TO_MANY"
+                },
+                {
+                  "from": "doctor",
+                  "to": "department",
+                  "cardinality": "ONE_TO_MANY"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hints": [
+        {
+          "id": "review-clinic-3nf-transitive",
+          "text": "ดูว่ามีคอลัมน์ไหนบอกเรื่องของสิ่งอื่นที่ไม่ใช่คีย์ของตาราง",
+          "cost": 0
+        },
+        {
+          "id": "review-clinic-3nf-direction",
+          "text": "แผนกหนึ่งมีหมอได้หลายคน",
+          "cost": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,876 @@
+{
+  "kind": "PLACEMENT",
+  "topicId": "",
+  "title": "แบบทดสอบก่อนเรียน",
+  "instruction": "แบบทดสอบมี 25 ข้อ ครอบคลุมทุกหัวข้อ เพื่อแนะนำว่าควรเรียนหัวข้อไหนก่อน ทำได้ครั้งเดียว ข้อที่ไม่ตอบถือว่าผิด ถ้าไม่รู้ให้เว้นไว้ได้",
+  "badge": {
+    "name": ""
+  },
+  "questions": [
+    {
+      "id": "file-based-limit",
+      "topicId": "relational-database",
+      "story": "",
+      "prompt": "ข้อใดเป็นข้อจำกัดของการเก็บข้อมูลแบบ File-based System",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "formats",
+            "text": "แต่ละโปรแกรมใช้รูปแบบไฟล์ต่างกัน จึงใช้ข้อมูลร่วมกันยาก",
+            "isCorrect": true
+          },
+          {
+            "id": "cost",
+            "text": "ต้องซื้อ DBMS ราคาแพง",
+            "isCorrect": false
+          },
+          {
+            "id": "expert",
+            "text": "ต้องมีผู้ดูแลฐานข้อมูลโดยเฉพาะ",
+            "isCorrect": false
+          },
+          {
+            "id": "too-accurate",
+            "text": "ข้อมูลมีความแม่นยำสูงเกินไป",
+            "isCorrect": false
+          },
+          {
+            "id": "no-text",
+            "text": "เก็บข้อมูลที่เป็นตัวอักษรไม่ได้",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-a-database-benefit",
+      "topicId": "relational-database",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่ข้อดีของการใช้ Database System",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "open-to-anyone",
+            "text": "ใครก็เข้าถึงข้อมูลทั้งหมดได้",
+            "isCorrect": true
+          },
+          {
+            "id": "consistent",
+            "text": "ทุกคนได้ข้อมูลที่สอดคล้องกัน",
+            "isCorrect": false
+          },
+          {
+            "id": "share",
+            "text": "แชร์ข้อมูลระหว่างคอมพิวเตอร์ได้",
+            "isCorrect": false
+          },
+          {
+            "id": "permissions",
+            "text": "กำหนดสิทธิ์การเข้าถึงข้อมูลได้",
+            "isCorrect": false
+          },
+          {
+            "id": "queries",
+            "text": "ถามข้อมูลแบบใหม่ได้โดยไม่ต้องเขียนโปรแกรมใหม่",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "relational-fact",
+      "topicId": "relational-database",
+      "story": "",
+      "prompt": "ข้อใดถูกต้องเกี่ยวกับ Relational Database",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "same-domain",
+            "text": "ข้อมูลใน Attribute เดียวกันต้องอยู่ใน Domain เดียวกัน",
+            "isCorrect": true
+          },
+          {
+            "id": "duplicate-relations",
+            "text": "มี Relation ชื่อเดียวกันได้หลายอัน เพื่อเก็บข้อมูลที่เกิดซ้ำ",
+            "isCorrect": false
+          },
+          {
+            "id": "duplicate-attributes",
+            "text": "ใน Relation มี Attribute ชื่อเดียวกันได้หลายอัน",
+            "isCorrect": false
+          },
+          {
+            "id": "ordered-rows",
+            "text": "ลำดับของ Tuple มีความหมาย",
+            "isCorrect": false
+          },
+          {
+            "id": "many-values",
+            "text": "หนึ่งช่องเก็บได้หลายค่า",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-a-relation-term",
+      "topicId": "relational-database",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่คำที่ใช้กับ Relation ใน Relational Database",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "template",
+            "text": "Template",
+            "isCorrect": true
+          },
+          {
+            "id": "tuple",
+            "text": "Tuple",
+            "isCorrect": false
+          },
+          {
+            "id": "attribute",
+            "text": "Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "degree",
+            "text": "Degree",
+            "isCorrect": false
+          },
+          {
+            "id": "cardinality",
+            "text": "Cardinality",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "what-is-an-entity",
+      "topicId": "er-model",
+      "story": "",
+      "prompt": "ข้อใดถูกต้องเกี่ยวกับ Entity",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "same-properties",
+            "text": "Entity คือกลุ่มของสิ่งที่มีคุณสมบัติเหมือนกัน",
+            "isCorrect": true
+          },
+          {
+            "id": "smallest",
+            "text": "Entity เป็นข้อมูลที่เล็กที่สุดใน Relational Database",
+            "isCorrect": false
+          },
+          {
+            "id": "same-name",
+            "text": "ข้อมูลใน Entity เป็นอะไรก็ได้ ขอแค่ชื่อเหมือน Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "tangible-only",
+            "text": "Entity ต้องเป็นสิ่งที่จับต้องได้เท่านั้น",
+            "isCorrect": false
+          },
+          {
+            "id": "one-attribute",
+            "text": "Entity หนึ่งมี Attribute ได้อย่างเดียว",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "school-entity",
+      "topicId": "er-model",
+      "story": "",
+      "prompt": "ในฐานข้อมูลโรงเรียนซึ่งมีนักเรียนและครู ข้อใดเป็น Entity",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "student",
+            "text": "นักเรียน",
+            "isCorrect": true
+          },
+          {
+            "id": "teacher-first-name",
+            "text": "ชื่อครู",
+            "isCorrect": false
+          },
+          {
+            "id": "teacher-last-name",
+            "text": "นามสกุลครู",
+            "isCorrect": false
+          },
+          {
+            "id": "student-phone",
+            "text": "เบอร์โทรนักเรียน",
+            "isCorrect": false
+          },
+          {
+            "id": "student-birth-date",
+            "text": "วันเกิดนักเรียน",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-a-relationship-type",
+      "topicId": "er-model",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่ชนิดของความสัมพันธ์",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "none-to-one",
+            "text": "None to One",
+            "isCorrect": true
+          },
+          {
+            "id": "one-to-one",
+            "text": "One to One",
+            "isCorrect": false
+          },
+          {
+            "id": "one-to-many",
+            "text": "One to Many",
+            "isCorrect": false
+          },
+          {
+            "id": "many-to-many",
+            "text": "Many to Many",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "judge-a-relationship",
+      "topicId": "er-model",
+      "story": "",
+      "prompt": "การกำหนดความสัมพันธ์ระหว่าง Relation พิจารณาจากอะไร",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "connection",
+            "text": "ข้อมูลของแต่ละ Relation เชื่อมโยงกันอย่างไร",
+            "isCorrect": true
+          },
+          {
+            "id": "difference",
+            "text": "Relation แตกต่างกันอย่างไร",
+            "isCorrect": false
+          },
+          {
+            "id": "attribute-count",
+            "text": "แต่ละ Relation มี Attribute กี่ตัว",
+            "isCorrect": false
+          },
+          {
+            "id": "names",
+            "text": "ชื่อของ Relation ขึ้นต้นด้วยอักษรอะไร",
+            "isCorrect": false
+          },
+          {
+            "id": "age",
+            "text": "Relation ไหนถูกสร้างก่อน",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-an-attribute-kind",
+      "topicId": "er-model",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่ชนิดของ Attribute",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "group",
+            "text": "Group Attribute",
+            "isCorrect": true
+          },
+          {
+            "id": "composite",
+            "text": "Composite Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "simple",
+            "text": "Simple Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "derived",
+            "text": "Derived Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "multi-valued",
+            "text": "Multi-valued Attribute",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-a-key-kind",
+      "topicId": "relational-database",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่ชนิดของคีย์ใน Relational Database",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "president",
+            "text": "President Key",
+            "isCorrect": true
+          },
+          {
+            "id": "super",
+            "text": "Super Key",
+            "isCorrect": false
+          },
+          {
+            "id": "primary",
+            "text": "Primary Key",
+            "isCorrect": false
+          },
+          {
+            "id": "foreign",
+            "text": "Foreign Key",
+            "isCorrect": false
+          },
+          {
+            "id": "candidate",
+            "text": "Candidate Key",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "wrong-about-candidate-key",
+      "topicId": "relational-database",
+      "story": "",
+      "prompt": "ข้อใดกล่าวไม่ถูกต้องเกี่ยวกับ Candidate Key",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "leftover-is-super",
+            "text": "Candidate Key ที่ไม่ได้เป็น Primary Key เรียกว่า Super Key",
+            "isCorrect": true
+          },
+          {
+            "id": "identifies",
+            "text": "ใช้ระบุ Tuple ใน Relation ได้",
+            "isCorrect": false
+          },
+          {
+            "id": "can-be-primary",
+            "text": "เลือกเป็น Primary Key ได้",
+            "isCorrect": false
+          },
+          {
+            "id": "composite",
+            "text": "ประกอบด้วยหลาย Attribute ได้",
+            "isCorrect": false
+          },
+          {
+            "id": "several",
+            "text": "Relation หนึ่งมี Candidate Key ได้หลายชุด",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-a-diagram-purpose",
+      "topicId": "er-model",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่จุดประสงค์ของการวาด ER Diagram",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "look-professional",
+            "text": "เพื่อให้ลูกค้าเห็นความเป็นมืออาชีพ",
+            "isCorrect": true
+          },
+          {
+            "id": "talk",
+            "text": "เพื่อสื่อสารกับผู้ร่วมงานเรื่องการออกแบบฐานข้อมูล",
+            "isCorrect": false
+          },
+          {
+            "id": "document",
+            "text": "เพื่อเป็นเอกสารรายละเอียดของงาน",
+            "isCorrect": false
+          },
+          {
+            "id": "overview",
+            "text": "เพื่อให้เห็นภาพรวมของการออกแบบฐานข้อมูล",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "top-down-order",
+      "topicId": "database-design",
+      "story": "",
+      "prompt": "ข้อใดเป็นลำดับขั้นตอนของการออกแบบแบบ Top-down",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "era",
+            "text": "Entity → Relationship → Attribute",
+            "isCorrect": true
+          },
+          {
+            "id": "are",
+            "text": "Attribute → Relationship → Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "aer",
+            "text": "Attribute → Entity → Relationship",
+            "isCorrect": false
+          },
+          {
+            "id": "rea",
+            "text": "Relationship → Entity → Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "ear",
+            "text": "Entity → Attribute → Relationship",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "inside-out-approach",
+      "topicId": "database-design",
+      "story": "",
+      "prompt": "ข้อใดอธิบายการออกแบบแบบ Inside-out ได้ถูกต้อง",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "core-then-out",
+            "text": "เริ่มจาก Entity หลัก แล้วขยายออกไปหาสิ่งที่เกี่ยวข้อง",
+            "isCorrect": true
+          },
+          {
+            "id": "attributes-first",
+            "text": "เริ่มจากรวบรวม Attribute ทั้งหมด แล้วจัดเป็น Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "all-entities-first",
+            "text": "เริ่มจากหา Entity ของทั้งระบบให้ครบก่อน",
+            "isCorrect": false
+          },
+          {
+            "id": "tables-first",
+            "text": "สร้างตารางจริงก่อน แล้วค่อยถามความต้องการ",
+            "isCorrect": false
+          },
+          {
+            "id": "screens-only",
+            "text": "ออกแบบหน้าจอแทนการออกแบบข้อมูล",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "bottom-up-order",
+      "topicId": "database-design",
+      "story": "",
+      "prompt": "ข้อใดเป็นลำดับขั้นตอนของการออกแบบแบบ Bottom-up",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "aer",
+            "text": "Attribute → Entity → Relationship",
+            "isCorrect": true
+          },
+          {
+            "id": "era",
+            "text": "Entity → Relationship → Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "are",
+            "text": "Attribute → Relationship → Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "rea",
+            "text": "Relationship → Entity → Attribute",
+            "isCorrect": false
+          },
+          {
+            "id": "ear",
+            "text": "Entity → Attribute → Relationship",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-in-entity-dictionary",
+      "topicId": "data-dictionary",
+      "story": "",
+      "prompt": "ข้อใดไม่เป็นส่วนประกอบของ Entity Data Dictionary",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "other-entities",
+            "text": "ความเกี่ยวข้องกับ Entity อื่น",
+            "isCorrect": true
+          },
+          {
+            "id": "description",
+            "text": "คำอธิบาย Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "name",
+            "text": "ชื่อเรียก Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "alias",
+            "text": "ชื่อเรียกอื่น (Alias)",
+            "isCorrect": false
+          },
+          {
+            "id": "occurrence",
+            "text": "การเกิดขึ้นของ Entity (Occurrence)",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-in-relationship-dictionary",
+      "topicId": "data-dictionary",
+      "story": "",
+      "prompt": "ข้อใดไม่เป็นส่วนประกอบของ Relationship Data Dictionary",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "cause",
+            "text": "เหตุการณ์ที่ทำให้เกิดความสัมพันธ์",
+            "isCorrect": true
+          },
+          {
+            "id": "name",
+            "text": "ชื่อความสัมพันธ์ระหว่าง Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "multiplicity",
+            "text": "Multiplicity",
+            "isCorrect": false
+          },
+          {
+            "id": "two-entities",
+            "text": "ชื่อของสอง Entity",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "in-attribute-dictionary",
+      "topicId": "data-dictionary",
+      "story": "",
+      "prompt": "ข้อใดเป็นส่วนประกอบของ Attribute Data Dictionary",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "data-type",
+            "text": "Data type",
+            "isCorrect": true
+          },
+          {
+            "id": "multiplicity",
+            "text": "Multiplicity",
+            "isCorrect": false
+          },
+          {
+            "id": "tuple",
+            "text": "จำนวน Tuple",
+            "isCorrect": false
+          },
+          {
+            "id": "occurrence",
+            "text": "การเกิดขึ้นของ Entity",
+            "isCorrect": false
+          },
+          {
+            "id": "relationship-name",
+            "text": "ชื่อความสัมพันธ์",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "cause-of-redundancy",
+      "topicId": "data-anomaly",
+      "story": "",
+      "prompt": "ข้อใดคือ Data Redundancy",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "same-fact",
+            "text": "ข้อเท็จจริงเดียวกันถูกเก็บซ้ำในหลาย Tuple",
+            "isCorrect": true
+          },
+          {
+            "id": "many-tables",
+            "text": "ฐานข้อมูลมีตารางจำนวนมาก",
+            "isCorrect": false
+          },
+          {
+            "id": "foreign-key",
+            "text": "ตารางมีคอลัมน์ Foreign key",
+            "isCorrect": false
+          },
+          {
+            "id": "many-attributes",
+            "text": "Relation มี Attribute จำนวนมาก",
+            "isCorrect": false
+          },
+          {
+            "id": "many-rows",
+            "text": "ตารางมีแถวจำนวนมาก",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "true-about-redundancy",
+      "topicId": "data-anomaly",
+      "story": "",
+      "prompt": "ข้อใดถูกต้องเกี่ยวกับ Data Redundancy",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "split",
+            "text": "แก้ได้ด้วยการแยกข้อมูลที่ซ้ำไปเก็บใน Relation ใหม่",
+            "isCorrect": true
+          },
+          {
+            "id": "easier",
+            "text": "เก็บข้อมูลซ้ำใน Relation เดียวทำให้จัดการง่ายขึ้น",
+            "isCorrect": false
+          },
+          {
+            "id": "easy-update",
+            "text": "แก้ข้อมูลได้ง่าย เพราะข้อมูลที่เหมือนกันอยู่ที่เดียว",
+            "isCorrect": false
+          },
+          {
+            "id": "less-space",
+            "text": "ช่วยลดพื้นที่ที่ใช้เก็บข้อมูล",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-an-anomaly",
+      "topicId": "data-anomaly",
+      "story": "",
+      "prompt": "ข้อใดไม่ใช่ชนิดของ Data Anomaly",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "manipulate",
+            "text": "Manipulate Anomaly",
+            "isCorrect": true
+          },
+          {
+            "id": "insert",
+            "text": "Insert Anomaly",
+            "isCorrect": false
+          },
+          {
+            "id": "modification",
+            "text": "Modification Anomaly",
+            "isCorrect": false
+          },
+          {
+            "id": "delete",
+            "text": "Delete Anomaly",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "student-dependency",
+      "topicId": "functional-dependency",
+      "story": "ระบบเก็บรหัสนักเรียน ชื่อ และนามสกุล โดยรหัสไม่ซ้ำ ส่วนชื่อและนามสกุลซ้ำกันได้",
+      "prompt": "ข้อใดเป็น Functional Dependency",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "id-to-names",
+            "text": "{รหัสนักเรียน} → {ชื่อ, นามสกุล}",
+            "isCorrect": true
+          },
+          {
+            "id": "first-to-id",
+            "text": "{ชื่อ} → {รหัสนักเรียน}",
+            "isCorrect": false
+          },
+          {
+            "id": "first-to-last",
+            "text": "{ชื่อ} → {นามสกุล}",
+            "isCorrect": false
+          },
+          {
+            "id": "last-to-first",
+            "text": "{นามสกุล} → {ชื่อ}",
+            "isCorrect": false
+          },
+          {
+            "id": "last-to-id",
+            "text": "{นามสกุล} → {รหัสนักเรียน}",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "full-dependency",
+      "topicId": "functional-dependency",
+      "story": "ระบบเก็บรหัสบุคลากร ชื่อ นามสกุล และเบอร์โทรของครู โดยรหัสไม่ซ้ำ ส่วนชื่อ นามสกุล และเบอร์โทรซ้ำกันได้",
+      "prompt": "ข้อใดเป็น Full Functional Dependency",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "id-to-first",
+            "text": "{รหัสบุคลากร} → {ชื่อ}",
+            "isCorrect": true
+          },
+          {
+            "id": "phone-and-id",
+            "text": "{เบอร์โทร, รหัสบุคลากร} → {ชื่อ}",
+            "isCorrect": false
+          },
+          {
+            "id": "names-to-phone",
+            "text": "{ชื่อ, นามสกุล} → {เบอร์โทร}",
+            "isCorrect": false
+          },
+          {
+            "id": "all-to-some",
+            "text": "{ชื่อ, รหัสบุคลากร, เบอร์โทร} → {ชื่อ, เบอร์โทร}",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "normal-form-fact",
+      "topicId": "normalization",
+      "story": "",
+      "prompt": "ข้อใดถูกต้อง",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "first-may-fail-second",
+            "text": "ตารางที่อยู่ใน 1NF อาจยังไม่อยู่ใน 2NF",
+            "isCorrect": true
+          },
+          {
+            "id": "more-storage",
+            "text": "Normalization คือการทำให้ฐานข้อมูลเก็บข้อมูลได้มากขึ้น",
+            "isCorrect": false
+          },
+          {
+            "id": "stop-at-first",
+            "text": "ฐานข้อมูลที่ดีควรหยุดที่ 1NF",
+            "isCorrect": false
+          },
+          {
+            "id": "third-without-first",
+            "text": "ตารางที่อยู่ใน 3NF อาจไม่อยู่ใน 1NF",
+            "isCorrect": false
+          },
+          {
+            "id": "first-is-second",
+            "text": "ตารางที่อยู่ใน 1NF อยู่ใน 2NF ด้วยเสมอ",
+            "isCorrect": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-normal-form-table",
+      "topicId": "normalization",
+      "story": "",
+      "prompt": "ตารางในข้อใดอยู่ใน 1NF",
+      "exercise": {
+        "kind": "MULTIPLE_CHOICE",
+        "options": [
+          {
+            "id": "row-per-phone",
+            "text": "member_phone(member_id, phone) หนึ่งแถวต่อหนึ่งเบอร์",
+            "isCorrect": true
+          },
+          {
+            "id": "phone-list",
+            "text": "member(member_id, phones) โดย phones เก็บหลายเบอร์คั่นด้วยจุลภาค",
+            "isCorrect": false
+          },
+          {
+            "id": "phone-columns",
+            "text": "member(member_id, phone1, phone2, phone3)",
+            "isCorrect": false
+          },
+          {
+            "id": "subject-list",
+            "text": "student(student_id, subjects) โดย subjects เก็บหลายวิชาในช่องเดียว",
+            "isCorrect": false
+          }
+        ]
+      }
+    }
+  ]
+}

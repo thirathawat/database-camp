@@ -1,0 +1,20 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.missing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.missing a {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  overflow-wrap: anywhere;
+}

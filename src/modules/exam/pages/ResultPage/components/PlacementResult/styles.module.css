@@ -1,0 +1,15 @@
+.verdict {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.character {
+  width: 6rem;
+}
+
+.topics {
+  margin: 0;
+  padding-inline-start: 1.5em;
+  overflow-wrap: anywhere;
+}

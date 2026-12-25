@@ -1,0 +1,12 @@
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.leave {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--control-height);
+}

@@ -1,0 +1,57 @@
+.step,
+.alone,
+.beside,
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.alone {
+  max-width: 42rem;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.storyText {
+  min-width: 0;
+  border-radius: var(--radius-field);
+}
+
+.refusal {
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-part);
+  background: var(--color-wrong-surface);
+  color: var(--color-wrong);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Stays for screen readers, and takes no room until there is something to say. */
+.refusal:empty {
+  position: absolute;
+  padding: 0;
+}
+
+/* The story stands beside the question, and a long one scrolls in its panel. */
+@media (min-width: 60rem) {
+  .beside {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .story {
+    position: sticky;
+    inset-block-start: var(--space-4);
+    max-height: calc(100dvh - 2 * var(--space-4));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .storyText {
+    overflow-y: auto;
+  }
+}

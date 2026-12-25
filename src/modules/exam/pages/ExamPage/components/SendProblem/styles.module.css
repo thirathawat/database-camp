@@ -1,0 +1,17 @@
+.problem {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-part);
+  background: var(--color-wrong-surface);
+  color: var(--color-wrong);
+  font-weight: 600;
+  text-align: center;
+}
+
+.problem a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+}

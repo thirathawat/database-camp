@@ -1,0 +1,29 @@
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-width: 42rem;
+}
+
+.blocked {
+  color: var(--color-wrong);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/*
+ * One row only where it fits with either label of the sending button, so that
+ * nothing below moves while it works.
+ */
+@media (min-width: 30rem) {
+  .actions {
+    flex-direction: row;
+  }
+}

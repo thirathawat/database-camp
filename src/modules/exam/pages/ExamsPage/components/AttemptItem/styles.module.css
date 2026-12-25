@@ -1,0 +1,22 @@
+.attempt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-field);
+  background: var(--color-tint);
+  color: var(--color-navy);
+  overflow-wrap: anywhere;
+  /* Only the title is underlined, as the sign that the row is a link. */
+  text-decoration: none;
+}
+
+.title {
+  flex-basis: 100%;
+  color: var(--color-blue);
+  font-family: var(--font-control);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

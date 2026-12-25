@@ -1,0 +1,33 @@
+.card {
+  --button-soft-background: var(--color-white);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-5) var(--panel-padding-inline);
+  border-radius: var(--radius-part);
+  background: var(--color-tint);
+}
+
+.kind {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+.passed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.passed > svg {
+  flex: none;
+  color: var(--color-right);
+}
+
+.take {
+  justify-self: start;
+  margin-block-start: var(--space-2);
+}

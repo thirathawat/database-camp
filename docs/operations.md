@@ -64,7 +64,7 @@ The commands `seed`, `admin` and `reset-password` read the same variables.
 
 ## Appoint an admin
 
-Admins write the content through the API. The site shows them the topics under จัดการ and has no page that changes content yet.
+Admins write the content through the API. The site shows them the topics under จัดการ, where they can add one; the rest needs the API.
 
 1. Register on the site with the address of the person.
 2. Make that account an admin:

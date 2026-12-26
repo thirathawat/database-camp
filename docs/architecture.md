@@ -166,7 +166,7 @@ Every `PUT` and `DELETE` carries the `revision` that was read, a `DELETE` in its
 
 [API](api.md) has the samples, the conventions and the codes of refusals. Samples of every request and response live in `internal/server/testdata`. The server's tests and the client's specs read the same files, so a change on one side fails the tests of the other.
 
-The limits of a name and a password, how long too many sign-ins or attempts last, the length of the leaderboard, the mark that passes an exam and the order of topics are the exception: the client repeats them from [learning rules](learning-rules.md) for its texts, its early checks and the pages of admins, and no test compares them. Whoever changes one in the server changes it in `src/modules/account` or, for the pass mark and the hour of attempts, in `src/modules/exam` and, for the order, in `src/modules/admin` too.
+The limits of a name and a password, how long too many sign-ins or attempts last, the length of the leaderboard, the mark that passes an exam, the order of topics and that a topic needs a title are the exception: the client repeats them from [learning rules](learning-rules.md) for its texts, its early checks and the pages of admins, and no test compares them. Whoever changes one in the server changes it in `src/modules/account` or, for the pass mark and the hour of attempts, in `src/modules/exam` and, for topics, in `src/modules/admin` too.
 
 ## Client
 

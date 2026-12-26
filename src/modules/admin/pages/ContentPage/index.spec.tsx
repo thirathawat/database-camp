@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ContentCollection,
@@ -31,6 +32,12 @@ describe('<ContentPage />', async () => {
 
   const { default: ContentPage } = await import('.');
 
+  const renderPage = (state?: unknown) =>
+    render(
+      <MemoryRouter initialEntries={[{ pathname: '/admin', state }]}>
+        <ContentPage />
+      </MemoryRouter>,
+    );
   const topic = (title: string, position: number, summary = '') => ({
     id: title,
     revision: 1,
@@ -52,16 +59,19 @@ describe('<ContentPage />', async () => {
       it('should list the topics in the order of learners', () => {
         stubReady([topic('Keys', 2), topic('Design', 1, 'From needs')]);
 
-        render(<ContentPage />);
+        renderPage();
 
         expect(headings()).toEqual(['จัดการเนื้อหา', 'Design', 'Keys']);
         expect(screen.getAllByRole('listitem')).toHaveLength(2);
         expect(screen.getByText('From needs')).toBeDefined();
+        expect(
+          screen.getByRole('link', { name: 'เพิ่มหัวข้อ' }).getAttribute('href'),
+        ).toBe('/admin/topics/new');
       });
 
       it('should load the topics', async () => {
         stubReady([]);
-        render(<ContentPage />);
+        renderPage();
         const { signal } = new AbortController();
 
         await useResourceSpy.mock.calls[0]?.[0].load(signal);
@@ -74,14 +84,29 @@ describe('<ContentPage />', async () => {
     });
   });
 
+  describe('a change led here', () => {
+    describe('display', () => {
+      it('should say what was changed', () => {
+        stubReady([topic('Design', 1)]);
+
+        renderPage({ notice: 'เพิ่มหัวข้อ “Design” แล้ว' });
+
+        expect(screen.getByRole('status').textContent).toBe(
+          'เพิ่มหัวข้อ “Design” แล้ว',
+        );
+      });
+    });
+  });
+
   describe('there is no topic', () => {
     describe('display', () => {
       it('should say so', () => {
         stubReady([]);
 
-        render(<ContentPage />);
+        renderPage();
 
         expect(screen.getByText('ยังไม่มีหัวข้อ')).toBeDefined();
+        expect(screen.getByRole('link', { name: 'เพิ่มหัวข้อ' })).toBeDefined();
         expect(screen.queryByRole('list')).toBeNull();
       });
     });
@@ -92,7 +117,7 @@ describe('<ContentPage />', async () => {
       it('should keep the title above the loading status', () => {
         useResourceSpy.mockReturnValue({ status: ResourceStatus.Loading });
 
-        render(<ContentPage />);
+        renderPage();
 
         expect(headings()).toEqual(['จัดการเนื้อหา']);
         expect(screen.getByText('กำลังโหลด')).toBeDefined();
@@ -105,7 +130,7 @@ describe('<ContentPage />', async () => {
       it('should say that they could not be loaded', () => {
         useResourceSpy.mockReturnValue({ status: ResourceStatus.NotFound });
 
-        render(<ContentPage />);
+        renderPage();
 
         expect(screen.getByText('โหลดรายการหัวข้อไม่สำเร็จ')).toBeDefined();
         expect(screen.queryByRole('list')).toBeNull();
@@ -135,7 +160,7 @@ describe('<ContentPage />', async () => {
           reload: reloadSpy,
           isReloading,
         });
-        render(<ContentPage />);
+        renderPage();
 
         expect(screen.getByRole('alert').textContent).toContain(
           'โหลดรายการหัวข้อไม่สำเร็จ',

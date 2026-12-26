@@ -1,0 +1,7 @@
+/* Grows with its text where the browser can; elsewhere it scrolls. */
+.area {
+  padding-block: var(--space-2);
+  line-height: inherit;
+  resize: vertical;
+  field-sizing: content;
+}

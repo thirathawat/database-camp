@@ -13,4 +13,5 @@ export enum SitePath {
   Leaderboard = '/leaderboard',
   Profile = '/learners/:learnerId',
   Admin = '/admin',
+  NewTopic = '/admin/topics/new',
 }

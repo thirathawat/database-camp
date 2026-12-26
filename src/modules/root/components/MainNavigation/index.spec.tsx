@@ -74,16 +74,17 @@ describe('<MainNavigation />', async () => {
   });
 
   describe.each`
-    path                                | marked        | current
-    ${'/lessons/design-1'}              | ${'คอร์สเรียน'} | ${'true'}
-    ${'/lessons/design-1/activities/a'} | ${'คอร์สเรียน'} | ${'true'}
-    ${'/exams/design-exam'}             | ${'แบบทดสอบ'} | ${'true'}
-    ${'/attempts/attempt-1'}            | ${'แบบทดสอบ'} | ${'true'}
-    ${'/learners/learner-1'}            | ${'โปรไฟล์'}   | ${'page'}
-  `('path = $path', ({ path, marked, current }) => {
+    path                                | marked        | current   | role
+    ${'/lessons/design-1'}              | ${'คอร์สเรียน'} | ${'true'} | ${Role.Learner}
+    ${'/lessons/design-1/activities/a'} | ${'คอร์สเรียน'} | ${'true'} | ${Role.Learner}
+    ${'/exams/design-exam'}             | ${'แบบทดสอบ'} | ${'true'} | ${Role.Learner}
+    ${'/attempts/attempt-1'}            | ${'แบบทดสอบ'} | ${'true'} | ${Role.Learner}
+    ${'/learners/learner-1'}            | ${'โปรไฟล์'}   | ${'page'} | ${Role.Learner}
+    ${'/admin/topics/new'}              | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+  `('path = $path', ({ path, marked, current, role }) => {
     describe('display', () => {
       it('should mark only the place that holds the page', () => {
-        renderAt(path);
+        renderAt(path, role);
 
         expect(
           places()

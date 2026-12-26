@@ -30,6 +30,7 @@ describe('routes', async () => {
     ),
   }));
   vi.doMock('modules/admin/pages/ContentPage', stubPage('ContentPage'));
+  vi.doMock('modules/admin/pages/NewTopicPage', stubPage('NewTopicPage'));
   vi.doMock('modules/root/pages/WelcomePage', stubPage('WelcomePage'));
   vi.doMock('modules/account/pages/SignInPage', stubPage('SignInPage'));
   vi.doMock('modules/account/pages/RegisterPage', stubPage('RegisterPage'));
@@ -87,11 +88,15 @@ describe('routes', async () => {
     });
   });
 
-  describe('address is of the admin pages', () => {
+  describe.each`
+    path                   | page
+    ${'/admin'}            | ${'ContentPage'}
+    ${'/admin/topics/new'} | ${'NewTopicPage'}
+  `('path = $path, of the admin pages', ({ path, page }) => {
     it('should render the page for admins with an account', async () => {
-      renderAt('/admin');
+      renderAt(path);
 
-      const content = await screen.findByText('ContentPage');
+      const content = await screen.findByText(page);
       expect(screen.getByTestId('admin').contains(content)).toBe(true);
       expect(screen.getByTestId('account').contains(content)).toBe(true);
     });

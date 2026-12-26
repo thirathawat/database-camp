@@ -251,6 +251,15 @@ const SCREENS: Screen[] = [
       await expect(heading(page, 'ER Model')).toBeVisible();
     },
   },
+  {
+    name: 'adding a topic with a mistake',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await visit('/admin/topics/new', 'เพิ่มหัวข้อ')(page);
+      await page.getByRole('button', { name: 'สร้างหัวข้อ' }).click();
+      await expect(page.getByText('กรอกชื่อหัวข้อ')).toBeVisible();
+    },
+  },
 ];
 
 test.use({ viewport: { width: 390, height: 844 } });

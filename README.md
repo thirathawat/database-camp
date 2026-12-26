@@ -1,6 +1,7 @@
 # Database Camp
 
 [![CI](https://github.com/thirathawat/database-camp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thirathawat/database-camp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Database Camp teaches database design in Thai. A learner reads a short lesson, tries it in exercises such as drawing the tables of a hotel, and takes an exam for a badge at the end of each topic. A placement test suggests where to begin.
 
@@ -70,4 +71,4 @@ You need [Node.js](https://nodejs.org/) 24.15 or a later 24.x release, or 26 and
 
 ## License
 
-This repository has no license yet. The two earlier repositories have no license either, so ask their owners before publishing anything that comes from them, such as the logo. The fonts are under the SIL Open Font License, which the site serves as `/licenses/mitr-OFL.txt` and `/licenses/noto-sans-thai-looped-OFL.txt`.
+Released under the [MIT License](LICENSE), including the logo and the course content. The fonts are the exception: they are under the SIL Open Font License, which the site serves as `/licenses/mitr-OFL.txt` and `/licenses/noto-sans-thai-looped-OFL.txt`.

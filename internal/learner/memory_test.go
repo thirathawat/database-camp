@@ -29,11 +29,16 @@ func (f faults) check(operation string) error {
 type memoryLearners struct {
 	mu       sync.Mutex
 	learners map[string]Learner
-	fails    faults
+	// resets holds the reset link of each learner who has one, by learner ID.
+	resets map[string]PasswordReset
+	fails  faults
+	// afterFindByEmail stands for a request that competes right after the next
+	// FindByEmail.
+	afterFindByEmail func()
 }
 
 func newMemoryLearners(learners ...Learner) *memoryLearners {
-	store := &memoryLearners{learners: map[string]Learner{}, fails: faults{}}
+	store := &memoryLearners{learners: map[string]Learner{}, resets: map[string]PasswordReset{}, fails: faults{}}
 	for _, learner := range learners {
 		store.learners[learner.ID] = learner
 	}
@@ -75,6 +80,10 @@ func (s *memoryLearners) Find(_ context.Context, id string) (Learner, error) {
 }
 
 func (s *memoryLearners) FindByEmail(_ context.Context, email string) (Learner, error) {
+	if compete := s.afterFindByEmail; compete != nil {
+		s.afterFindByEmail = nil
+		defer compete()
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := s.fails.check("find by email"); err != nil {
@@ -115,6 +124,39 @@ func (s *memoryLearners) AppointAdmin(_ context.Context, email string) error {
 		return ErrNotFound
 	}
 	return s.update("appoint", learner.ID, func(l *Learner) { l.Role = RoleAdmin })
+}
+
+func (s *memoryLearners) SetPasswordReset(_ context.Context, email string, reset PasswordReset) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.fails.check("set password reset"); err != nil {
+		return err
+	}
+	learner, ok := s.find(func(other Learner) bool { return other.Email == email })
+	if !ok {
+		return ErrNotFound
+	}
+	s.resets[learner.ID] = reset
+	return nil
+}
+
+func (s *memoryLearners) ResetPassword(_ context.Context, change PasswordChange) (Learner, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.fails.check("reset password"); err != nil {
+		return Learner{}, err
+	}
+	for id, reset := range s.resets {
+		if reset.TokenHash == change.TokenHash && change.At.Before(reset.ExpiresAt) {
+			delete(s.resets, id)
+			learner := s.learners[id]
+			learner.PasswordHash = change.PasswordHash
+			learner.PasswordVersion++
+			s.learners[id] = learner
+			return learner, nil
+		}
+	}
+	return Learner{}, ErrNotFound
 }
 
 func (s *memoryLearners) SetLastLesson(_ context.Context, last LastLesson) error {

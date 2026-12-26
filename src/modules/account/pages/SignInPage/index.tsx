@@ -17,7 +17,7 @@ export default function SignInPage() {
           {accountLocales.REGISTER}
         </Link>
       </p>
-      <p>{accountLocales.NO_PASSWORD_RESET}</p>
+      <p>{locales.LOST_PASSWORD}</p>
     </AccountFrame>
   );
 }

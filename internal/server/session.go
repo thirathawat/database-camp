@@ -19,6 +19,7 @@ const sessionCookieName = "session"
 type accounts interface {
 	Register(ctx context.Context, registration learner.Registration) (learner.SignedIn, error)
 	SignIn(ctx context.Context, credentials learner.Credentials) (learner.SignedIn, error)
+	ResetPassword(ctx context.Context, chosenPassword learner.ChosenPassword) (learner.SignedIn, error)
 	SignOut(ctx context.Context, token string) error
 	Authenticate(ctx context.Context, token string) (viewer learner.Learner, renewedUntil time.Time, err error)
 	Rename(ctx context.Context, viewer learner.Learner, name string) (learner.Learner, error)
@@ -53,6 +54,11 @@ type signInRequest struct {
 	Password string `json:"password"`
 }
 
+type passwordResetRequest struct {
+	Token    string `json:"token"`
+	Password string `json:"password"`
+}
+
 type renameRequest struct {
 	Name string `json:"name"`
 }
@@ -76,6 +82,14 @@ func (s sessions) addRoutes(mux *http.ServeMux) {
 		return s.writeSignedIn(w, http.StatusOK, signedIn, err)
 	}))
 	mux.Handle("DELETE /api/session", handlerFunc(s.end))
+	mux.Handle("POST /api/password-resets", handlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+		body, err := readBody[passwordResetRequest](w, r)
+		if err != nil {
+			return err
+		}
+		signedIn, err := s.accounts.ResetPassword(r.Context(), learner.ChosenPassword(body))
+		return s.writeSignedIn(w, http.StatusOK, signedIn, err)
+	}))
 	mux.Handle("GET /api/me", s.requireLearner(func(w http.ResponseWriter, _ *http.Request, viewer learner.Learner) error {
 		return writeJSON(w, http.StatusOK, newAccountJSON(viewer))
 	}))

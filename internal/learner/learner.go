@@ -31,8 +31,11 @@ type Learner struct {
 	// Email is in lower case and belongs to one account.
 	Email        string
 	PasswordHash []byte
-	Role         Role
-	Points       int
+	// PasswordVersion counts the resets of the password. A session of an earlier
+	// version has ended.
+	PasswordVersion int
+	Role            Role
+	Points          int
 	// CompletedActivityIDs can hold activities that are in no published lesson
 	// anymore. Those do not count.
 	CompletedActivityIDs []string

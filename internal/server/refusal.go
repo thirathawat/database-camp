@@ -48,6 +48,7 @@ var refusals = []struct {
 	{course.ErrOtherExamPublished, http.StatusConflict, "OTHER_EXAM_PUBLISHED"},
 	{course.ErrTopicInUse, http.StatusConflict, "TOPIC_IN_USE"},
 	{course.ErrWasPublished, http.StatusConflict, "EXAM_WAS_PUBLISHED"},
+	{learner.ErrResetLinkInvalid, http.StatusGone, "RESET_LINK_INVALID"},
 	{learner.ErrNameInvalid, http.StatusUnprocessableEntity, "NAME_INVALID"},
 	{learner.ErrEmailInvalid, http.StatusUnprocessableEntity, "EMAIL_INVALID"},
 	{learner.ErrPasswordInvalid, http.StatusUnprocessableEntity, "PASSWORD_INVALID"},

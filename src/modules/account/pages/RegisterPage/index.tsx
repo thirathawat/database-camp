@@ -11,7 +11,6 @@ export default function RegisterPage() {
   return (
     <AccountFrame title={accountLocales.REGISTER}>
       <RegisterForm />
-      <p>{accountLocales.NO_PASSWORD_RESET}</p>
       <p>
         {locales.HAS_ACCOUNT}{' '}
         <Link to={{ pathname: SitePath.SignIn, search }}>

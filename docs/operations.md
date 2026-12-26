@@ -60,7 +60,7 @@ The server prints its address once it answers requests.
 | `MONGODB_DATABASE` | `databasecamp`              | Name of the database                                       |
 | `ALLOW_HTTP`       | `false`                     | `true` lets browsers keep the session cookie without HTTPS |
 
-The commands `seed` and `admin` read the same variables.
+The commands `seed`, `admin` and `reset-password` read the same variables.
 
 ## Appoint an admin
 
@@ -80,6 +80,27 @@ Admins write the content through the API. There is no page for them.
    ```
 
 The change counts from the person's next request. [Learning rules](learning-rules.md#admins) says what an admin can do. No command takes the role away again.
+
+## Reset a password
+
+The site sends no email, so someone with access to the server gives the person a link.
+
+1. Check, through a channel you already trust, that the person who asks owns the account. Whoever has the link can take the account over.
+2. Issue the link:
+
+   ```sh
+   ./bin/databasecamp reset-password person@example.com
+   ```
+
+   With Docker:
+
+   ```sh
+   docker run --rm --env MONGODB_URI=mongodb://host.docker.internal:27017 database-camp reset-password person@example.com
+   ```
+
+3. Put the address of the site in front of the printed path, and give the result to the owner of the account only.
+
+[Learning rules](learning-rules.md#accounts) says how long the link works and what using it changes.
 
 ## Change the content
 
@@ -120,5 +141,7 @@ The server limits the tries to sign in to each address and the attempts at exams
 On `SIGTERM` or an interrupt, the server stops accepting requests and waits up to five seconds for those in progress. Learners stay signed in through a restart.
 
 Release the client and the server together. A learner with the page open may have to reload it.
+
+A server from before password resets keeps accepting the sessions that a reset ended, so empty the `sessions` collection when you go back to one.
 
 All data is in the one database. Back it up with `mongodump`, and before a release that changes how something is stored.

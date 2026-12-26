@@ -2,6 +2,7 @@ import type { RouteObject } from 'react-router';
 import LeaderboardPage from 'modules/account/pages/LeaderboardPage';
 import ProfilePage from 'modules/account/pages/ProfilePage';
 import RegisterPage from 'modules/account/pages/RegisterPage';
+import ResetPasswordPage from 'modules/account/pages/ResetPasswordPage';
 import SignInPage from 'modules/account/pages/SignInPage';
 import ActivityPage from 'modules/course/pages/ActivityPage';
 import CoursePage from 'modules/course/pages/CoursePage';
@@ -45,6 +46,8 @@ const routes: RouteObject[] = [
               { path: SitePath.Result, element: <ResultPage /> },
             ],
           },
+          // Open to everyone: a link also works for somebody who is signed in.
+          { path: SitePath.ResetPassword, element: <ResetPasswordPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

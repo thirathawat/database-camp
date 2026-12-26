@@ -29,6 +29,9 @@ var (
 	// ErrTooManySignIns tells that an address was tried too often to be tried
 	// now.
 	ErrTooManySignIns = errors.New("too many tries to sign in to the address")
+	// ErrResetLinkInvalid tells that a link to reset a password was not issued,
+	// was used or replaced, or has expired.
+	ErrResetLinkInvalid = errors.New("link to reset the password does not work")
 	// ErrSignedOut tells that there is no session, or that it ended.
 	ErrSignedOut = errors.New("signed out")
 )
@@ -46,6 +49,8 @@ const (
 	// starts at the first try. A right password starts it over.
 	maxSignInTries = 10
 	signInWindow   = 15 * time.Minute
+	// A link that resets a password works for passwordResetLifetime.
+	passwordResetLifetime = time.Hour
 )
 
 // AccountStore keeps the accounts of learners.
@@ -63,6 +68,31 @@ type AccountStore interface {
 	// AppointAdmin makes the account with the address an admin, or returns
 	// ErrNotFound.
 	AppointAdmin(ctx context.Context, email string) error
+	// SetPasswordReset replaces the password reset of the account with the
+	// address, or returns ErrNotFound.
+	SetPasswordReset(ctx context.Context, email string, reset PasswordReset) error
+	// ResetPassword takes the password hash of change, adds one to the password
+	// version, removes the reset and returns the new account, all in one step, so
+	// that competing calls cannot both use a reset. It returns ErrNotFound when
+	// no account has a reset with the token that expires after change.At.
+	ResetPassword(ctx context.Context, change PasswordChange) (Learner, error)
+}
+
+// PasswordReset is a link that resets a password, as storage keeps it with the
+// account until it is used or replaced.
+type PasswordReset struct {
+	// TokenHash is the SHA-256 hash of the token in hexadecimal. The token is
+	// not stored.
+	TokenHash string
+	ExpiresAt time.Time
+}
+
+// PasswordChange is the use of a password reset.
+type PasswordChange struct {
+	// TokenHash is the SHA-256 hash of the token in hexadecimal.
+	TokenHash    string
+	PasswordHash []byte
+	At           time.Time
 }
 
 // SessionStore keeps the sessions of signed-in learners.
@@ -106,6 +136,9 @@ type Session struct {
 	TokenHash string
 	LearnerID string
 	ExpiresAt time.Time
+	// PasswordVersion is the one of the learner whose password was checked to
+	// start the session.
+	PasswordVersion int
 }
 
 // SignedIn is a learner with a new session.
@@ -126,6 +159,13 @@ type Registration struct {
 // Credentials is what a person fills in to sign in.
 type Credentials struct {
 	Email    string
+	Password string
+}
+
+// ChosenPassword is what a person fills in to reset a password.
+type ChosenPassword struct {
+	// Token is the one of the link that was issued for the account.
+	Token    string
 	Password string
 }
 
@@ -164,11 +204,7 @@ func (a *Accounts) Register(ctx context.Context, registration Registration) (Sig
 	if address, err := mail.ParseAddress(email); err != nil || address.Address != email {
 		return SignedIn{}, ErrEmailInvalid
 	}
-	if utf8.RuneCountInString(registration.Password) < minPasswordCharacters || len(registration.Password) > maxPasswordBytes {
-		return SignedIn{}, ErrPasswordInvalid
-	}
-
-	hash, err := bcrypt.GenerateFromPassword([]byte(registration.Password), a.cost)
+	hash, err := a.hashPassword(registration.Password)
 	if err != nil {
 		return SignedIn{}, err
 	}
@@ -230,6 +266,9 @@ func (a *Accounts) Authenticate(ctx context.Context, token string) (learner Lear
 	if err != nil {
 		return Learner{}, time.Time{}, signedOutIfMissing(err)
 	}
+	if session.PasswordVersion != learner.PasswordVersion {
+		return Learner{}, time.Time{}, ErrSignedOut
+	}
 	if lastRenewal := session.ExpiresAt.Add(-sessionLifetime); now.Sub(lastRenewal) > renewalInterval {
 		renewedUntil = now.Add(sessionLifetime)
 		if err := a.sessions.Renew(ctx, tokenHash, renewedUntil); err != nil {
@@ -264,13 +303,57 @@ func (a *Accounts) AppointAdmin(ctx context.Context, email string) error {
 	return a.learners.AppointAdmin(ctx, normalizedEmail(email))
 }
 
+// IssuePasswordReset returns the token of a new link that resets the password of
+// the account with email, and ends the link issued before. It returns
+// ErrNotFound. It is for someone with access to the server.
+func (a *Accounts) IssuePasswordReset(ctx context.Context, email string) (token string, err error) {
+	token = rand.Text()
+	reset := PasswordReset{TokenHash: hexSHA256(token), ExpiresAt: a.now().Add(passwordResetLifetime)}
+	if err := a.learners.SetPasswordReset(ctx, normalizedEmail(email), reset); err != nil {
+		return "", err
+	}
+	return token, nil
+}
+
+// ResetPassword sets the password with the token of a reset link, forgets the
+// failed tries to sign in to the address and signs in. It returns
+// ErrPasswordInvalid, which leaves the link usable, or ErrResetLinkInvalid.
+func (a *Accounts) ResetPassword(ctx context.Context, chosenPassword ChosenPassword) (SignedIn, error) {
+	hash, err := a.hashPassword(chosenPassword.Password)
+	if err != nil {
+		return SignedIn{}, err
+	}
+	learner, err := a.learners.ResetPassword(ctx, PasswordChange{TokenHash: hexSHA256(chosenPassword.Token), PasswordHash: hash, At: a.now()})
+	if errors.Is(err, ErrNotFound) {
+		return SignedIn{}, ErrResetLinkInvalid
+	}
+	if err != nil {
+		return SignedIn{}, err
+	}
+	if err := a.tries.Delete(ctx, hexSHA256(learner.Email)); err != nil {
+		return SignedIn{}, err
+	}
+	return a.startSession(ctx, learner)
+}
+
 func (a *Accounts) startSession(ctx context.Context, learner Learner) (SignedIn, error) {
 	signedIn := SignedIn{Learner: learner, Token: rand.Text(), ExpiresAt: a.now().Add(sessionLifetime)}
-	session := Session{TokenHash: hexSHA256(signedIn.Token), LearnerID: learner.ID, ExpiresAt: signedIn.ExpiresAt}
+	session := Session{
+		TokenHash: hexSHA256(signedIn.Token), LearnerID: learner.ID, ExpiresAt: signedIn.ExpiresAt, PasswordVersion: learner.PasswordVersion,
+	}
 	if err := a.sessions.Create(ctx, session); err != nil {
 		return SignedIn{}, err
 	}
 	return signedIn, nil
+}
+
+// hashPassword returns ErrPasswordInvalid when password is too short or too
+// long.
+func (a *Accounts) hashPassword(password string) ([]byte, error) {
+	if utf8.RuneCountInString(password) < minPasswordCharacters || len(password) > maxPasswordBytes {
+		return nil, ErrPasswordInvalid
+	}
+	return bcrypt.GenerateFromPassword([]byte(password), a.cost)
 }
 
 // signedOutIfMissing replaces ErrNotFound with ErrSignedOut.

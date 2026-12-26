@@ -78,6 +78,7 @@ func (d *Database) createIndexes(ctx context.Context) error {
 		learnersCollection: {
 			{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)},
 			{Keys: bson.D{{Key: "role", Value: 1}, {Key: "points", Value: -1}, {Key: "createdAt", Value: 1}}},
+			{Keys: bson.D{{Key: "passwordReset.tokenHash", Value: 1}}, Options: options.Index().SetSparse(true)},
 		},
 		attemptsCollection: {
 			{Keys: bson.D{{Key: "learnerId", Value: 1}}},

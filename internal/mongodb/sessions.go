@@ -21,9 +21,10 @@ func (d *Database) Sessions() SessionStore {
 }
 
 type sessionRecord struct {
-	TokenHash string    `bson:"_id"`
-	LearnerID string    `bson:"learnerId"`
-	ExpiresAt time.Time `bson:"expiresAt"`
+	TokenHash       string    `bson:"_id"`
+	LearnerID       string    `bson:"learnerId"`
+	ExpiresAt       time.Time `bson:"expiresAt"`
+	PasswordVersion int       `bson:"passwordVersion"`
 }
 
 // Create adds session.

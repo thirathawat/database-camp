@@ -10,10 +10,10 @@ export const EMAIL = 'อีเมล';
 export const PASSWORD = 'รหัสผ่าน';
 export const REGISTER = 'สมัครสมาชิก';
 export const SIGN_IN = 'เข้าสู่ระบบ';
+export const RESET_PASSWORD = 'ตั้งรหัสผ่านใหม่';
 
 export const NAME_RULE = `ไม่เกิน ${MAX_NAME_CHARACTERS} ตัวอักษร ผู้เรียนคนอื่นเห็นชื่อนี้`;
 export const PASSWORD_RULE = `อย่างน้อย ${MIN_PASSWORD_CHARACTERS} ตัวอักษร และไม่เกิน ${MAX_PASSWORD_BYTES} ไบต์ (อักษรไทยตัวละ 3 ไบต์)`;
-export const NO_PASSWORD_RESET = 'ถ้าลืมรหัสผ่าน จะตั้งใหม่ไม่ได้';
 
 export const NAME_MISSING = 'กรอกชื่อ';
 export const NAME_TOO_LONG = `ชื่อยาวเกิน ${MAX_NAME_CHARACTERS} ตัวอักษร`;

@@ -101,8 +101,9 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 - Anyone can register with a name of at most 40 characters, an email address and a password of at least 8 characters and at most 72 bytes. The address is not verified.
 - An email address belongs to one account, whatever its letter case.
 - An account is a learner or an admin. Registering always creates a learner; someone with access to the server appoints admins.
-- A session ends about seven days after its last use, or when the person signs out.
-- Failed tries to sign in to one address are counted for 15 minutes from the first one. After the tenth, every try for that address is refused, also with the right password, until those 15 minutes are over. The count then starts again, as it does after a right password. An address without an account is treated the same. Somebody else can therefore keep a person from signing in, up to 15 minutes at a time. Whoever is signed in stays signed in.
+- A session ends about seven days after its last use, when the person signs out, or when the password is reset.
+- Failed tries to sign in to one address are counted for 15 minutes from the first one. After the tenth, every try for that address is refused, also with the right password, until those 15 minutes are over. The count then starts again, as it does after a right password or a password reset. An address without an account is treated the same. Somebody else can therefore keep a person from signing in, up to 15 minutes at a time. Whoever is signed in stays signed in.
+- The site sends no email. For a forgotten password, someone with access to the server issues a link for the account, with which its owner chooses a new password and is signed in. The new password follows the same rule as at registration. The link works once, for one hour, and a new link replaces the earlier one. The old password works until the link is used.
 
 ## Admins
 
@@ -134,4 +135,4 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 
 ## Not included
 
-Verifying or changing an email address, resetting a password, uploading images or videos, admin pages, and languages other than Thai.
+Verifying or changing an email address, uploading images or videos, admin pages, and languages other than Thai.

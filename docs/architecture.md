@@ -22,14 +22,14 @@ Arrows between packages are imports. `cmd/databasecamp` imports all of them to w
 
 ## Server
 
-| Package               | Owns                                                                                        | Must not know       |
-| --------------------- | ------------------------------------------------------------------------------------------- | ------------------- |
-| `internal/course`     | Content: what is complete, how it is graded, what a learner may see; the work of admins     | JSON, HTTP, MongoDB |
-| `internal/learner`    | Accounts, sessions, points, hints, progress, submissions, attempts and badges               | JSON, HTTP, MongoDB |
-| `internal/coursejson` | The JSON form of authored content, shared by the admin API, the database and the seed files | HTTP, MongoDB       |
-| `internal/mongodb`    | Collections, indexes and conditional updates                                                | HTTP                |
-| `internal/server`     | Routes, cookies, request limits, learner JSON, status codes and the built client            | MongoDB             |
-| `cmd/databasecamp`    | Configuration, wiring, startup, shutdown, and the `admin` and `seed` commands               |                     |
+| Package               | Owns                                                                                         | Must not know       |
+| --------------------- | -------------------------------------------------------------------------------------------- | ------------------- |
+| `internal/course`     | Content: what is complete, how it is graded, what a learner may see; the work of admins      | JSON, HTTP, MongoDB |
+| `internal/learner`    | Accounts, sessions, password resets, points, hints, progress, submissions, attempts, badges  | JSON, HTTP, MongoDB |
+| `internal/coursejson` | The JSON form of authored content, shared by the admin API, the database and the seed files  | HTTP, MongoDB       |
+| `internal/mongodb`    | Collections, indexes and conditional updates                                                 | HTTP                |
+| `internal/server`     | Routes, cookies, request limits, learner JSON, status codes and the built client             | MongoDB             |
+| `cmd/databasecamp`    | Configuration, wiring, startup, shutdown, and the `admin`, `reset-password`, `seed` commands |                     |
 
 `course` and `learner` each declare the storage they need as an interface, and `mongodb` implements both.
 
@@ -61,16 +61,16 @@ An exercise is a Go interface with one type for each kind. Each type checks its 
 
 ## Data
 
-| Collection    | One document                                                                                                | Indexes                                                             |
-| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `topics`      | A topic with its position, `revision`                                                                       |                                                                     |
-| `lessons`     | A lesson, its activities and its position in the topic, `published`, `wasPublished`, `revision`             | `activities.id` unique where it exists                              |
-| `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                   | `kind` with `topicId`, unique among published exams                 |
-| `learners`    | Account, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`                |
-| `sessions`    | Hash of the token, learner, expiry                                                                          | `expiresAt`, which deletes expired sessions                         |
-| `signInTries` | Hash of an address, count of tries, end of the window                                                       | `expiresAt`, which deletes windows that are over                    |
-| `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`   | `learnerId`; `learnerId` with `kind`, unique for the placement test |
-| `submissions` | Learner, activity, diagram                                                                                  | `activityId` with `learnerId`, unique                               |
+| Collection    | One document                                                                                                                                                       | Indexes                                                                                         |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `topics`      | A topic with its position, `revision`                                                                                                                              |                                                                                                 |
+| `lessons`     | A lesson, its activities and its position in the topic, `published`, `wasPublished`, `revision`                                                                    | `activities.id` unique where it exists                                                          |
+| `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                                                                          | `kind` with `topicId`, unique among published exams                                             |
+| `learners`    | Account, password version, hash and expiry of a password reset, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`; `passwordReset.tokenHash` where it exists |
+| `sessions`    | Hash of the token, learner, password version, expiry                                                                                                               | `expiresAt`, which deletes expired sessions                                                     |
+| `signInTries` | Hash of an address, count of tries, end of the window                                                                                                              | `expiresAt`, which deletes windows that are over                                                |
+| `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`                                                          | `learnerId`; `learnerId` with `kind`, unique for the placement test                             |
+| `submissions` | Learner, activity, diagram                                                                                                                                         | `activityId` with `learnerId`, unique                                                           |
 
 Field names are in camelCase, as in the API, because content is stored in the form that the admin API reads and writes.
 
@@ -90,14 +90,17 @@ MongoDB changes one document atomically. Each rule is kept by one conditional up
 | An earned badge keeps its exam                      | An exam is deleted while an attempt is sent              | The first publication sets `wasPublished` for good; only an exam without it is deleted                                                                                                          |
 | Published content is complete                       | A save and a publication                                 | The same `revision` condition covers the check                                                                                                                                                  |
 | One published exam of each kind and topic           | Two publications                                         | Unique partial index                                                                                                                                                                            |
+| A password reset is used once                       | The same link used twice at the same moment              | Update only where the hash of the token matches and the expiry is ahead; it sets the password, removes the reset and adds one to `passwordVersion`                                              |
+| A password reset ends every earlier session         | A sign-in with the old password during the reset         | A session keeps the `passwordVersion` of the document whose password was checked, and every request compares it with the learner's                                                              |
 
 Badges and access to the final exam are worked out from attempts and are not stored, so they cannot disagree with them.
 
-Three effects span documents, and a failure between them is acceptable:
+Four effects span documents, and a failure between them is acceptable:
 
 - **Diagram answers:** the submission is saved before the points are given. If the second step fails, the learner answers again and the first submission stays.
 - **Deleting a topic:** a lesson, an exam or a placement question created in the same moment can be left without its topic. What learners read treats such a lesson or topic exam as unpublished and does not recommend such a topic. Admins find it in their lists and move it.
 - **Registering:** the account is saved before its session. If the second step fails, the person signs in.
+- **Resetting a password:** the password is changed before the count of tries is cleared and the session is saved. If either step fails, the link is used and the person signs in with the new password, after the wait when the address had too many tries.
 
 ### Why not MySQL
 
@@ -112,6 +115,7 @@ The admin API reads and replaces lessons and exams as whole nested documents in 
 - **Solutions** stay on the server. Learner JSON is built from the learner's view of an exercise, never from the exercise.
 - **Passwords** are stored as bcrypt hashes. Signing in answers the same way, and does the same work, for an unknown address and a wrong password.
 - **Sessions** are random tokens in an `HttpOnly`, `SameSite=Lax` cookie. The database holds their SHA-256 hashes. A request whose session was last renewed more than an hour ago moves the stored expiry and the cookie to seven days from now. Expiry is also checked on every lookup, because MongoDB removes expired documents with a delay. The cookie is `Secure` unless the server is told it runs without HTTPS, as on a developer's machine.
+- **Password resets** are issued only by the `reset-password` command. The token is random, and the learner's document holds its SHA-256 hash and expiry, so a copy of the database holds no working link. The token stands in the fragment of the address (`/reset-password#…`), which a browser sends to no server, so it reaches no log of the server or of a proxy. Using a link has no limit on tries, because the token has at least 128 bits of randomness and cannot be guessed. Each try with an acceptable password costs one bcrypt hash, as a registration does.
 - **Cross-site requests** that change something are refused with `http.CrossOriginProtection`.
 - **Roles** are checked where the admin routes are registered, so a new admin route is protected without its own check. The role is read from the database on every request.
 - **Privacy:** an email address is returned only to its owner. Registering does tell that an address is taken, which cannot be avoided without sending email. A submission is shown without its author.
@@ -129,6 +133,7 @@ Paths start with `/api`. A refusal has a status code and `{"error": {"code": "HI
 | -------------------------------------- | ---------------------------------------------------- |
 | `POST /accounts`                       | Register and sign in                                 |
 | `POST /session`, `DELETE /session`     | Sign in, sign out                                    |
+| `POST /password-resets`                | Set a new password with a reset link and sign in     |
 | `GET /me`, `PATCH /me`                 | Read the own account, change its name                |
 | `PUT /me/lesson`                       | Remember the lesson that was opened last             |
 | `GET /course`                          | Topics and lessons with progress and recommendations |
@@ -143,7 +148,7 @@ Paths start with `/api`. A refusal has a status code and `{"error": {"code": "HI
 | `GET /learners/{id}`                   | A profile                                            |
 | `GET /leaderboard`                     | The leaderboard                                      |
 
-Everything except registering, signing in and signing out needs a session. The client makes the ID of an attempt before sending it. Sending the same ID again answers with the saved result, so a lost reply never leads to a second attempt. This comes before the checks below, so it also holds after the exam was edited or withdrawn; an ID that belongs to another learner or exam is refused.
+Everything except registering, signing in, signing out and resetting a password needs a session. The client makes the ID of an attempt before sending it. Sending the same ID again answers with the saved result, so a lost reply never leads to a second attempt. This comes before the checks below, so it also holds after the exam was edited or withdrawn; an ID that belongs to another learner or exam is refused.
 
 A new attempt carries the `revision` of the exam that was loaded. Another revision is refused with `EXAM_CHANGED` and the client loads the exam again; an exam that was withdrawn or is closed for the learner answers `EXAM_CLOSED`. When an answer in it does not fit its exercise, the whole attempt is refused with `ANSWER_UNFIT` and the ID of the question. An answer to an activity that does not fit its exercise is refused with `ANSWER_UNFIT` and the client loads the lesson again. Opening a hint carries the cost that was shown; another cost is refused with `HINT_CHANGED`. A hint that is already open is returned before the cost is compared.
 
@@ -173,7 +178,7 @@ src/common       components and hooks without knowledge of the course
 src/modules
   api            requests, decoding and the session
   root           app shell and routes
-  account        registering, signing in, profile and leaderboard
+  account        registering, signing in, resetting a password, profile and leaderboard
   course         topics, lessons and activities
   exercise       one component for each kind, used by lessons and exams
   exam           exams, attempts and results

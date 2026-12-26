@@ -17,6 +17,7 @@
 | `POST /accounts`                                    | `register`                    | 201 `account`                                                |
 | `POST /session`                                     | `sign-in`                     | 200 `account`, `admin-account`                               |
 | `DELETE /session`                                   |                               | 204, also without a session                                  |
+| `POST /password-resets`                             | `reset-password`              | 200 `account`, `admin-account`                               |
 | `GET /me`                                           |                               | 200 `account`                                                |
 | `PATCH /me`                                         | `rename`                      | 200 `account`                                                |
 | `PUT /me/lesson`                                    | `remember-lesson`             | 204                                                          |
@@ -40,6 +41,8 @@
 | `DELETE /admin/lessons/{id}/publication?revision=3` |                               | 200 `admin-lesson`; exams alike                              |
 
 `nextStep` in the course is the step that [Design](design.md#next-step) describes: `PLACEMENT_TEST`, `LESSON`, `EXAM` or `PROFILE`. All but the profile have the ID and the title of where it leads.
+
+`POST /password-resets` takes the token from the fragment of a reset link and sets the session cookie as `POST /session` does. It checks the password before the token, so after `PASSWORD_INVALID` the link still works.
 
 The attempts in `GET /exams` come newest first.
 
@@ -69,6 +72,7 @@ The attempts in `GET /exams` come newest first.
 | 409    | `OTHER_EXAM_PUBLISHED` | Another exam of the same kind and topic is published                              |
 | 409    | `TOPIC_IN_USE`         | A lesson, an exam or a placement question refers to the topic                     |
 | 409    | `EXAM_WAS_PUBLISHED`   | The exam cannot be deleted                                                        |
+| 410    | `RESET_LINK_INVALID`   | The reset link is unknown, used, replaced or expired; they are not told apart     |
 | 413    | `TOO_LARGE`            | The body is larger than 1 MiB                                                     |
 | 422    | `NAME_INVALID`         | The name breaks the [rule for names](learning-rules.md#accounts)                  |
 | 422    | `EMAIL_INVALID`        | The address has no valid form                                                     |

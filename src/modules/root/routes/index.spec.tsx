@@ -23,6 +23,10 @@ describe('routes', async () => {
   vi.doMock('modules/account/pages/SignInPage', stubPage('SignInPage'));
   vi.doMock('modules/account/pages/RegisterPage', stubPage('RegisterPage'));
   vi.doMock(
+    'modules/account/pages/ResetPasswordPage',
+    stubPage('ResetPasswordPage'),
+  );
+  vi.doMock(
     'modules/account/pages/LeaderboardPage',
     stubPage('LeaderboardPage'),
   );
@@ -69,6 +73,20 @@ describe('routes', async () => {
       const content = screen.getByText(page);
       expect(screen.getByTestId(guard).contains(content)).toBe(true);
       expect(screen.getByTestId('shell').contains(content)).toBe(true);
+    });
+  });
+
+  describe('address is a password reset link', () => {
+    it('should render the page without a guard, signed in or not', () => {
+      renderAt('/reset-password#TOKEN-1');
+
+      expect(
+        screen
+          .getByTestId('shell')
+          .contains(screen.getByText('ResetPasswordPage')),
+      ).toBe(true);
+      expect(screen.queryByTestId('guest')).toBeNull();
+      expect(screen.queryByTestId('account')).toBeNull();
     });
   });
 

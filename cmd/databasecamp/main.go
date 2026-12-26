@@ -1,5 +1,5 @@
-// Command databasecamp serves the Database Camp web app and its API. Its admin
-// and seed commands prepare the database.
+// Command databasecamp serves the Database Camp web app and its API. Its admin,
+// reset-password and seed commands look after the database.
 package main
 
 import (
@@ -18,9 +18,10 @@ import (
 
 // errUsage explains the commands.
 var errUsage = errors.New(`usage:
-  databasecamp                serve the site
-  databasecamp admin EMAIL    make the account with this address an admin
-  databasecamp seed [FOLDER]  load the starting content, by default from ` + defaultContentDir)
+  databasecamp                       serve the site
+  databasecamp admin EMAIL           make the account with this address an admin
+  databasecamp reset-password EMAIL  print a link that sets a new password
+  databasecamp seed [FOLDER]         load the starting content, by default from ` + defaultContentDir)
 
 const defaultContentDir = "content"
 
@@ -72,6 +73,8 @@ func parseCommand(args []string) (command, error) {
 		return serve, nil
 	case args[0] == "admin" && len(args) == 2:
 		return appointAdmin(args[1]), nil
+	case args[0] == "reset-password" && len(args) == 2:
+		return issuePasswordReset(args[1]), nil
 	case args[0] == "seed" && len(args) == 1:
 		return seed(defaultContentDir), nil
 	case args[0] == "seed" && len(args) == 2:
@@ -87,6 +90,19 @@ func appointAdmin(email string) command {
 			return fmt.Errorf("appoint %s: %w", email, err)
 		}
 		_, err := fmt.Fprintf(output, "%s is an admin now.\n", email)
+		return err
+	}
+}
+
+func issuePasswordReset(email string) command {
+	return func(ctx context.Context, _ config, database *mongodb.Database, output io.Writer) error {
+		token, err := newAccounts(database).IssuePasswordReset(ctx, email)
+		if err != nil {
+			return fmt.Errorf("issue a reset link for %s: %w", email, err)
+		}
+		// The token follows the #, so browsers leave it out of the address they request.
+		_, err = fmt.Fprintf(output, "/reset-password#%s\n"+
+			"Put the address of the site in front of this path, and give it only to the owner of %s. It works once, for one hour.\n", token, email)
 		return err
 	}
 }

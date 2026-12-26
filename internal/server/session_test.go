@@ -40,6 +40,11 @@ func (s *stubAccounts) SignIn(_ context.Context, credentials learner.Credentials
 	return learner.SignedIn{Learner: mint(), Token: "new-token", ExpiresAt: expiry()}, s.err
 }
 
+func (s *stubAccounts) ResetPassword(_ context.Context, chosenPassword learner.ChosenPassword) (learner.SignedIn, error) {
+	s.calls = append(s.calls, chosenPassword)
+	return learner.SignedIn{Learner: mint(), Token: "new-token", ExpiresAt: expiry()}, s.err
+}
+
 func (s *stubAccounts) SignOut(_ context.Context, token string) error {
 	s.calls = append(s.calls, token)
 	return s.err
@@ -95,6 +100,7 @@ func TestStartingASession(t *testing.T) {
 	}{
 		{"/api/accounts", "requests/register", 201, learner.Registration{Name: "Mint", Email: "mint@example.com", Password: "correct horse"}},
 		{"/api/session", "requests/sign-in", 200, learner.Credentials{Email: "mint@example.com", Password: "correct horse"}},
+		{"/api/password-resets", "requests/reset-password", 200, learner.ChosenPassword{Token: "MADEUPRESETTOKENFORSAMPLES", Password: "battery staple"}},
 	} {
 		t.Run(tt.path, func(t *testing.T) {
 			accounts := newStubAccounts()
@@ -133,11 +139,14 @@ func TestAccountRefusals(t *testing.T) {
 		{learner.ErrNameInvalid, 422, "NAME_INVALID"},
 		{learner.ErrEmailInvalid, 422, "EMAIL_INVALID"},
 		{learner.ErrPasswordInvalid, 422, "PASSWORD_INVALID"},
+		{learner.ErrResetLinkInvalid, 410, "RESET_LINK_INVALID"},
 	} {
 		t.Run(tt.code, func(t *testing.T) {
 			accounts := newStubAccounts()
 			accounts.err = tt.err
-			for _, request := range [][2]string{{"/api/accounts", "requests/register"}, {"/api/session", "requests/sign-in"}} {
+			for _, request := range [][2]string{
+				{"/api/accounts", "requests/register"}, {"/api/session", "requests/sign-in"}, {"/api/password-resets", "requests/reset-password"},
+			} {
 				response := send(t, New(Config{Accounts: accounts}), "POST", request[0], readSample(t, request[1]))
 				checkRefusal(t, response, tt.status, tt.code)
 				if cookies := response.Result().Cookies(); len(cookies) > 0 {
@@ -152,7 +161,7 @@ func TestRequestsThatCannotBeRead(t *testing.T) {
 	accounts, study, exams := newStubAccounts(), &stubStudy{}, &stubExams{}
 	server := New(Config{Accounts: accounts, Study: study, Exams: exams})
 	for _, route := range [][2]string{
-		{"POST", "/api/accounts"}, {"POST", "/api/session"}, {"PATCH", "/api/me"}, {"PUT", "/api/me/lesson"},
+		{"POST", "/api/accounts"}, {"POST", "/api/session"}, {"POST", "/api/password-resets"}, {"PATCH", "/api/me"}, {"PUT", "/api/me/lesson"},
 		{"POST", "/api/activities/a/answers"}, {"PUT", "/api/activities/a/hints/b"}, {"PUT", "/api/exams/a/attempts/b"},
 	} {
 		for _, body := range []string{"", "{", `{"unknown":1}`} {

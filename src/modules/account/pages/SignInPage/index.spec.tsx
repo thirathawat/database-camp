@@ -18,14 +18,16 @@ describe('<SignInPage />', async () => {
 
   describe('normal behavior', () => {
     describe('display', () => {
-      it('should show the form under its title with a note on passwords', () => {
+      it('should show the form under its title and say what to do about a lost password', () => {
         renderPage('/login');
 
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
           'เข้าสู่ระบบ',
         );
         expect(screen.getByText('ฟอร์ม')).toBeDefined();
-        expect(screen.getByText('ถ้าลืมรหัสผ่าน จะตั้งใหม่ไม่ได้')).toBeDefined();
+        expect(
+          screen.getByText('ถ้าลืมรหัสผ่าน ติดต่อผู้ดูแลเว็บไซต์เพื่อขอลิงก์ตั้งรหัสผ่านใหม่'),
+        ).toBeDefined();
       });
 
       it('should link to registering and keep the destination', () => {

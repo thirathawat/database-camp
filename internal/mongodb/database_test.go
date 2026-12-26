@@ -95,21 +95,23 @@ func TestExpiredDocumentsAreDeleted(t *testing.T) {
 	}
 }
 
-// Without these indexes every read of attempts or of the leaderboard would go
-// through the whole collection, with the same results.
+// Without these indexes every read of attempts or of the leaderboard, and every
+// use of a password reset, would go through the whole collection, with the same
+// results.
 func TestFrequentReadsHaveAnIndex(t *testing.T) {
 	t.Parallel()
 	database := openTestDatabase(t)
-	for collection, want := range map[string]string{
-		attemptsCollection: "learnerId_1",
-		learnersCollection: "role_1_points_-1_createdAt_1",
+	for _, tt := range []struct{ collection, want string }{
+		{attemptsCollection, "learnerId_1"},
+		{learnersCollection, "role_1_points_-1_createdAt_1"},
+		{learnersCollection, "passwordReset.tokenHash_1"},
 	} {
-		indexes, err := database.database.Collection(collection).Indexes().ListSpecifications(t.Context())
+		indexes, err := database.database.Collection(tt.collection).Indexes().ListSpecifications(t.Context())
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !slices.ContainsFunc(indexes, func(index mongo.IndexSpecification) bool { return index.Name == want }) {
-			t.Errorf("indexes of %s = %+v, want one named %s", collection, indexes, want)
+		if !slices.ContainsFunc(indexes, func(index mongo.IndexSpecification) bool { return index.Name == tt.want }) {
+			t.Errorf("indexes of %s = %+v, want one named %s", tt.collection, indexes, tt.want)
 		}
 	}
 }

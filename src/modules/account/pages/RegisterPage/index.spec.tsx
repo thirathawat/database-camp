@@ -18,14 +18,14 @@ describe('<RegisterPage />', async () => {
 
   describe('normal behavior', () => {
     describe('display', () => {
-      it('should show the form under its title with a note on passwords', () => {
+      it('should show the form under its title, with no note on lost passwords', () => {
         renderPage('/register');
 
         expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
           'สมัครสมาชิก',
         );
         expect(screen.getByText('ฟอร์ม')).toBeDefined();
-        expect(screen.getByText('ถ้าลืมรหัสผ่าน จะตั้งใหม่ไม่ได้')).toBeDefined();
+        expect(screen.queryByText(/ลืมรหัสผ่าน/)).toBeNull();
       });
 
       it('should link to signing in and keep the destination', () => {

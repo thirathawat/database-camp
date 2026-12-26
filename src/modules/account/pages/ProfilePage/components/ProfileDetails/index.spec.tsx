@@ -18,12 +18,9 @@ describe('<ProfileDetails />', async () => {
   vi.doMock('modules/account/pages/ProfilePage/components/RenameForm', () => ({
     default: RenameFormSpy,
   }));
-  vi.doMock(
-    'modules/account/pages/ProfilePage/components/SignOutButton',
-    () => ({
-      default: SignOutButtonSpy,
-    }),
-  );
+  vi.doMock('modules/account/components/SignOutButton', () => ({
+    default: SignOutButtonSpy,
+  }));
   const { default: ProfileDetails } = await import('.');
 
   const profile: Profile = {

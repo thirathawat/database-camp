@@ -23,17 +23,24 @@ func (d *Database) Learners() LearnerStore {
 	return LearnerStore{d.database.Collection(learnersCollection)}
 }
 
+// learnerRecord leaves out passwordReset, which is only written and matched.
 type learnerRecord struct {
 	ID                   string       `bson:"_id"`
 	Name                 string       `bson:"name"`
 	Email                string       `bson:"email"`
 	PasswordHash         []byte       `bson:"passwordHash"`
+	PasswordVersion      int          `bson:"passwordVersion"`
 	Role                 learner.Role `bson:"role"`
 	Points               int          `bson:"points"`
 	CompletedActivityIDs []string     `bson:"completedActivityIds"`
 	OpenedHints          []hintRecord `bson:"openedHints"`
 	LastLessonID         string       `bson:"lastLessonId"`
 	CreatedAt            time.Time    `bson:"createdAt"`
+}
+
+type passwordResetRecord struct {
+	TokenHash string    `bson:"tokenHash"`
+	ExpiresAt time.Time `bson:"expiresAt"`
 }
 
 // scoredRecord is the part of a learnerRecord that the leaderboard shows.
@@ -55,7 +62,8 @@ func newLearnerRecord(account learner.Learner) learnerRecord {
 		hints = append(hints, hintRecord(hint))
 	}
 	return learnerRecord{
-		ID: account.ID, Name: account.Name, Email: account.Email, PasswordHash: account.PasswordHash, Role: account.Role, Points: account.Points,
+		ID: account.ID, Name: account.Name, Email: account.Email, PasswordHash: account.PasswordHash, PasswordVersion: account.PasswordVersion,
+		Role: account.Role, Points: account.Points,
 		CompletedActivityIDs: append([]string{}, account.CompletedActivityIDs...), OpenedHints: hints,
 		LastLessonID: account.LastLessonID, CreatedAt: account.CreatedAt,
 	}
@@ -67,7 +75,7 @@ func (r learnerRecord) learner() learner.Learner {
 		hints[i] = learner.HintKey(hint)
 	}
 	return learner.Learner{
-		ID: r.ID, Name: r.Name, Email: r.Email, PasswordHash: r.PasswordHash, Role: r.Role, Points: r.Points,
+		ID: r.ID, Name: r.Name, Email: r.Email, PasswordHash: r.PasswordHash, PasswordVersion: r.PasswordVersion, Role: r.Role, Points: r.Points,
 		CompletedActivityIDs: r.CompletedActivityIDs, OpenedHints: hints, LastLessonID: r.LastLessonID, CreatedAt: r.CreatedAt,
 	}
 }
@@ -113,6 +121,25 @@ func (s LearnerStore) AppointAdmin(ctx context.Context, email string) error {
 // SetLastLesson remembers the lesson that the learner opened last.
 func (s LearnerStore) SetLastLesson(ctx context.Context, last learner.LastLesson) error {
 	return s.set(ctx, byID(last.LearnerID), "lastLessonId", last.LessonID)
+}
+
+// SetPasswordReset replaces the password reset of the account with the address.
+func (s LearnerStore) SetPasswordReset(ctx context.Context, email string, reset learner.PasswordReset) error {
+	return s.set(ctx, byEmail(email), "passwordReset", passwordResetRecord(reset))
+}
+
+// ResetPassword uses the password reset with the token, unless it has expired at
+// change.At, or returns learner.ErrNotFound.
+func (s LearnerStore) ResetPassword(ctx context.Context, change learner.PasswordChange) (learner.Learner, error) {
+	filter := bson.D{
+		{Key: "passwordReset.tokenHash", Value: change.TokenHash},
+		{Key: "passwordReset.expiresAt", Value: bson.D{{Key: "$gt", Value: change.At}}},
+	}
+	return s.change(ctx, filter, bson.D{
+		{Key: "$set", Value: bson.D{{Key: "passwordHash", Value: change.PasswordHash}}},
+		{Key: "$unset", Value: bson.D{{Key: "passwordReset", Value: ""}}},
+		{Key: "$inc", Value: bson.D{{Key: "passwordVersion", Value: 1}}},
+	})
 }
 
 // set changes one field of the account that matches filter, or returns

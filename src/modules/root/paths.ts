@@ -3,6 +3,7 @@ export enum SitePath {
   Welcome = '/',
   SignIn = '/login',
   Register = '/register',
+  ResetPassword = '/reset-password',
   Course = '/course',
   Lesson = '/lessons/:lessonId',
   Activity = '/lessons/:lessonId/activities/:activityId',

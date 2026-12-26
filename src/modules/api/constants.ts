@@ -16,6 +16,7 @@ export enum RefusalCode {
   ExamChanged = 'EXAM_CHANGED',
   ExamClosed = 'EXAM_CLOSED',
   AttemptIdTaken = 'ATTEMPT_ID_TAKEN',
+  ResetLinkInvalid = 'RESET_LINK_INVALID',
   TooLarge = 'TOO_LARGE',
   NameInvalid = 'NAME_INVALID',
   EmailInvalid = 'EMAIL_INVALID',

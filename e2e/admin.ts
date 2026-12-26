@@ -1,17 +1,13 @@
-import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { promisify } from 'node:util';
 import { expect, type APIRequestContext } from '@playwright/test';
 import type { Exam, Lesson, Question, Topic } from 'e2e/content';
-import { SERVER_ENVIRONMENT } from 'e2e/environment';
 import { register } from 'e2e/learner';
+import runCommand from 'e2e/runCommand';
 
 /** Registers an account and appoints it with the command of the server. */
 export async function becomeAdmin(request: APIRequestContext): Promise<void> {
   const { email } = await register(request);
-  await promisify(execFile)('./bin/databasecamp', ['admin', email], {
-    env: { ...process.env, ...SERVER_ENVIRONMENT },
-  });
+  await runCommand('admin', email);
 }
 
 export interface Document<Content> {

@@ -2,7 +2,7 @@ import Panel from 'common/components/Panel';
 import BadgeList from 'modules/account/pages/ProfilePage/components/BadgeList';
 import ProfileSummary from 'modules/account/pages/ProfilePage/components/ProfileSummary';
 import RenameForm from 'modules/account/pages/ProfilePage/components/RenameForm';
-import SignOutButton from 'modules/account/pages/ProfilePage/components/SignOutButton';
+import SignOutButton from 'modules/account/components/SignOutButton';
 import TopicProgressList from 'modules/account/pages/ProfilePage/components/TopicProgressList';
 import { SessionStatus } from 'modules/api/constants';
 import { useSessionContext } from 'modules/api/contexts/SessionContext';

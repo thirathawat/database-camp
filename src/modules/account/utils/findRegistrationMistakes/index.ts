@@ -1,9 +1,6 @@
-import {
-  MAX_PASSWORD_BYTES,
-  MIN_PASSWORD_CHARACTERS,
-} from 'modules/account/constants';
 import * as locales from 'modules/account/locales';
 import findNameMistake from 'modules/account/utils/findNameMistake';
+import findPasswordMistake from 'modules/account/utils/findPasswordMistake';
 import type { RegisterAccountParams } from 'modules/api/services/registerAccount/types';
 import type { RegistrationMistakes } from './types';
 
@@ -34,13 +31,4 @@ export default function findRegistrationMistakes({
     ...(emailMistake && { email: emailMistake }),
     ...(passwordMistake && { password: passwordMistake }),
   };
-}
-
-function findPasswordMistake(password: string): string | undefined {
-  if ([...password].length < MIN_PASSWORD_CHARACTERS) {
-    return locales.PASSWORD_TOO_SHORT;
-  }
-  return new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES
-    ? locales.PASSWORD_TOO_LONG
-    : undefined;
 }

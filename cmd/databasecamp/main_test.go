@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"syscall"
@@ -96,6 +97,49 @@ func TestAppointAdmin(t *testing.T) {
 	}
 	if account, err := database.Learners().Find(t.Context(), "mint"); err != nil || account.Role != learner.RoleAdmin {
 		t.Errorf("role = %q, %v, want %q", account.Role, err, learner.RoleAdmin)
+	}
+}
+
+func TestResetPassword(t *testing.T) {
+	t.Parallel()
+	getenv := testEnvironment(t)
+	err := run(t.Context(), []string{"reset-password", "mint@example.com"}, getenv, io.Discard)
+	if !errors.Is(err, learner.ErrNotFound) || !strings.Contains(err.Error(), "issue a reset link for mint@example.com") {
+		t.Errorf("reset-password for an unknown address returned %v, want %v while it issues a reset link", err, learner.ErrNotFound)
+	}
+
+	database, err := mongodb.Open(t.Context(), getenv("MONGODB_URI"), getenv("MONGODB_DATABASE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = database.Close(context.WithoutCancel(t.Context())) }()
+	if err := database.Learners().Create(t.Context(), learner.Learner{ID: "mint", Email: "mint@example.com", Role: learner.RoleLearner}); err != nil {
+		t.Fatal(err)
+	}
+	var output bytes.Buffer
+	if err := run(t.Context(), []string{"reset-password", "Mint@example.com"}, getenv, &output); err != nil {
+		t.Fatalf("reset-password returned error: %v", err)
+	}
+	// rand.Text returns 26 characters of base32.
+	printed := regexp.MustCompile(`^/reset-password#([A-Z2-7]{26})\n` +
+		`Put the address of the site in front of this path, and give it only to the owner of Mint@example\.com\. ` +
+		`It works once, for one hour\.\n$`).FindStringSubmatch(output.String())
+	if printed == nil {
+		t.Fatalf("reset-password wrote %q, want a path with a token and what to do with it", &output)
+	}
+	// The printed hour is the one that the rules keep.
+	for _, tt := range []struct {
+		after time.Duration
+		want  error
+	}{
+		{61 * time.Minute, learner.ErrResetLinkInvalid},
+		{59 * time.Minute, nil},
+	} {
+		later := func() time.Time { return now().Add(tt.after) }
+		accounts := learner.NewAccounts(database.Learners(), database.Sessions(), database.SignInTries(), later)
+		if _, err := accounts.ResetPassword(t.Context(), learner.ChosenPassword{Token: printed[1], Password: "battery staple"}); !errors.Is(err, tt.want) {
+			t.Errorf("ResetPassword() with the printed token after %v returned %v, want %v", tt.after, err, tt.want)
+		}
 	}
 }
 
@@ -210,9 +254,10 @@ func TestReportFailure(t *testing.T) {
 	reportFailure(&usage, errUsage)
 	reportFailure(&failure, errBrokenOutput)
 	if want := `usage:
-  databasecamp                serve the site
-  databasecamp admin EMAIL    make the account with this address an admin
-  databasecamp seed [FOLDER]  load the starting content, by default from content
+  databasecamp                       serve the site
+  databasecamp admin EMAIL           make the account with this address an admin
+  databasecamp reset-password EMAIL  print a link that sets a new password
+  databasecamp seed [FOLDER]         load the starting content, by default from content
 `; usage.String() != want {
 		t.Errorf("reportFailure() of the usage wrote %q, want %q", &usage, want)
 	}
@@ -234,7 +279,7 @@ func TestRunRefuses(t *testing.T) {
 	if err := run(t.Context(), nil, environment, io.Discard); err == nil || !strings.Contains(err.Error(), "ALLOW_HTTP") {
 		t.Errorf("run() with a wrong ALLOW_HTTP returned %v, want an error that names it", err)
 	}
-	for _, args := range [][]string{{"sed"}, {"admin"}, {"admin", "a", "b"}, {"seed", "a", "b"}} {
+	for _, args := range [][]string{{"sed"}, {"admin"}, {"admin", "a", "b"}, {"reset-password"}, {"reset-password", "a", "b"}, {"seed", "a", "b"}} {
 		if err := run(t.Context(), args, func(string) string { return "" }, io.Discard); !errors.Is(err, errUsage) {
 			t.Errorf("run(%q) returned %v, want %v", args, err, errUsage)
 		}

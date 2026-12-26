@@ -2,18 +2,22 @@ package mongodb
 
 import (
 	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"reflect"
 	"slices"
 	"testing"
 	"time"
 
+	"go.mongodb.org/mongo-driver/v2/bson"
+
 	"github.com/thirathawat/database-camp/internal/learner"
 )
 
 func mint() learner.Learner {
 	return learner.Learner{
-		ID: "mint", Name: "มิ้นท์", Email: "mint@example.com", PasswordHash: []byte("hash"), Role: learner.RoleLearner, Points: 30,
+		ID: "mint", Name: "มิ้นท์", Email: "mint@example.com", PasswordHash: []byte("hash"), PasswordVersion: 2, Role: learner.RoleLearner, Points: 30,
 		CompletedActivityIDs: []string{"one"}, OpenedHints: []learner.HintKey{{ActivityID: "one", HintID: "h1"}}, LastLessonID: "hotel",
 		CreatedAt: time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC),
 	}
@@ -81,6 +85,139 @@ func TestLearnerStoreChangesOneThing(t *testing.T) {
 		if !errors.Is(err, learner.ErrNotFound) {
 			t.Errorf("%s() of nobody returned %v, want %v", name, err, learner.ErrNotFound)
 		}
+	}
+}
+
+var resetExpiry = time.Date(2026, 12, 26, 4, 0, 0, 0, time.UTC)
+
+func storeWithReset(t *testing.T, tokenHash string) LearnerStore {
+	t.Helper()
+	store := storeWithMint(t)
+	if err := store.SetPasswordReset(t.Context(), "mint@example.com", learner.PasswordReset{TokenHash: tokenHash, ExpiresAt: resetExpiry}); err != nil {
+		t.Fatalf("SetPasswordReset() returned error: %v", err)
+	}
+	return store
+}
+
+// useReset is a change of the password just before resetExpiry.
+func useReset(tokenHash string) learner.PasswordChange {
+	return learner.PasswordChange{TokenHash: tokenHash, PasswordHash: []byte("new hash"), At: resetExpiry.Add(-time.Millisecond)}
+}
+
+// storedDocument returns the document of the account as it is in the database.
+func storedDocument(t *testing.T, store LearnerStore, id string) bson.M {
+	t.Helper()
+	var document bson.M
+	if err := store.collection.FindOne(t.Context(), byID(id)).Decode(&document); err != nil {
+		t.Fatalf("read the document of %s: %v", id, err)
+	}
+	return document
+}
+
+func TestLearnerStoreKeepsAPasswordResetWithTheAccount(t *testing.T) {
+	t.Parallel()
+	store := storeWithReset(t, "first")
+
+	want := bson.D{{Key: "tokenHash", Value: "first"}, {Key: "expiresAt", Value: bson.NewDateTimeFromTime(resetExpiry)}}
+	if got := storedDocument(t, store, "mint")["passwordReset"]; !reflect.DeepEqual(got, want) {
+		t.Errorf("passwordReset = %#v, want %#v", got, want)
+	}
+	checkLearner(t, store, mint())
+
+	err := store.SetPasswordReset(t.Context(), "ton@example.com", learner.PasswordReset{TokenHash: "other", ExpiresAt: resetExpiry})
+	if !errors.Is(err, learner.ErrNotFound) {
+		t.Errorf("SetPasswordReset() of nobody returned %v, want %v", err, learner.ErrNotFound)
+	}
+}
+
+func TestLearnerStoreResetsAPassword(t *testing.T) {
+	t.Parallel()
+	store := storeWithReset(t, "first")
+	want := mint()
+	want.PasswordHash, want.PasswordVersion = []byte("new hash"), 3
+
+	got, err := store.ResetPassword(t.Context(), useReset("first"))
+
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Errorf("ResetPassword() = %+v, %v, want %+v", got, err, want)
+	}
+	checkLearner(t, store, want)
+	if reset, ok := storedDocument(t, store, "mint")["passwordReset"]; ok {
+		t.Errorf("passwordReset = %v, want it removed", reset)
+	}
+}
+
+func TestLearnerStoreRefusesAResetThatDoesNotWork(t *testing.T) {
+	t.Parallel()
+	expired := useReset("second")
+	expired.At = resetExpiry
+	for name, change := range map[string]learner.PasswordChange{
+		"unknown": useReset("another"), "replaced": useReset("first"), "expired": expired, "empty": useReset(""),
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			store := storeWithReset(t, "first")
+			if err := store.SetPasswordReset(t.Context(), "mint@example.com", learner.PasswordReset{TokenHash: "second", ExpiresAt: resetExpiry}); err != nil {
+				t.Fatalf("SetPasswordReset() returned error: %v", err)
+			}
+
+			got, err := store.ResetPassword(t.Context(), change)
+
+			if !errors.Is(err, learner.ErrNotFound) {
+				t.Errorf("ResetPassword() = %+v, %v, want %v", got, err, learner.ErrNotFound)
+			}
+			checkLearner(t, store, mint())
+		})
+	}
+}
+
+func TestLearnerStoreUsesAPasswordResetOnce(t *testing.T) {
+	t.Parallel()
+	store := storeWithReset(t, "first")
+
+	errs := compete(func(int) error {
+		_, err := store.ResetPassword(t.Context(), useReset("first"))
+		return err
+	})
+
+	checkOneSucceeded(t, errs, learner.ErrNotFound)
+	want := mint()
+	want.PasswordHash, want.PasswordVersion = []byte("new hash"), 3
+	checkLearner(t, store, want)
+}
+
+// Documents that were written before password resets have neither a password
+// version nor a reset.
+func TestDocumentsWithoutAPasswordVersion(t *testing.T) {
+	t.Parallel()
+	database := openTestDatabase(t)
+	expiresAt := time.Now().Add(time.Hour).UTC().Truncate(time.Millisecond)
+	sum := sha256.Sum256([]byte("old token"))
+	sessionHash := hex.EncodeToString(sum[:])
+	insert := func(collection string, document bson.D) {
+		if _, err := database.database.Collection(collection).InsertOne(t.Context(), document); err != nil {
+			t.Fatal(err)
+		}
+	}
+	insert(learnersCollection, bson.D{
+		{Key: "_id", Value: "mint"}, {Key: "name", Value: "Mint"}, {Key: "email", Value: "mint@example.com"},
+		{Key: "passwordHash", Value: []byte("hash")}, {Key: "role", Value: learner.RoleLearner},
+	})
+	insert(sessionsCollection, bson.D{{Key: "_id", Value: sessionHash}, {Key: "learnerId", Value: "mint"}, {Key: "expiresAt", Value: expiresAt}})
+	store := database.Learners()
+	accounts := learner.NewAccounts(store, database.Sessions(), database.SignInTries(), time.Now)
+
+	if account, _, err := accounts.Authenticate(t.Context(), "old token"); err != nil || account.ID != "mint" {
+		t.Errorf("Authenticate() of an old session = %+v, %v, want mint", account, err)
+	}
+	if err := store.SetPasswordReset(t.Context(), "mint@example.com", learner.PasswordReset{TokenHash: "first", ExpiresAt: resetExpiry}); err != nil {
+		t.Fatalf("SetPasswordReset() returned error: %v", err)
+	}
+	if account, err := store.ResetPassword(t.Context(), useReset("first")); err != nil || account.PasswordVersion != 1 {
+		t.Errorf("ResetPassword() = version %d, %v, want 1", account.PasswordVersion, err)
+	}
+	if _, _, err := accounts.Authenticate(t.Context(), "old token"); !errors.Is(err, learner.ErrSignedOut) {
+		t.Errorf("Authenticate() after the reset returned %v, want %v", err, learner.ErrSignedOut)
 	}
 }
 

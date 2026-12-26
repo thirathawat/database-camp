@@ -1,6 +1,7 @@
 package learner
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"strings"
@@ -465,6 +466,286 @@ func TestAppointAdmin(t *testing.T) {
 	}
 }
 
+func (f accountsFixture) issuePasswordReset(t *testing.T) string {
+	t.Helper()
+	token, err := f.accounts.IssuePasswordReset(context.Background(), mint().Email)
+	if err != nil {
+		t.Fatalf("IssuePasswordReset: %v", err)
+	}
+	return token
+}
+
+func TestIssuePasswordReset(t *testing.T) {
+	f := newAccountsFixture()
+	registered := f.register(t).Learner
+
+	token, err := f.accounts.IssuePasswordReset(context.Background(), " Mint@Example.com ")
+	if err != nil {
+		t.Fatalf("IssuePasswordReset: %v", err)
+	}
+
+	// SHA-256 in hexadecimal has 64 digits, and rand.Text has 26 characters.
+	reset := f.learners.resets[registered.ID]
+	if len(token) != 26 || len(reset.TokenHash) != 64 || reset.TokenHash != hexSHA256(token) || !reset.ExpiresAt.Equal(startTime.Add(time.Hour)) {
+		t.Errorf("reset = %+v for token %q, want the hash of the token until %v", reset, token, startTime.Add(time.Hour))
+	}
+}
+
+func TestIssuePasswordResetForAnUnknownAddress(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+
+	token, err := f.accounts.IssuePasswordReset(context.Background(), "fah@example.com")
+
+	if !errors.Is(err, ErrNotFound) || token != "" || len(f.learners.resets) != 0 {
+		t.Errorf("IssuePasswordReset = %q, %v with resets %v, want %v and no token or reset", token, err, f.learners.resets, ErrNotFound)
+	}
+}
+
+func (f accountsFixture) resetPassword(token, password string) (SignedIn, error) {
+	return f.accounts.ResetPassword(context.Background(), ChosenPassword{Token: token, Password: password})
+}
+
+func TestResetPasswordSignsIn(t *testing.T) {
+	f := newAccountsFixture()
+	registered := f.register(t).Learner
+	token := f.issuePasswordReset(t)
+
+	got, err := f.resetPassword(token, "battery staple")
+	if err != nil {
+		t.Fatalf("ResetPassword: %v", err)
+	}
+
+	if got.Learner.ID != registered.ID || !got.ExpiresAt.Equal(startTime.Add(sessionLifetime)) {
+		t.Errorf("ResetPassword = %+v, want a session of learner %q until %v", got, registered.ID, startTime.Add(sessionLifetime))
+	}
+	if learner, _, err := f.accounts.Authenticate(context.Background(), got.Token); err != nil || learner.ID != registered.ID {
+		t.Errorf("Authenticate = %+v, %v, want learner %q", learner, err, registered.ID)
+	}
+	if err := f.signIn(Credentials{Email: mint().Email, Password: mint().Password}); !errors.Is(err, ErrCredentialsWrong) {
+		t.Errorf("SignIn with the old password: error = %v, want %v", err, ErrCredentialsWrong)
+	}
+	if err := f.signIn(Credentials{Email: mint().Email, Password: "battery staple"}); err != nil {
+		t.Errorf("SignIn with the new password: %v", err)
+	}
+}
+
+func TestResetPasswordChecksThePasswordBeforeTheLink(t *testing.T) {
+	tests := []struct {
+		name     string
+		password string
+		want     error
+	}{
+		{"7 characters", strings.Repeat("ก", 7), ErrPasswordInvalid},
+		{"8 characters", "12345678", nil},
+		{"72 bytes", strings.Repeat("a", 72), nil},
+		{"73 bytes", strings.Repeat("a", 73), ErrPasswordInvalid},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			f := newAccountsFixture()
+			f.register(t)
+			token := f.issuePasswordReset(t)
+
+			_, err := f.resetPassword(token, test.password)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("ResetPassword error = %v, want %v", err, test.want)
+			}
+
+			if test.want != nil {
+				if _, err := f.resetPassword(token, "battery staple"); err != nil {
+					t.Errorf("ResetPassword after a refused password: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestResetPasswordRefusesALinkThatDoesNotWork(t *testing.T) {
+	tests := []struct {
+		name string
+		// token issues links and returns the one to try.
+		token func(t *testing.T, f accountsFixture) string
+		want  error
+	}{
+		{"unknown", func(t *testing.T, f accountsFixture) string {
+			f.issuePasswordReset(t)
+			return "another token"
+		}, ErrResetLinkInvalid},
+		{"empty, with no link issued", func(*testing.T, accountsFixture) string { return "" }, ErrResetLinkInvalid},
+		{"used", func(t *testing.T, f accountsFixture) string {
+			token := f.issuePasswordReset(t)
+			if _, err := f.resetPassword(token, "first choice"); err != nil {
+				t.Fatalf("ResetPassword: %v", err)
+			}
+			return token
+		}, ErrResetLinkInvalid},
+		{"replaced", func(t *testing.T, f accountsFixture) string {
+			token := f.issuePasswordReset(t)
+			f.issuePasswordReset(t)
+			return token
+		}, ErrResetLinkInvalid},
+		{"expired", func(t *testing.T, f accountsFixture) string {
+			token := f.issuePasswordReset(t)
+			f.clock.time = startTime.Add(time.Hour)
+			return token
+		}, ErrResetLinkInvalid},
+		{"about to expire", func(t *testing.T, f accountsFixture) string {
+			token := f.issuePasswordReset(t)
+			f.clock.time = startTime.Add(time.Hour - time.Millisecond)
+			return token
+		}, nil},
+		{"the one that replaced another", func(t *testing.T, f accountsFixture) string {
+			f.issuePasswordReset(t)
+			return f.issuePasswordReset(t)
+		}, nil},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			f := newAccountsFixture()
+			registered := f.register(t).Learner
+			token := test.token(t, f)
+			before := f.learners.learners[registered.ID].PasswordHash
+			sessions := len(f.sessions.sessions)
+
+			_, err := f.resetPassword(token, "battery staple")
+
+			if !errors.Is(err, test.want) {
+				t.Fatalf("ResetPassword error = %v, want %v", err, test.want)
+			}
+			after := f.learners.learners[registered.ID].PasswordHash
+			if test.want != nil && (!bytes.Equal(after, before) || len(f.sessions.sessions) != sessions) {
+				t.Errorf("after a refused link the hash is %q with %d sessions, want %q with %d", after, len(f.sessions.sessions), before, sessions)
+			}
+		})
+	}
+}
+
+func TestResetPasswordAtTheSameMoment(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	token := f.issuePasswordReset(t)
+	errs := make([]error, 8)
+
+	var group sync.WaitGroup
+	for i := range errs {
+		group.Go(func() { _, errs[i] = f.resetPassword(token, "battery staple") })
+	}
+	group.Wait()
+
+	succeeded := 0
+	for _, err := range errs {
+		switch {
+		case err == nil:
+			succeeded++
+		case !errors.Is(err, ErrResetLinkInvalid):
+			t.Errorf("ResetPassword error = %v, want %v", err, ErrResetLinkInvalid)
+		}
+	}
+	if succeeded != 1 {
+		t.Errorf("%d resets succeeded, want 1", succeeded)
+	}
+}
+
+func TestResetPasswordEndsOlderSessions(t *testing.T) {
+	f := newAccountsFixture()
+	laptop := f.register(t)
+	phone, err := f.accounts.SignIn(context.Background(), Credentials{Email: mint().Email, Password: mint().Password})
+	if err != nil {
+		t.Fatalf("SignIn: %v", err)
+	}
+	other := mint()
+	other.Email = "fah@example.com"
+	another, err := f.accounts.Register(context.Background(), other)
+	if err != nil {
+		t.Fatalf("Register: %v", err)
+	}
+	// The session of the phone is due to be renewed.
+	f.clock.time = startTime.Add(2 * time.Hour)
+
+	if _, err := f.resetPassword(f.issuePasswordReset(t), "battery staple"); err != nil {
+		t.Fatalf("ResetPassword: %v", err)
+	}
+
+	for name, token := range map[string]string{"laptop": laptop.Token, "phone": phone.Token} {
+		if _, renewedUntil, err := f.accounts.Authenticate(context.Background(), token); !errors.Is(err, ErrSignedOut) || !renewedUntil.IsZero() {
+			t.Errorf("Authenticate(%s) = renewed until %v, %v, want %v without a renewal", name, renewedUntil, err, ErrSignedOut)
+		}
+	}
+	if _, _, err := f.accounts.Authenticate(context.Background(), another.Token); err != nil {
+		t.Errorf("Authenticate of another learner: %v", err)
+	}
+	later, err := f.accounts.SignIn(context.Background(), Credentials{Email: mint().Email, Password: "battery staple"})
+	if err != nil {
+		t.Fatalf("SignIn: %v", err)
+	}
+	if _, _, err := f.accounts.Authenticate(context.Background(), later.Token); err != nil {
+		t.Errorf("Authenticate of a sign-in after the reset: %v", err)
+	}
+}
+
+// The sign-in reads the account before the reset and saves its session after it.
+func TestSignInWhileThePasswordIsResetLeavesNoSession(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	token := f.issuePasswordReset(t)
+	f.learners.afterFindByEmail = func() {
+		if _, err := f.resetPassword(token, "battery staple"); err != nil {
+			t.Errorf("ResetPassword: %v", err)
+		}
+	}
+
+	signedIn, err := f.accounts.SignIn(context.Background(), Credentials{Email: mint().Email, Password: mint().Password})
+	if err != nil {
+		t.Fatalf("SignIn: %v", err)
+	}
+
+	if _, _, err := f.accounts.Authenticate(context.Background(), signedIn.Token); !errors.Is(err, ErrSignedOut) {
+		t.Errorf("Authenticate error = %v, want %v", err, ErrSignedOut)
+	}
+}
+
+func TestResetPasswordClearsTheTries(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	f.failToSignIn(t, mint().Email, 10)
+	f.failToSignIn(t, "fah@example.com", 1)
+
+	if _, err := f.resetPassword(f.issuePasswordReset(t), "battery staple"); err != nil {
+		t.Fatalf("ResetPassword: %v", err)
+	}
+	err := f.signIn(Credentials{Email: mint().Email, Password: "battery staple"})
+
+	if _, ok := f.tries.windows[hexSHA256("fah@example.com")]; err != nil || !ok {
+		t.Errorf("SignIn error = %v with windows %v, want none and the tries of the other address", err, f.tries.windows)
+	}
+}
+
+// The password is changed before the later steps, so their failure must leave
+// the new password usable.
+func TestSignInAfterAResetThatFailedLate(t *testing.T) {
+	for name, fails := range map[string]func(accountsFixture) (faults, string){
+		"clearing the tries": func(f accountsFixture) (faults, string) { return f.tries.fails, "delete" },
+		"saving the session": func(f accountsFixture) (faults, string) { return f.sessions.fails, "create" },
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := newAccountsFixture()
+			f.register(t)
+			token := f.issuePasswordReset(t)
+			store, operation := fails(f)
+			store[operation] = true
+			if _, err := f.resetPassword(token, "battery staple"); !errors.Is(err, errStorage) {
+				t.Fatalf("ResetPassword error = %v, want %v", err, errStorage)
+			}
+			store[operation] = false
+
+			if err := f.signIn(Credentials{Email: mint().Email, Password: "battery staple"}); err != nil {
+				t.Errorf("SignIn with the new password: %v", err)
+			}
+		})
+	}
+}
+
 func TestAccountsPassOnStorageFailures(t *testing.T) {
 	ctx := context.Background()
 	register := func(f accountsFixture, _ SignedIn) error {
@@ -486,11 +767,27 @@ func TestAccountsPassOnStorageFailures(t *testing.T) {
 		_, err := f.accounts.Rename(ctx, signedIn.Learner, "Ton")
 		return err
 	}
+	issueReset := func(f accountsFixture, _ SignedIn) error {
+		_, err := f.accounts.IssuePasswordReset(ctx, mint().Email)
+		return err
+	}
+	resetPassword := func(f accountsFixture, _ SignedIn) error {
+		token, err := f.accounts.IssuePasswordReset(ctx, mint().Email)
+		if err != nil {
+			return err
+		}
+		_, err = f.resetPassword(token, "battery staple")
+		return err
+	}
 	tests := []struct {
 		name string
 		fail func(accountsFixture)
 		act  func(accountsFixture, SignedIn) error
 	}{
+		{"reset password, account", func(f accountsFixture) { f.learners.fails["reset password"] = true }, resetPassword},
+		{"reset password, clearing the tries", func(f accountsFixture) { f.tries.fails["delete"] = true }, resetPassword},
+		{"reset password, session", func(f accountsFixture) { f.sessions.fails["create"] = true }, resetPassword},
+		{"issue a password reset", func(f accountsFixture) { f.learners.fails["set password reset"] = true }, issueReset},
 		{"register, account", func(f accountsFixture) { f.learners.fails["create"] = true }, register},
 		{"register, session", func(f accountsFixture) { f.sessions.fails["create"] = true }, register},
 		{"sign in, tries", func(f accountsFixture) { f.tries.fails["add"] = true }, signIn},

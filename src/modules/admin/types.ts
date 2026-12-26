@@ -1,7 +1,8 @@
-import type { UnsendableCode } from 'modules/admin/constants';
+import type { EDITABLE_KINDS, UnsendableCode } from 'modules/admin/constants';
 import type {
   ContentCollection,
   ContentProblemCode,
+  ExerciseKind,
 } from 'modules/api/constants';
 import type { ContentDocuments } from 'modules/api/types';
 
@@ -12,6 +13,24 @@ export type LessonDocument = ContentDocuments[ContentCollection.Lessons];
 export type LessonContent = LessonDocument['content'];
 export type LessonActivity = LessonContent['activities'][number];
 export type LessonHint = LessonActivity['hints'][number];
+
+/** An exercise with its solution. */
+export type AuthoredExercise = NonNullable<LessonActivity['exercise']>;
+export type AuthoredExerciseOf<Kind extends ExerciseKind> = Extract<
+  AuthoredExercise,
+  { kind: Kind }
+>;
+
+export type EditableKind = (typeof EDITABLE_KINDS)[number];
+
+/** Props of the fields of one kind of exercise. */
+export interface ExerciseFieldsProps<Kind extends ExerciseKind> {
+  /** The path of the exercise within the document. */
+  path: string;
+  value: AuthoredExerciseOf<Kind>;
+  onChange: (value: AuthoredExerciseOf<Kind>) => void;
+  errorOf: ErrorOf;
+}
 
 /** What decides the place of a topic or lesson in its list. */
 export interface PositionedDocument {

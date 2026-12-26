@@ -1,3 +1,5 @@
+import { CORRECT_OPTION } from 'modules/admin/locales';
+
 export const TITLE_MISSING = 'กรอกชื่อ';
 export const LESSON_TEXT_MISSING = 'กรอกเนื้อหา';
 export const TOPIC_UNKNOWN = 'เลือกหัวข้อใหม่ เพราะที่เลือกไว้ไม่มีแล้ว';
@@ -8,4 +10,15 @@ export const COST_WRONG = 'กรอกแต้มเป็นจำนวน�
 export const EXERCISE_MISSING = 'เลือกชนิดของแบบฝึกหัด';
 export const PROMPT_MISSING = 'กรอกคำถามหรือคำสั่ง';
 export const TEXT_MISSING = 'กรอกข้อความ';
+export const TEXT_REPEATED = 'เปลี่ยนข้อความ เพราะซ้ำกับที่มีอยู่แล้ว';
+export const TEXT_PADDED = 'ลบเว้นวรรคที่ต้นหรือท้ายข้อความ';
+export const OPTIONS_TOO_FEW = 'เพิ่มตัวเลือกให้มีอย่างน้อย 2 ข้อ';
+export const CORRECT_OPTION_MISSING = `ทำเครื่องหมาย “${CORRECT_OPTION}” อย่างน้อยหนึ่งข้อ`;
+export const PAIRS_MISSING = 'เพิ่มอย่างน้อยหนึ่งคู่';
+export const MATCH_MISSING = 'กรอกคำที่คู่กัน';
+export const BLANKS_MISSING = 'เพิ่มอย่างน้อยหนึ่งช่องว่าง';
+export const SENTENCE_MISSING = 'กรอกข้อความก่อนหรือหลังช่องว่าง';
+export const GROUPS_TOO_FEW = 'เพิ่มกลุ่มให้มีอย่างน้อย 2 กลุ่ม';
+export const ITEMS_MISSING = 'เพิ่มรายการอย่างน้อยหนึ่งรายการ';
+export const DECOYS_TOO_FEW = 'เพิ่มตัวหลอก เพราะผู้เรียนมีคำให้เลือกแค่คำเดียว';
 export const REFUSED = 'ระบบไม่รับข้อมูลส่วนนี้ ตรวจอีกครั้ง';

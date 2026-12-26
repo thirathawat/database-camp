@@ -11,6 +11,7 @@ export default function PartList<Part>({
   onChange,
   nameOf,
   addLabel,
+  isCompact = false,
   create,
   errorMessage,
   children,
@@ -34,6 +35,7 @@ export default function PartList<Part>({
           key={getId(part) ?? index}
           id={toPartPath(index)}
           name={nameOf(index + 1)}
+          isCompact={isCompact}
           index={index}
           onRemove={handleRemove}
         >

@@ -9,7 +9,7 @@ body {
   color: var(--color-navy);
   font-family: var(--font-reading);
   font-size: var(--font-size-body);
-  line-height: 1.7;
+  line-height: var(--line-height-body);
   overflow-wrap: break-word;
 }
 h1,

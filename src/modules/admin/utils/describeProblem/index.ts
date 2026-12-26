@@ -1,7 +1,8 @@
 import type { PartProblem } from 'modules/admin/types';
 import parsePath from 'modules/admin/utils/parsePath';
+import { TEXT_FIELDS } from './constants';
 import * as locales from './locales';
-import { MESSAGE_MAPPER, PLACE_MAPPER } from './mappers';
+import { MESSAGE_MAPPER, PLACE_MAPPER, TEXT_MESSAGE_MAPPER } from './mappers';
 import type { ProblemDescription } from './types';
 
 /**
@@ -29,9 +30,13 @@ export default function describeProblem({
     .slice(isInActivity ? 1 : 0)
     .filter((step) => typeof step === 'string')
     .join('.');
+  const isText = TEXT_FIELDS.includes(field.split('.').at(-1) ?? '');
 
   return {
     place: places.join(' '),
-    message: MESSAGE_MAPPER[field]?.[code] ?? locales.REFUSED,
+    message:
+      MESSAGE_MAPPER[field]?.[code] ??
+      (isText ? TEXT_MESSAGE_MAPPER[code] : undefined) ??
+      locales.REFUSED,
   };
 }

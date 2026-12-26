@@ -107,7 +107,7 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 
 ## Admins
 
-- An admin can do everything a learner can, and creates, changes, publishes, withdraws and deletes topics, lessons and exams through the API. On the site they can so far do everything with topics and lessons but write the exercises of activities; that and exams need the API.
+- An admin can do everything a learner can, and creates, changes, publishes, withdraws and deletes topics, lessons and exams through the API. On the site they can so far do everything with topics and lessons, except that three kinds of exercises, those of dependencies, diagrams and peer reviews, need the API, and so do exams.
 - Lessons and exams start as drafts. A draft may be incomplete, and only admins see it.
 - Publishing needs a [complete](#complete-content) document. A refusal lists every problem.
 - Saving a published document changes it for learners at once, so it must be complete too.
@@ -133,6 +133,17 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 | Placement test         | An existing topic for each question. It has no badge. Other exams have no topics for questions, and only a topic exam has a topic of its own |
 | Exercise               | A question that can be answered: a solution that is not empty, uses only its word bank and given parts, and leaves something to do           |
 | Peer review            | An earlier diagram activity in the lesson and at least one sample diagram, each with an ID                                                   |
+
+The least that each kind of exercise needs:
+
+| Exercise                | At least                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Multiple choice         | Two options, one of them correct                                                                                    |
+| Matching                | One pair, and two different words to choose from, counting decoys                                                   |
+| Completion              | One blank with a text before or after it, and two different words to choose from, counting decoys                   |
+| Grouping                | Two groups, and one item in one of them                                                                             |
+| Functional dependencies | One dependency, one determinant in each, one word left out, and two different words to choose from, counting decoys |
+| Diagram                 | One table and one column in each                                                                                    |
 
 ## Not included
 

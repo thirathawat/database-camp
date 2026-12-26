@@ -22,6 +22,13 @@ export const nameActivity = (title: string): string =>
   nameTitle(ACTIVITY, title);
 export const activityAt = (number: number): string => `${ACTIVITY}ที่ ${number}`;
 export const hintAt = (number: number): string => `คำใบ้ที่ ${number}`;
+export const optionAt = (number: number): string => `ตัวเลือกที่ ${number}`;
+export const CORRECT_OPTION = 'คำตอบที่ถูก';
+export const pairAt = (number: number): string => `คู่ที่ ${number}`;
+export const blankAt = (number: number): string => `ช่องว่างที่ ${number}`;
+export const groupAt = (number: number): string => `กลุ่มที่ ${number}`;
+export const itemAt = (number: number): string => `รายการที่ ${number}`;
+export const decoyAt = (number: number): string => `ตัวหลอกที่ ${number}`;
 
 export const TOPIC_TITLE = 'ชื่อหัวข้อ';
 export const TOPIC_TITLE_RULE = 'ผู้เรียนเห็นชื่อนี้ในคอร์สเรียน';

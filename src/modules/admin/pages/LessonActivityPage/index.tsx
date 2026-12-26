@@ -1,12 +1,17 @@
 import { Fragment, useState, type SubmitEvent } from 'react';
 import { generatePath, useNavigate, useParams } from 'react-router';
 import Panel from 'common/components/Panel';
+import ExerciseEditor from 'modules/admin/components/ExerciseEditor';
 import SaveSection from 'modules/admin/components/SaveSection';
 import useLessonEditing from 'modules/admin/hooks/useLessonEditing';
 import useLinkedField from 'modules/admin/hooks/useLinkedField';
 import formStyles from 'modules/admin/styles/form.module.css';
 import pageStyles from 'modules/admin/styles/page.module.css';
-import type { LessonActivity, LessonHint } from 'modules/admin/types';
+import type {
+  AuthoredExercise,
+  LessonActivity,
+  LessonHint,
+} from 'modules/admin/types';
 import { SitePath } from 'modules/root/paths';
 import ActivityFields from './components/ActivityFields';
 import DeleteActivityPanel from './components/DeleteActivityPanel';
@@ -36,6 +41,9 @@ export default function LessonActivityPage() {
   const handleChange = (next: LessonActivity) => {
     setDraft({ ...draft, activities: draft.activities.with(index, next) });
   };
+  const handleExerciseChange = (exercise: AuthoredExercise) => {
+    handleChange({ ...activity, exercise });
+  };
   const handleHintsChange = (hints: LessonHint[]) => {
     handleChange({ ...activity, hints });
   };
@@ -59,6 +67,15 @@ export default function LessonActivityPage() {
             path={path}
             value={activity}
             onChange={handleChange}
+            errorOf={errorOf}
+          />
+        </Panel>
+        <Panel className={formStyles.form}>
+          <h2>{locales.EXERCISE}</h2>
+          <ExerciseEditor
+            path={`${path}.exercise`}
+            value={activity.exercise}
+            onChange={handleExerciseChange}
             errorOf={errorOf}
           />
         </Panel>

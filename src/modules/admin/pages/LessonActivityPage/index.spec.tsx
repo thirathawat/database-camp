@@ -12,6 +12,8 @@ import {
 import { describe, expect, it } from 'vitest';
 import type { LessonActivity } from 'modules/admin/types';
 import stubLessonEditing from 'modules/admin/testUtils/stubLessonEditing';
+import createExercise from 'modules/admin/utils/createExercise';
+import { ExerciseKind } from 'modules/api/constants';
 
 describe('<LessonActivityPage />', async () => {
   const { default: LessonActivityPage } = await import('.');
@@ -88,6 +90,23 @@ describe('<LessonActivityPage />', async () => {
         expect(editor.setDraft).toHaveBeenCalledExactlyOnceWith({
           ...editor.draft,
           activities: [first, { ...second, title: 'Match!' }],
+        });
+      });
+
+      it('should set the exercise of this activity', async () => {
+        const editor = renderPage('match');
+
+        await userEvent.selectOptions(
+          screen.getByRole('combobox', { name: 'ชนิดของแบบฝึกหัด' }),
+          ExerciseKind.Matching,
+        );
+
+        expect(editor.setDraft).toHaveBeenCalledExactlyOnceWith({
+          ...editor.draft,
+          activities: [
+            first,
+            { ...second, exercise: createExercise(ExerciseKind.Matching) },
+          ],
         });
       });
 

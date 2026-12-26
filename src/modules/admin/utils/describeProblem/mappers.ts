@@ -9,6 +9,12 @@ export const PLACE_MAPPER: Partial<Record<string, (number: number) => string>> =
   {
     activities: adminLocales.activityAt,
     hints: adminLocales.hintAt,
+    options: adminLocales.optionAt,
+    pairs: adminLocales.pairAt,
+    blanks: adminLocales.blankAt,
+    groups: adminLocales.groupAt,
+    items: adminLocales.itemAt,
+    decoys: adminLocales.decoyAt,
   };
 
 /**
@@ -37,5 +43,29 @@ export const MESSAGE_MAPPER: Partial<
     [ContentProblemCode.TooSmall]: locales.COST_WRONG,
     [UnsendableCode.NotWholeNumber]: locales.COST_WRONG,
   },
-  'hints.text': { [ContentProblemCode.Missing]: locales.TEXT_MISSING },
+  'exercise.options': {
+    [ContentProblemCode.TooFew]: locales.OPTIONS_TOO_FEW,
+    [ContentProblemCode.NoSolution]: locales.CORRECT_OPTION_MISSING,
+  },
+  'exercise.pairs': { [ContentProblemCode.TooFew]: locales.PAIRS_MISSING },
+  'exercise.pairs.right': {
+    [ContentProblemCode.Missing]: locales.MATCH_MISSING,
+  },
+  'exercise.blanks': { [ContentProblemCode.TooFew]: locales.BLANKS_MISSING },
+  'exercise.blanks.before': {
+    [ContentProblemCode.Missing]: locales.SENTENCE_MISSING,
+  },
+  'exercise.groups': {
+    [ContentProblemCode.TooFew]: locales.GROUPS_TOO_FEW,
+    [ContentProblemCode.NoSolution]: locales.ITEMS_MISSING,
+  },
+  'exercise.decoys': { [ContentProblemCode.TooFew]: locales.DECOYS_TOO_FEW },
 };
+
+/** What to do about a problem that is the same for every text. */
+export const TEXT_MESSAGE_MAPPER: Partial<Record<PartProblem['code'], string>> =
+  {
+    [ContentProblemCode.Missing]: locales.TEXT_MISSING,
+    [ContentProblemCode.Repeated]: locales.TEXT_REPEATED,
+    [ContentProblemCode.Padded]: locales.TEXT_PADDED,
+  };

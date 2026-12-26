@@ -1,12 +1,14 @@
 import type { PartProblem } from 'modules/admin/types';
+import alignParts from 'modules/admin/utils/alignParts';
 import isSameContent from 'modules/admin/utils/isSameContent';
 import joinPath from 'modules/admin/utils/joinPath';
 import parsePath from 'modules/admin/utils/parsePath';
+import { RELATED_FIELD_MAPPER } from './mappers';
 import type { FindStandingProblemsParams } from './types';
 
 /**
  * Keeps the problems of the parts that nobody has changed since, each with the
- * path to where its part is now. A part with an ID may have moved.
+ * path to where its part is now.
  *
  * @example
  * ```ts
@@ -21,13 +23,21 @@ export default function findStandingProblems({
   return problems.flatMap(({ path, code }) => {
     let sentPart = sent;
     let draftPart = draft;
+    let isRelatedSame = true;
     const steps = parsePath(path).map((step) => {
+      const related = RELATED_FIELD_MAPPER[step];
+      if (related) {
+        isRelatedSame = isSameContent(
+          readPart(sentPart, related),
+          readPart(draftPart, related),
+        );
+      }
+      const next = findStep(sentPart, draftPart, step);
       sentPart = readPart(sentPart, step);
-      const next = findStep(draftPart, step, sentPart);
       draftPart = readPart(draftPart, next);
       return next;
     });
-    return isSameContent(sentPart, draftPart)
+    return isRelatedSame && isSameContent(sentPart, draftPart)
       ? [{ path: joinPath(steps), code }]
       : [];
   });
@@ -38,12 +48,19 @@ function readPart(whole: unknown, step: string | number): unknown {
 }
 
 function findStep(
+  sentList: unknown,
   draftList: unknown,
   step: string | number,
-  sentPart: unknown,
 ) {
-  const id = readPart(sentPart, 'id');
-  return Array.isArray(draftList) && id !== undefined
-    ? draftList.findIndex((item) => readPart(item, 'id') === id)
-    : step;
+  if (
+    typeof step === 'string' ||
+    !Array.isArray(sentList) ||
+    !Array.isArray(draftList)
+  ) {
+    return step;
+  }
+  const id = readPart(sentList[step], 'id');
+  return id === undefined
+    ? (alignParts(sentList, draftList)[step] ?? step)
+    : draftList.findIndex((item) => readPart(item, 'id') === id);
 }

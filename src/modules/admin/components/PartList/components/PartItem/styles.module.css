@@ -1,0 +1,19 @@
+.line {
+  /* Not a grid. WebKit 27.2 lays out nested grids in exponential time. */
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.line > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Beside the control, below the line that its label takes. */
+.line > button {
+  flex: none;
+  margin-top: calc(
+    var(--line-height-body) * var(--font-size-body) + var(--space-2)
+  );
+}

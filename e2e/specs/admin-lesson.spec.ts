@@ -103,6 +103,78 @@ test('should withdraw a lesson, change its activities and publish it again', asy
   await expect(page.getByText('เผยแพร่บทเรียนแล้ว ผู้เรียนเห็นแล้ว')).toBeVisible();
 });
 
+test('should give an activity another kind of exercise that learners can answer', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  const lessonId = await createPublishedLesson(page.request);
+  await page.goto(`/admin/lessons/${lessonId}`);
+  await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+
+  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('MATCHING');
+  await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+  await page.getByLabel('ข้อความ').fill('แถว');
+  await page.getByLabel('คำที่คู่กัน').fill('Tuple');
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await page
+    .getByRole('link', { name: 'เพิ่มตัวหลอก เพราะผู้เรียนมีคำให้เลือกแค่คำเดียว' })
+    .click();
+  await expect(page.getByRole('button', { name: 'เพิ่มตัวหลอก' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Relation');
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await expect(page.getByText('บันทึกบทเรียนแล้ว')).toBeVisible();
+
+  await page.goto(`/lessons/${lessonId}`);
+  await page.getByRole('link', { name: 'กิจกรรมแรก' }).click();
+  const choice = page.getByRole('combobox', { name: 'แถว' });
+  await expect(choice.getByRole('option')).toContainText(['Relation', 'Tuple']);
+});
+
+test('should react only on the words of a link back and of a checkbox', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  const lessonId = await createPublishedLesson(page.request);
+  await page.goto(`/admin/lessons/${lessonId}`);
+  await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+  const pageWidth = page.viewportSize()?.width ?? 0;
+
+  for (const words of [
+    page.getByRole('link', { name: 'กลับไปบทเรียน' }),
+    page.locator('label', { hasText: 'คำตอบที่ถูก' }).first(),
+  ]) {
+    await expect(words).toBeVisible();
+    const box = await words.boundingBox();
+    expect(box?.width).toBeLessThan(pageWidth / 2);
+  }
+});
+
+test('should keep the button of an item beside its box when something is wrong with it', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  const lessonId = await createPublishedLesson(page.request);
+  await page.goto(`/admin/lessons/${lessonId}`);
+  await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('GROUPING');
+  await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'แก้ 4 จุดนี้ก่อน' }),
+  ).toBeVisible();
+
+  const group = page.getByRole('group', { name: 'กลุ่มที่ 1' });
+  const item = await group
+    .getByRole('textbox', { name: 'รายการที่ 1' })
+    .boundingBox();
+  const remove = await group
+    .getByRole('button', { name: 'ลบรายการที่ 1' })
+    .boundingBox();
+
+  expect(Math.abs((item?.y ?? 0) - (remove?.y ?? 0))).toBeLessThan(4);
+});
+
 test('should add and delete an activity and then the lesson', async ({
   page,
 }) => {

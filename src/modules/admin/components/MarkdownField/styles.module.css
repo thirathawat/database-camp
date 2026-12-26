@@ -1,6 +1,6 @@
 .field {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
@@ -10,12 +10,12 @@
 }
 
 .field > button {
-  justify-self: start;
+  align-self: flex-start;
 }
 
 .preview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
 }
 

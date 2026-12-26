@@ -8,6 +8,8 @@ export interface PartListProps<Part> {
   /** Names a part by its number, such as `คำใบ้ที่ 1`. */
   nameOf: (number: number) => string;
   addLabel: string;
+  /** Each part is one field, with the button that removes it beside it. */
+  isCompact?: boolean;
   /** Makes the part that is added. */
   create: () => Part;
   /** What is wrong with the list as a whole. */
@@ -16,6 +18,7 @@ export interface PartListProps<Part> {
   children: (props: PartFieldsProps<Part>) => ReactNode;
 }
 
+/** Props of the fields of one part. */
 export interface PartFieldsProps<Part> {
   part: Part;
   /** The path of the part, which starts the `name` of its fields. */

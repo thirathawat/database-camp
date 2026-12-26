@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { generatePath, useNavigate } from 'react-router';
+import createId from 'common/utils/createId';
 import { RefusalCode } from 'modules/api/constants';
 import useRequest from 'modules/api/hooks/useRequest';
 import submitAttempt from 'modules/api/services/submitAttempt';
 import draftStorage from 'modules/exam/utils/draftStorage';
 import type { CheckedQuestion } from 'modules/exam/utils/checkQuestions/types';
-import createAttemptId from 'modules/exam/utils/createAttemptId';
 import { AnswerStatus } from 'modules/exercise/constants';
 import { SitePath } from 'modules/root/paths';
 import type {
@@ -59,7 +59,7 @@ export default function useSubmitExam({
     }
     // A taken ID belongs to another attempt, so this try needs its own.
     const isIdTaken = currentProblem?.code === RefusalCode.AttemptIdTaken;
-    const usedId = (!isIdTaken && attemptId) || createAttemptId();
+    const usedId = (!isIdTaken && attemptId) || createId();
     const answers = checked
       .filter(({ status }) => status !== AnswerStatus.Unanswered)
       .map(({ question, answer }) => ({ questionId: question.id, answer }));

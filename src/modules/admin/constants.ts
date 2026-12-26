@@ -1,3 +1,9 @@
+/** What an admin asked for with a whole document; the first is told first. */
+export enum EditorAction {
+  Save = 'save',
+  Publish = 'publish',
+}
+
 /** What the last action on a document did. */
 export enum EditorNotice {
   Saved = 'saved',

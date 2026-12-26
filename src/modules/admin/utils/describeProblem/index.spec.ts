@@ -36,6 +36,36 @@ describe('describeProblem()', async () => {
       'กรอกข้อความ',
     ],
     [
+      'activities[0].points',
+      ContentProblemCode.TooSmall,
+      'กิจกรรมที่ 1',
+      'กรอกแต้มเป็นจำนวนเต็มที่มากกว่า 0',
+    ],
+    [
+      'activities[0].points',
+      UnsendableCode.NotWholeNumber,
+      'กิจกรรมที่ 1',
+      'กรอกแต้มเป็นจำนวนเต็มที่มากกว่า 0',
+    ],
+    [
+      'activities[0].exercise',
+      ContentProblemCode.Missing,
+      'กิจกรรมที่ 1',
+      'เลือกชนิดของแบบฝึกหัด',
+    ],
+    [
+      'activities[0].hints[0].cost',
+      ContentProblemCode.TooSmall,
+      'กิจกรรมที่ 1 คำใบ้ที่ 1',
+      'กรอกแต้มเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    ],
+    [
+      'activities[0].hints[0].cost',
+      UnsendableCode.NotWholeNumber,
+      'กิจกรรมที่ 1 คำใบ้ที่ 1',
+      'กรอกแต้มเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป',
+    ],
+    [
       'activities[0].story',
       ContentProblemCode.Unrecognized,
       'กิจกรรมที่ 1',

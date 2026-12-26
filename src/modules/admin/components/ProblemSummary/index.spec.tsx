@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
+import { EditorAction } from 'modules/admin/constants';
 import type { PartProblem } from 'modules/admin/types';
 import { ContentProblemCode } from 'modules/api/constants';
 
@@ -13,7 +14,9 @@ describe('<ProblemSummary />', async () => {
   });
   const summary = (refusalCount: number, problems: PartProblem[]) => (
     <>
-      <ProblemSummary problems={problems} refusalCount={refusalCount} />
+      <ProblemSummary
+        editor={{ problems, refusalCount, refusedAction: EditorAction.Save }}
+      />
       <input aria-label="ชื่อ" />
     </>
   );
@@ -32,7 +35,7 @@ describe('<ProblemSummary />', async () => {
         renderSummary(1, both);
 
         expect(
-          screen.getByRole('heading', { name: 'แก้ 2 จุดนี้ก่อน' }),
+          screen.getByRole('heading', { name: 'แก้ 2 จุดนี้ก่อนบันทึก' }),
         ).toBeDefined();
         expect(
           screen
@@ -42,6 +45,27 @@ describe('<ProblemSummary />', async () => {
           ['กรอกชื่อ', '/#title'],
           ['กิจกรรมที่ 1: กรอกชื่อ', '/#activities%5B0%5D.title'],
         ]);
+      });
+
+      it('should lead to the page of each part when there are several', () => {
+        render(
+          <ProblemSummary
+            editor={{
+              problems: both,
+              refusalCount: 1,
+              refusedAction: EditorAction.Publish,
+            }}
+            toPage={(path) => (path === 'title' ? '/lesson' : '/activity')}
+          />,
+          { wrapper: MemoryRouter },
+        );
+
+        expect(
+          screen.getByRole('heading', { name: 'แก้ 2 จุดนี้ก่อนเผยแพร่' }),
+        ).toBeDefined();
+        expect(
+          screen.getAllByRole('link').map((link) => link.getAttribute('href')),
+        ).toEqual(['/lesson#title', '/activity#activities%5B0%5D.title']);
       });
 
       it('should take the focus for each refusal', () => {

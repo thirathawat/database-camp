@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { becomeAdmin, createLesson, createTopic } from 'e2e/admin';
+import {
+  becomeAdmin,
+  createLesson,
+  createPublishedLesson,
+  createTopic,
+} from 'e2e/admin';
 
 test('should start a lesson and write its text', async ({ page }) => {
   await becomeAdmin(page.request);
@@ -53,4 +58,69 @@ test('should lead to a number that cannot be saved', async ({ page }) => {
       return field && button && field.y + field.height <= button.y;
     })
     .toBe(true);
+});
+
+test('should withdraw a lesson, change its activities and publish it again', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  await page.goto(
+    `/admin/lessons/${await createPublishedLesson(page.request)}`,
+  );
+  await page.getByRole('button', { name: 'เลิกเผยแพร่บทเรียน' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'เลิกเผยแพร่บทเรียน' })
+    .click();
+  await expect(page.getByText('เลิกเผยแพร่บทเรียนแล้ว')).toBeVisible();
+
+  await page.getByRole('button', { name: 'เลื่อนกิจกรรมที่ 2 ขึ้น' }).click();
+  await expect(
+    page.getByRole('button', { name: 'เลื่อนกิจกรรมที่ 1 ลง' }),
+  ).toBeFocused();
+  await page.getByRole('link', { name: '1. กิจกรรมที่สอง' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await page.getByRole('button', { name: 'เพิ่มคำใบ้' }).click();
+  const hint = page.getByRole('textbox', { name: 'คำใบ้ที่ 1' });
+  await expect(hint).toBeFocused();
+  await page.getByRole('link', { name: 'กลับไปบทเรียน' }).click();
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await expect(page.getByText('บันทึกบทเรียนแล้ว')).toBeVisible();
+
+  await page.getByRole('button', { name: 'เผยแพร่บทเรียน' }).click();
+  const summary = page.getByRole('heading', { name: 'แก้ 1 จุดนี้ก่อนเผยแพร่' });
+  await expect(summary).toBeFocused();
+  await expect(summary).toBeInViewport();
+  await page
+    .getByRole('link', { name: 'กิจกรรมที่ 1 คำใบ้ที่ 1: กรอกข้อความ' })
+    .click();
+  await expect(hint).toBeFocused();
+  await hint.fill('อ่านอีกครั้ง');
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await expect(page.getByText('บันทึกบทเรียนแล้ว')).toBeVisible();
+  await page.getByRole('link', { name: 'กลับไปบทเรียน' }).click();
+  await page.getByRole('button', { name: 'เผยแพร่บทเรียน' }).click();
+  await expect(page.getByText('เผยแพร่บทเรียนแล้ว ผู้เรียนเห็นแล้ว')).toBeVisible();
+});
+
+test('should add and delete an activity and then the lesson', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  await page.goto(`/admin/lessons/${await createLesson(page.request)}`);
+  await page.getByRole('button', { name: 'เพิ่มกิจกรรม' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('กิจกรรมใหม่');
+  await page.getByLabel('ชื่อกิจกรรม').fill('หาคีย์');
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await expect(page.getByText('บันทึกบทเรียนแล้ว')).toBeVisible();
+
+  await page.getByRole('button', { name: 'ลบกิจกรรม' }).click();
+  await page.getByRole('button', { name: 'ลบจากบทเรียน' }).click();
+  await expect(page.getByText('ยังไม่มีกิจกรรม')).toBeVisible();
+  await expect(page.getByText('ยังไม่ได้บันทึก')).toBeVisible();
+
+  await page.getByRole('button', { name: 'ลบบทเรียน' }).click();
+  await page.getByRole('button', { name: 'ลบบทเรียนนี้ถาวร' }).click();
+  await expect(page.getByRole('heading', { name: 'จัดการเนื้อหา' })).toBeVisible();
+  await expect(page.getByText(/ลบบทเรียน “.*” แล้ว/)).toBeVisible();
 });

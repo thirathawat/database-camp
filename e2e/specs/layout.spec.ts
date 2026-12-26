@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { becomeAdmin, changeTopic, createLesson, createTopic } from 'e2e/admin';
+import {
+  becomeAdmin,
+  changeTopic,
+  createLesson,
+  createPublishedLesson,
+  createTopic,
+} from 'e2e/admin';
 import { readActivity, readExam, readLesson } from 'e2e/content';
 import { startAndAnswer } from 'e2e/exam';
 import {
@@ -291,6 +297,27 @@ const SCREENS: Screen[] = [
       await page.getByLabel('เนื้อหา', { exact: true }).fill('## Index');
       await page.getByRole('button', { name: 'ดูตัวอย่างเนื้อหา' }).click();
       await page.getByLabel('ลำดับในหัวข้อ').fill('สาม');
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 1 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
+  {
+    name: 'published lesson for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await expect(page.getByText('1. กิจกรรมแรก')).toBeVisible();
+    },
+  },
+  {
+    name: 'activity for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByRole('button', { name: 'เพิ่มคำใบ้' }).click();
       await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
       await expect(heading(page, 'แก้ 1 จุดนี้ก่อน')).toBeVisible();
     },

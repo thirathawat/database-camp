@@ -8,3 +8,8 @@
 .form > button {
   justify-self: start;
 }
+
+/* Out of the grid, so no gap; still there, so what it says is announced. */
+.form > [role='status']:empty {
+  position: absolute;
+}

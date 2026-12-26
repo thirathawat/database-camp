@@ -15,7 +15,7 @@ describe('findStandingProblems()', async () => {
       { id: 'b', title: '', exercise: null },
     ],
   };
-  const [a] = sent.activities;
+  const [a, b] = sent.activities;
   const find = (path: string, draft: unknown) =>
     findStandingProblems({ problems: [problem(path)], sent, draft });
 
@@ -29,13 +29,19 @@ describe('findStandingProblems()', async () => {
     expect(find('title', { ...sent, title: 'Design' })).toEqual([]);
   });
 
+  it('should follow a part with an ID to its new place', () => {
+    expect(
+      find('activities[1].title', { ...sent, activities: [b, a] }),
+    ).toEqual([problem('activities[0].title')]);
+  });
+
   it('should drop a problem of a part that was removed', () => {
     expect(find('activities[1].title', { ...sent, activities: [a] })).toEqual(
       [],
     );
   });
 
-  it('should compare a part by its place', () => {
+  it('should compare a part without an ID by its place', () => {
     expect(
       find('activities[0].exercise.pairs[0].left', structuredClone(sent)),
     ).toEqual([problem('activities[0].exercise.pairs[0].left')]);

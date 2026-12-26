@@ -1,5 +1,9 @@
 import * as locales from 'modules/admin/locales';
-import { ContentCollection, RefusalCode } from 'modules/api/constants';
+import {
+  ContentCollection,
+  ExerciseKind,
+  RefusalCode,
+} from 'modules/api/constants';
 import type { Problem } from 'modules/api/types';
 
 /** What one document of a collection is called. */
@@ -8,11 +12,23 @@ export const DOCUMENT_NAME_MAPPER: Record<ContentCollection, string> = {
   [ContentCollection.Lessons]: locales.LESSON,
 };
 
+/** What an admin calls each kind of exercise. */
+export const EXERCISE_KIND_MAPPER: Record<ExerciseKind, string> = {
+  [ExerciseKind.MultipleChoice]: 'เลือกคำตอบ',
+  [ExerciseKind.Matching]: 'จับคู่',
+  [ExerciseKind.Completion]: 'เติมคำ',
+  [ExerciseKind.Grouping]: 'จัดกลุ่ม',
+  [ExerciseKind.FunctionalDependencies]: 'dependency',
+  [ExerciseKind.Diagram]: 'แผนภาพ',
+  [ExerciseKind.PeerReview]: 'ตรวจงานออกแบบ',
+};
+
 /** Refusals of any change; the others say `REFUSED`. */
 export const REFUSAL_MESSAGE_MAPPER: Partial<Record<Problem['code'], string>> =
   {
     [RefusalCode.AdminOnly]: locales.NOT_ADMIN,
     [RefusalCode.TooLarge]: locales.TOO_LARGE,
     [RefusalCode.NotFound]: locales.GONE,
+    [RefusalCode.RevisionChanged]: locales.OUTDATED,
     [RefusalCode.TopicInUse]: locales.TOPIC_IN_USE,
   };

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import fieldStyles from 'common/styles/field.module.css';
-import frameStyles from 'common/components/FieldFrame/styles.module.css';
+import errorStyles from 'common/components/FieldError/styles.module.css';
 
 describe('<TextField />', async () => {
   const onChangeSpy = vi.fn();
@@ -82,7 +82,7 @@ describe('<TextField />', async () => {
         render(<TextField label="ชื่อ" errorMessage="กรอกชื่อ" />);
 
         const error = screen.getByText('กรอกชื่อ');
-        expect(error.classList).toContain(frameStyles.error);
+        expect(error.classList).toContain(errorStyles.error);
         expect(error.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
           'true',
         );

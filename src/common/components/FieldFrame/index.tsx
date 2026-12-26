@@ -1,5 +1,5 @@
-import { CircleAlert } from 'lucide-react';
 import { useId } from 'react';
+import FieldError from 'common/components/FieldError';
 import styles from './styles.module.css';
 import type { FieldFrameProps } from './types';
 
@@ -32,12 +32,7 @@ export default function FieldFrame({
         'aria-invalid': hasError || undefined,
         'aria-describedby': descriptionIds || undefined,
       })}
-      {hasError && (
-        <p className={styles.error} id={errorId}>
-          <CircleAlert size={20} aria-hidden="true" />
-          {errorMessage}
-        </p>
-      )}
+      {hasError && <FieldError id={errorId}>{errorMessage}</FieldError>}
       {rule && (
         <p className={styles.rule} id={ruleId}>
           {rule}

@@ -16,7 +16,7 @@ describe('<LessonEditor />', async () => {
   const { default: LessonEditor } = await import('.');
 
   const Page = () => {
-    const { editor, errorOf } = useLessonEditing();
+    const { editor, errorOf, onDelete } = useLessonEditing();
     const handleEdit = () => editor.setDraft({ ...editor.draft, title: '' });
     return (
       <>
@@ -28,7 +28,10 @@ describe('<LessonEditor />', async () => {
         <button type="button" onClick={editor.save}>
           บันทึก
         </button>
-        <Link to="/admin/lessons/keys/part">ส่วนย่อย</Link>
+        <button type="button" onClick={onDelete}>
+          ลบแล้ว
+        </button>
+        <Link to="/admin/lessons/keys/activities/choice">ส่วนย่อย</Link>
       </>
     );
   };
@@ -49,7 +52,17 @@ describe('<LessonEditor />', async () => {
                   text: '',
                   videoUrl: '',
                   position: 1,
-                  activities: [],
+                  activities: [
+                    {
+                      id: 'choice',
+                      title: '',
+                      story: '',
+                      prompt: '',
+                      points: 10,
+                      exercise: null,
+                      hints: [],
+                    },
+                  ],
                 },
               }}
               topics={[]}
@@ -58,7 +71,7 @@ describe('<LessonEditor />', async () => {
           ),
           children: [
             { index: true, element: <Page /> },
-            { path: 'part', element: <Page /> },
+            { path: 'activities/:activityId', element: <Page /> },
           ],
         },
         { path: '/admin', element: <p>รายการเนื้อหา</p> },
@@ -83,6 +96,30 @@ describe('<LessonEditor />', async () => {
         expect(screen.queryByRole('dialog')).toBeNull();
       });
 
+      it('should lead back one page at a time', async () => {
+        renderEditor();
+        const back = () => screen.getByRole('link', { name: /^กลับไป/ });
+        expect(back().getAttribute('href')).toBe('/admin');
+
+        await userEvent.click(screen.getByRole('link', { name: 'ส่วนย่อย' }));
+
+        expect(back().textContent).toBe('กลับไปบทเรียน');
+        expect(back().getAttribute('href')).toBe('/admin/lessons/keys');
+      });
+
+      it('should show the list once the lesson is deleted', async () => {
+        const router = renderEditor();
+        await press('แก้');
+
+        await press('ลบแล้ว');
+
+        expect(await screen.findByText('รายการเนื้อหา')).toBeDefined();
+        expect(router.state.historyAction).toBe('REPLACE');
+        expect(router.state.location.state).toEqual({
+          notice: 'ลบบทเรียน “Keys” แล้ว',
+        });
+      });
+
       it('should ask before the lesson is left with something unsaved', async () => {
         const router = renderEditor();
         await press('แก้');
@@ -100,7 +137,13 @@ describe('<LessonEditor />', async () => {
         saveDocumentSpy.mockRejectedValue(
           new ApiError({
             code: RefusalCode.ContentIncomplete,
-            problems: [{ path: 'title', code: ContentProblemCode.Missing }],
+            problems: [
+              { path: 'title', code: ContentProblemCode.Missing },
+              {
+                path: 'activities[0].title',
+                code: ContentProblemCode.Missing,
+              },
+            ],
           }),
         );
         renderEditor();
@@ -112,6 +155,11 @@ describe('<LessonEditor />', async () => {
           await screen.findByRole('link', { name: 'กรอกชื่อ' }),
         ).toBeDefined();
         expect(screen.getByText('ช่องชื่อ: กรอกชื่อ')).toBeDefined();
+        expect(
+          screen
+            .getByRole('link', { name: 'กิจกรรมที่ 1: กรอกชื่อ' })
+            .getAttribute('href'),
+        ).toBe('/admin/lessons/keys/activities/choice#activities%5B0%5D.title');
       });
     });
   });

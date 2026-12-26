@@ -11,20 +11,25 @@ describe('useLinkedField()', async () => {
     return (
       <>
         <Link to="#hints%5B0%5D.text">field</Link>
+        <Link to="#options">part</Link>
         <input name="hints[0].text" />
+        <p id="options" tabIndex={-1}>
+          เพิ่มตัวเลือก
+        </p>
       </>
     );
   };
 
-  it('should go to the field that a link names, each time', async () => {
+  it.each([
+    ['field', () => screen.getByRole('textbox')],
+    ['part', () => screen.getByText('เพิ่มตัวเลือก')],
+  ])('should go to the %s that a link names, each time', async (name, find) => {
     render(<Page />, { wrapper: MemoryRouter });
 
     for (let time = 0; time < 2; time++) {
-      await userEvent.click(screen.getByRole('link'));
+      await userEvent.click(screen.getByRole('link', { name }));
 
-      await waitFor(() =>
-        expect(document.activeElement).toBe(screen.getByRole('textbox')),
-      );
+      await waitFor(() => expect(document.activeElement).toBe(find()));
     }
   });
 

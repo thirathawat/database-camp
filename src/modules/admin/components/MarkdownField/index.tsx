@@ -9,7 +9,9 @@ import type { MarkdownFieldProps } from './types';
 
 /** A text in Markdown, with a look at what it becomes. */
 export default function MarkdownField({
+  label,
   value,
+  isOptional = false,
   onChange,
   ...props
 }: MarkdownFieldProps) {
@@ -23,13 +25,18 @@ export default function MarkdownField({
 
   return (
     <div className={styles.field}>
-      <TextArea {...props} value={value} onChange={handleChange} />
+      <TextArea
+        {...props}
+        label={isOptional ? locales.optional(label) : label}
+        value={value}
+        onChange={handleChange}
+      />
       <Button
         variant="soft"
         aria-expanded={isPreviewShown}
         onClick={handleToggle}
       >
-        {isPreviewShown ? locales.hide(props.label) : locales.show(props.label)}
+        {isPreviewShown ? locales.hide(label) : locales.show(label)}
       </Button>
       {isPreviewShown && (
         <Panel

@@ -6,5 +6,6 @@ export interface MarkdownFieldProps extends Omit<
   'value' | 'defaultValue' | 'onChange'
 > {
   value: string;
+  isOptional?: boolean;
   onChange: (value: string) => void;
 }

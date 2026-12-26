@@ -1,4 +1,5 @@
 import type {
+  ErrorOf,
   LessonContent,
   LessonDocument,
   TopicDocument,
@@ -7,8 +8,7 @@ import type {
 export interface LessonFieldsProps {
   value: LessonContent;
   onChange: (value: LessonContent) => void;
-  /** What to show beside a field. */
-  errorOf: (field: string) => string | undefined;
+  errorOf: ErrorOf;
   topics: TopicDocument[];
   /** Every other lesson, of all topics. */
   otherLessons: LessonDocument[];

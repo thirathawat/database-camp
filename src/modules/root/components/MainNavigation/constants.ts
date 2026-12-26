@@ -40,5 +40,6 @@ export const ADMIN_NAVIGATION_ITEM = {
     SitePath.Topic,
     SitePath.NewLesson,
     SitePath.AdminLesson,
+    SitePath.AdminActivity,
   ],
 };

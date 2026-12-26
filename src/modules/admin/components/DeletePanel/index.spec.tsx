@@ -14,11 +14,11 @@ describe('<DeletePanel />', async () => {
   const { default: ApiError } = await import('modules/api/utils/ApiError');
   const { default: DeletePanel } = await import('.');
 
-  const panel = (revision: number) => (
+  const panel = (revision: number, title = 'Design') => (
     <DeletePanel
       editor={{
         collection: ContentCollection.Topics,
-        saved: { revision, content: { title: 'Design' } },
+        saved: { revision, content: { title } },
         remove: removeSpy,
       }}
       note="ลบได้เมื่อไม่มีบทเรียน"
@@ -59,6 +59,18 @@ describe('<DeletePanel />', async () => {
             .textContent,
         ).toContain('ลบแล้วกู้คืนไม่ได้');
         expect(removeSpy).not.toHaveBeenCalled();
+      });
+
+      it('should ask in words also when it has no title', async () => {
+        render(panel(1, ' '));
+
+        await ask();
+
+        expect(
+          screen.getByRole('dialog', {
+            name: 'ลบหัวข้อ “หัวข้อที่ยังไม่มีชื่อ” ไหม',
+          }),
+        ).toBeDefined();
       });
 
       it('should delete nothing when that is refused', async () => {

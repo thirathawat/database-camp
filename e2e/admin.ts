@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { expect, type APIRequestContext } from '@playwright/test';
-import type { Exam, Lesson, Question, Topic } from 'e2e/content';
+import type { Activity, Exam, Lesson, Question, Topic } from 'e2e/content';
 import { register } from 'e2e/learner';
 import runCommand from 'e2e/runCommand';
 
@@ -66,6 +66,39 @@ export async function createLesson(admin: APIRequestContext): Promise<string> {
     activities: [],
   };
   return (await create(admin, 'lessons', lesson)).id;
+}
+
+/** A published lesson with two activities, in a topic of its own. */
+export async function createPublishedLesson(
+  admin: APIRequestContext,
+): Promise<string> {
+  const activity = (id: string, title: string): Activity => ({
+    id,
+    title,
+    story: '',
+    prompt: 'ข้อใดถูก',
+    points: 10,
+    exercise: {
+      kind: 'MULTIPLE_CHOICE',
+      options: [
+        { id: 'right', text: 'ใช่', isCorrect: true },
+        { id: 'wrong', text: 'ไม่ใช่', isCorrect: false },
+      ],
+    },
+    hints: [],
+  });
+  const lesson = await publishLesson(admin, {
+    topicId: await createTopic(admin),
+    title: `บทเรียนทดสอบ ${randomUUID().slice(0, 8)}`,
+    text: 'เนื้อหา',
+    videoUrl: '',
+    position: 1,
+    activities: [
+      activity(randomUUID(), 'กิจกรรมแรก'),
+      activity(randomUUID(), 'กิจกรรมที่สอง'),
+    ],
+  });
+  return lesson.id;
 }
 
 /** Saves a new title over the latest revision, as another admin would. */

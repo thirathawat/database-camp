@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { LocalProblemCode } from 'modules/api/constants';
+import { LocalProblemCode, RefusalCode } from 'modules/api/constants';
 import type { Problem } from 'modules/api/types';
 
 describe('useRevealedButton()', async () => {
@@ -21,5 +21,16 @@ describe('useRevealedButton()', async () => {
 
     expect(scrollSpy).toHaveBeenCalledTimes(2);
     expect(scrollSpy).toHaveBeenLastCalledWith({ block: 'nearest' });
+  });
+
+  it('should leave the view to the list of parts that have to change', () => {
+    const { rerender } = render(<Form />);
+    const scrollSpy = vi.spyOn(screen.getByRole('button'), 'scrollIntoView');
+
+    rerender(
+      <Form problem={{ code: RefusalCode.ContentIncomplete, problems: [] }} />,
+    );
+
+    expect(scrollSpy).not.toHaveBeenCalled();
   });
 });

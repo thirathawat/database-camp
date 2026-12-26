@@ -17,4 +17,5 @@ export enum SitePath {
   Topic = '/admin/topics/:topicId',
   NewLesson = '/admin/lessons/new',
   AdminLesson = '/admin/lessons/:lessonId',
+  AdminActivity = '/admin/lessons/:lessonId/activities/:activityId',
 }

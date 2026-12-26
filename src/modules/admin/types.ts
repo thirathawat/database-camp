@@ -10,6 +10,8 @@ export type TopicContent = TopicDocument['content'];
 
 export type LessonDocument = ContentDocuments[ContentCollection.Lessons];
 export type LessonContent = LessonDocument['content'];
+export type LessonActivity = LessonContent['activities'][number];
+export type LessonHint = LessonActivity['hints'][number];
 
 /** What decides the place of a topic or lesson in its list. */
 export interface PositionedDocument {
@@ -23,6 +25,9 @@ export interface PartProblem {
   path: string;
   code: ContentProblemCode | UnsendableCode;
 }
+
+/** What to show beside the field with a path, if something is wrong there. */
+export type ErrorOf = (path: string) => string | undefined;
 
 /** The `name` of each field of a topic that can hold a mistake. */
 export type TopicField = 'title' | 'position';

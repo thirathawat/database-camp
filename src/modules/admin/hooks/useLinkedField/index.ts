@@ -4,7 +4,7 @@ import focusInView from 'common/utils/focusInView';
 
 /**
  * Moves the focus to the field that the address leads to: `#title` is the one
- * with the `name` `title`. A link to it works any number of times.
+ * with the `name` or the ID `title`. A link to it works any number of times.
  *
  * @example
  * ```ts
@@ -21,7 +21,9 @@ export default function useLinkedField(): void {
     }
     // On a page that just opened, the title takes the focus first.
     queueMicrotask(() =>
-      focusInView(document.getElementsByName(path)[0] ?? null),
+      focusInView(
+        document.getElementsByName(path)[0] ?? document.getElementById(path),
+      ),
     );
   }, [hash, key]);
 }

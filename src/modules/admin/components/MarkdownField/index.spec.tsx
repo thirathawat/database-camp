@@ -30,6 +30,25 @@ describe('<MarkdownField />', async () => {
         ).toBe('## คีย์');
         expect(screen.queryByRole('heading')).toBeNull();
       });
+
+      it('should mark an optional text in its label only', () => {
+        render(
+          <MarkdownField
+            label="เรื่องราว"
+            name="story"
+            isOptional
+            value=""
+            onChange={onChangeSpy}
+          />,
+        );
+
+        expect(
+          screen.getByRole('textbox', { name: 'เรื่องราว (ไม่บังคับ)' }),
+        ).toBeDefined();
+        expect(
+          screen.getByRole('button', { name: 'ดูตัวอย่างเรื่องราว' }),
+        ).toBeDefined();
+      });
     });
 
     describe('event', () => {

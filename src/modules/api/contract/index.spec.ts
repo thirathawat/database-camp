@@ -8,11 +8,7 @@ import readSample from 'modules/api/testUtils/readSample';
 const SCRIPTS_FOLDERS = ['src/modules/api/services', 'src/modules/api/utils'];
 
 /** Bodies of admin requests that this client does not make yet. */
-const ADMIN_SAMPLES = [
-  'requests/admin-exam.json',
-  'requests/admin-publication.json',
-  'responses/admin-exam.json',
-];
+const ADMIN_SAMPLES = ['requests/admin-exam.json', 'responses/admin-exam.json'];
 
 const specs = SCRIPTS_FOLDERS.flatMap((folder) =>
   readdirSync(folder).map((script) =>

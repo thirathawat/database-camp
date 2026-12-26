@@ -21,6 +21,9 @@ import WelcomePage from 'modules/root/pages/WelcomePage';
 import { SitePath } from 'modules/root/paths';
 
 const ContentPage = lazy(() => import('modules/admin/pages/ContentPage'));
+const LessonActivityPage = lazy(
+  () => import('modules/admin/pages/LessonActivityPage'),
+);
 const LessonEditorPage = lazy(
   () => import('modules/admin/pages/LessonEditorPage'),
 );
@@ -65,7 +68,13 @@ const routes: RouteObject[] = [
                   {
                     path: SitePath.AdminLesson,
                     element: <LessonEditorPage />,
-                    children: [{ index: true, element: <LessonFormPage /> }],
+                    children: [
+                      { index: true, element: <LessonFormPage /> },
+                      {
+                        path: SitePath.AdminActivity,
+                        element: <LessonActivityPage />,
+                      },
+                    ],
                   },
                 ],
               },

@@ -7,8 +7,8 @@ import * as locales from './locales';
 /** Names one part of a list, given its number. */
 export const PLACE_MAPPER: Partial<Record<string, (number: number) => string>> =
   {
-    activities: locales.activity,
-    hints: locales.hint,
+    activities: adminLocales.activityAt,
+    hints: adminLocales.hintAt,
   };
 
 /**
@@ -28,5 +28,14 @@ export const MESSAGE_MAPPER: Partial<
   position: { [UnsendableCode.NotWholeNumber]: adminLocales.POSITION_MISTAKEN },
   activities: { [ContentProblemCode.TooFew]: locales.ACTIVITIES_MISSING },
   prompt: { [ContentProblemCode.Missing]: locales.PROMPT_MISSING },
+  points: {
+    [ContentProblemCode.TooSmall]: locales.POINTS_WRONG,
+    [UnsendableCode.NotWholeNumber]: locales.POINTS_WRONG,
+  },
+  exercise: { [ContentProblemCode.Missing]: locales.EXERCISE_MISSING },
+  'hints.cost': {
+    [ContentProblemCode.TooSmall]: locales.COST_WRONG,
+    [UnsendableCode.NotWholeNumber]: locales.COST_WRONG,
+  },
   'hints.text': { [ContentProblemCode.Missing]: locales.TEXT_MISSING },
 };

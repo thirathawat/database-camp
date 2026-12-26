@@ -6,17 +6,6 @@
 .label {
   font-family: var(--font-control);
 }
-.error {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  color: var(--color-wrong);
-  font-weight: 600;
-}
-.error > svg {
-  flex: none;
-  margin-block-start: 0.2em;
-}
 .rule {
   color: var(--color-muted);
   font-size: var(--font-size-small);

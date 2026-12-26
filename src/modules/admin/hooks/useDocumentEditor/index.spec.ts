@@ -12,6 +12,8 @@ describe('useDocumentEditor()', async () => {
   const saveDocumentSpy = vi.fn();
   const fetchDocumentSpy = vi.fn();
   const deleteDocumentSpy = vi.fn();
+  const publishDocumentSpy = vi.fn();
+  const withdrawDocumentSpy = vi.fn();
   vi.doMock('modules/api/services/saveDocument', () => ({
     default: saveDocumentSpy,
   }));
@@ -22,8 +24,15 @@ describe('useDocumentEditor()', async () => {
     default: deleteDocumentSpy,
   }));
 
+  vi.doMock('modules/api/services/publishDocument', () => ({
+    default: publishDocumentSpy,
+  }));
+  vi.doMock('modules/api/services/withdrawDocument', () => ({
+    default: withdrawDocumentSpy,
+  }));
+
   const { default: ApiError } = await import('modules/api/utils/ApiError');
-  const { EditorNotice, UnsendableCode } =
+  const { EditorAction, EditorNotice, UnsendableCode } =
     await import('modules/admin/constants');
   const { default: useDocumentEditor } = await import('.');
 
@@ -45,14 +54,28 @@ describe('useDocumentEditor()', async () => {
     isPublished,
     content,
   });
-  const renderEditor = () => {
+  const renderEditor = (isPublished = false) => {
     const { result } = renderHook(() =>
-      useDocumentEditor({ collection, document: document(3) }),
+      useDocumentEditor({
+        collection,
+        document: document(3, opened, isPublished),
+      }),
     );
     return {
       result,
       edit: (content = edited) => act(() => result.current.setDraft(content)),
       save: () => act(async () => void (await result.current.save())),
+      setPublished: async (next: boolean) => {
+        const outcome = await act(() =>
+          result.current.setPublished(next).then(
+            () => undefined,
+            (error: unknown) => ({ error }),
+          ),
+        );
+        if (outcome) {
+          throw outcome.error;
+        }
+      },
     };
   };
 
@@ -166,6 +189,7 @@ describe('useDocumentEditor()', async () => {
       await save();
 
       expect(result.current.problems).toEqual([missingTitle]);
+      expect(result.current.refusedAction).toBe(EditorAction.Save);
       expect(result.current.refusalCount).toBe(1);
       expect(result.current.problem).toBeUndefined();
     });
@@ -246,6 +270,31 @@ describe('useDocumentEditor()', async () => {
         missingTitle,
         { path: 'position', code: UnsendableCode.NotWholeNumber },
       ]);
+    });
+
+    it('should drop an earlier refusal when a number is found', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(failure(RefusalCode.TooLarge));
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+      edit({ ...opened, position: NaN });
+
+      await save();
+
+      expect(result.current.problem).toBeUndefined();
+    });
+
+    it('should keep that an earlier save may have arrived', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(noReply);
+      fetchDocumentSpy.mockRejectedValueOnce(noReply);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+      edit({ ...opened, position: NaN });
+
+      await save();
+
+      expect(result.current.problem?.code).toBe(LocalProblemCode.NoReply);
     });
 
     it('should name each number once', async () => {
@@ -473,6 +522,355 @@ describe('useDocumentEditor()', async () => {
       expect(result.current.hasConflict).toBe(false);
       expect(result.current.hasChanges).toBe(false);
       expect(result.current.notice).toBe(EditorNotice.LatestOpened);
+    });
+  });
+
+  describe('publication changes', () => {
+    const refusal = new ApiError({
+      code: RefusalCode.ContentIncomplete,
+      problems: [{ path: 'summary', code: ContentProblemCode.Missing }],
+    });
+
+    it.each([
+      ['publish', true, publishDocumentSpy],
+      ['withdraw', false, withdrawDocumentSpy],
+    ])('should %s the revision that was read', async (_name, next, spy) => {
+      spy.mockResolvedValue(document(4, opened, next));
+      const { result, setPublished } = renderEditor(!next);
+
+      await setPublished(next);
+
+      expect(spy).toHaveBeenCalledExactlyOnceWith({ ...target, revision: 3 });
+      expect(result.current.saved).toEqual(document(4, opened, next));
+    });
+
+    it('should keep what is not saved when it is withdrawn', async () => {
+      withdrawDocumentSpy.mockResolvedValue(document(4));
+      const { result, edit, setPublished } = renderEditor(true);
+      edit();
+
+      await setPublished(false);
+
+      expect(result.current.draft).toEqual(edited);
+      expect(result.current.hasChanges).toBe(true);
+    });
+
+    it('should name what is missing until it is published', async () => {
+      publishDocumentSpy.mockRejectedValueOnce(refusal);
+      const { result, edit, save, setPublished } = renderEditor();
+      await expect(setPublished(true)).rejects.toBe(refusal);
+      expect(result.current.problems).toHaveLength(1);
+      expect(result.current.refusedAction).toBe(EditorAction.Publish);
+      expect(result.current.refusalCount).toBe(1);
+      edit();
+      saveDocumentSpy.mockResolvedValue(document(4, edited));
+
+      await save();
+
+      expect(result.current.problems).toHaveLength(1);
+      publishDocumentSpy.mockResolvedValue(document(5, edited, true));
+      await setPublished(true);
+      expect(result.current.problems).toEqual([]);
+    });
+
+    it('should no longer ask for what only a published one needs', async () => {
+      saveDocumentSpy.mockRejectedValue(refusal);
+      const { result, edit, save, setPublished } = renderEditor(true);
+      edit();
+      await save();
+      withdrawDocumentSpy.mockResolvedValue(document(4));
+
+      await setPublished(false);
+
+      expect(result.current.problems).toEqual([]);
+    });
+
+    it('should still name a number that cannot be sent after a withdrawal', async () => {
+      const { result, edit, save, setPublished } = renderEditor(true);
+      edit({ ...opened, position: NaN });
+      await save();
+      withdrawDocumentSpy.mockResolvedValue(document(4));
+
+      await setPublished(false);
+
+      expect(result.current.problems).toEqual([
+        { path: 'position', code: UnsendableCode.NotWholeNumber },
+      ]);
+    });
+
+    it('should count without a reply when it has happened', async () => {
+      publishDocumentSpy.mockRejectedValue(noReply);
+      fetchDocumentSpy.mockResolvedValue(document(4, opened, true));
+      const { result, setPublished } = renderEditor();
+
+      await setPublished(true);
+
+      expect(result.current.saved.isPublished).toBe(true);
+    });
+
+    it('should fail without a reply when it has not', async () => {
+      publishDocumentSpy.mockRejectedValue(noReply);
+      fetchDocumentSpy.mockResolvedValue(document(3));
+      const { result, setPublished } = renderEditor();
+
+      await expect(setPublished(true)).rejects.toBe(noReply);
+      expect(result.current.saved.revision).toBe(3);
+    });
+
+    it('should go on over a newer revision of the same content', async () => {
+      publishDocumentSpy.mockRejectedValueOnce(outdated);
+      fetchDocumentSpy.mockResolvedValue(document(5));
+      publishDocumentSpy.mockResolvedValueOnce(document(6, opened, true));
+      const { result, setPublished } = renderEditor();
+
+      await setPublished(true);
+
+      expect(publishDocumentSpy).toHaveBeenLastCalledWith({
+        ...target,
+        revision: 5,
+      });
+      expect(result.current.saved.revision).toBe(6);
+    });
+
+    it('should not publish what the admin has not seen', async () => {
+      publishDocumentSpy.mockRejectedValue(outdated);
+      fetchDocumentSpy.mockResolvedValue(document(4, foreign));
+      const { setPublished } = renderEditor();
+
+      await expect(setPublished(true)).rejects.toBe(outdated);
+      expect(publishDocumentSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should not publish an edit that arrived late and was taken back', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(noReply);
+      fetchDocumentSpy.mockRejectedValueOnce(noReply);
+      const { edit, save, setPublished } = renderEditor();
+      edit();
+      await save();
+      edit(opened);
+      publishDocumentSpy.mockRejectedValueOnce(outdated);
+      fetchDocumentSpy.mockResolvedValueOnce(document(4, edited));
+
+      await expect(setPublished(true)).rejects.toBe(outdated);
+      expect(publishDocumentSpy).toHaveBeenCalledOnce();
+    });
+
+    it('should save over its own publication', async () => {
+      publishDocumentSpy.mockRejectedValueOnce(noReply);
+      fetchDocumentSpy.mockRejectedValueOnce(noReply);
+      const { result, edit, save, setPublished } = renderEditor();
+      await expect(setPublished(true)).rejects.toBe(noReply);
+      edit();
+      saveDocumentSpy.mockRejectedValueOnce(outdated);
+      fetchDocumentSpy.mockResolvedValueOnce(document(4, opened, true));
+      saveDocumentSpy.mockResolvedValueOnce(document(5, edited, true));
+
+      await save();
+
+      expect(result.current.hasConflict).toBe(false);
+      expect(result.current.saved).toEqual(document(5, edited, true));
+    });
+
+    it('should tell what keeps it from being saved apart from what is missing', async () => {
+      publishDocumentSpy.mockRejectedValueOnce(refusal);
+      const { result, edit, save, setPublished } = renderEditor();
+      await expect(setPublished(true)).rejects.toBe(refusal);
+      edit({ ...opened, position: NaN });
+
+      await save();
+
+      expect(result.current.problems).toEqual([
+        { path: 'position', code: UnsendableCode.NotWholeNumber },
+      ]);
+      expect(result.current.refusedAction).toBe(EditorAction.Save);
+      edit();
+      saveDocumentSpy.mockResolvedValueOnce(document(4, edited));
+
+      await save();
+
+      expect(result.current.problems).toEqual([
+        { path: 'summary', code: ContentProblemCode.Missing },
+      ]);
+      expect(result.current.refusedAction).toBe(EditorAction.Publish);
+    });
+
+    it('should know its own withdrawal when no save over it gets a reply', async () => {
+      const { result, edit, save, setPublished } = renderEditor(true);
+      withdrawDocumentSpy.mockRejectedValueOnce(noReply);
+      fetchDocumentSpy.mockResolvedValueOnce(document(3, opened, true));
+      await expect(setPublished(false)).rejects.toBe(noReply);
+      edit();
+      saveDocumentSpy
+        .mockRejectedValueOnce(outdated)
+        .mockRejectedValueOnce(noReply);
+      fetchDocumentSpy.mockResolvedValueOnce(document(4));
+      await save();
+      edit(foreign);
+      saveDocumentSpy
+        .mockRejectedValueOnce(outdated)
+        .mockResolvedValueOnce(document(6, foreign));
+      fetchDocumentSpy.mockResolvedValueOnce(document(5, edited));
+
+      await save();
+
+      expect(result.current.hasConflict).toBe(false);
+      expect(result.current.saved).toEqual(document(6, foreign));
+    });
+  });
+
+  describe('one change is asked for during another', () => {
+    const hold = () => {
+      let settle: (saved: unknown) => void = () => {};
+      const reply = new Promise((resolve) => {
+        settle = resolve;
+      });
+      return { reply, settle };
+    };
+
+    it('should save over the withdrawal once it has happened', async () => {
+      const { reply, settle } = hold();
+      withdrawDocumentSpy.mockReturnValueOnce(reply);
+      saveDocumentSpy.mockResolvedValueOnce(document(5, edited));
+      const { result, edit } = renderEditor(true);
+      edit();
+      await act(async () => {
+        void result.current.setPublished(false);
+        void result.current.save();
+      });
+      expect(result.current.isSaving).toBe(true);
+      expect(saveDocumentSpy).not.toHaveBeenCalled();
+
+      await act(async () => settle(document(4)));
+
+      expect(saveDocumentSpy).toHaveBeenCalledExactlyOnceWith({
+        ...target,
+        revision: 4,
+        content: edited,
+      });
+      expect(result.current.saved).toEqual(document(5, edited));
+      expect(result.current.hasConflict).toBe(false);
+    });
+
+    it('should withdraw what was saved just before', async () => {
+      const { reply, settle } = hold();
+      saveDocumentSpy.mockReturnValueOnce(reply);
+      withdrawDocumentSpy.mockResolvedValueOnce(document(5, edited));
+      const { result, edit } = renderEditor(true);
+      edit();
+      await act(async () => {
+        void result.current.save();
+        void result.current.setPublished(false);
+      });
+      expect(withdrawDocumentSpy).not.toHaveBeenCalled();
+
+      await act(async () => settle(document(4, edited, true)));
+
+      expect(withdrawDocumentSpy).toHaveBeenCalledExactlyOnceWith({
+        ...target,
+        revision: 4,
+      });
+      expect(result.current.saved).toEqual(document(5, edited));
+    });
+
+    it('should not publish an edit that was taken back while it was saved', async () => {
+      const { reply, settle } = hold();
+      saveDocumentSpy.mockReturnValueOnce(reply);
+      const { result, edit, setPublished } = renderEditor();
+      edit();
+      await act(async () => void result.current.save());
+      edit(opened);
+      const publication = expect(setPublished(true)).rejects.toMatchObject({
+        problem: { code: RefusalCode.RevisionChanged },
+      });
+
+      await act(async () => settle(document(4, edited)));
+
+      await publication;
+      expect(publishDocumentSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not publish the latest version before it is on the page', async () => {
+      const { reply, settle } = hold();
+      fetchDocumentSpy.mockReturnValueOnce(reply);
+      const { result, setPublished } = renderEditor();
+      await act(async () => void result.current.openLatest());
+      const publication = expect(setPublished(true)).rejects.toMatchObject({
+        problem: { code: RefusalCode.RevisionChanged },
+      });
+
+      await act(async () => settle(document(4, foreign)));
+
+      await publication;
+      expect(publishDocumentSpy).not.toHaveBeenCalled();
+      expect(result.current.draft).toEqual(foreign);
+    });
+
+    it('should not delete the latest version before it is on the page', async () => {
+      const { reply, settle } = hold();
+      fetchDocumentSpy.mockReturnValueOnce(reply);
+      const { result } = renderEditor();
+      await act(async () => void result.current.openLatest());
+      const deletion = expect(result.current.remove()).rejects.toMatchObject({
+        problem: { code: RefusalCode.RevisionChanged },
+      });
+
+      await act(async () => settle(document(4, foreign)));
+
+      await deletion;
+      expect(deleteDocumentSpy).not.toHaveBeenCalled();
+      expect(result.current.saved.content).toEqual(foreign);
+    });
+
+    it('should not save over the latest version before it is on the page', async () => {
+      const { reply, settle } = hold();
+      fetchDocumentSpy.mockReturnValueOnce(reply);
+      const { result, edit } = renderEditor();
+      edit();
+      await act(async () => {
+        void result.current.openLatest();
+        void result.current.save();
+      });
+
+      await act(async () => settle(document(4, foreign)));
+
+      expect(saveDocumentSpy).not.toHaveBeenCalled();
+      expect(result.current.draft).toEqual(foreign);
+      expect(result.current.hasConflict).toBe(false);
+      expect(result.current.notice).toBe(EditorNotice.LatestOpened);
+    });
+
+    it('should delete the latest version once it is on the page', async () => {
+      fetchDocumentSpy.mockResolvedValue(document(4, foreign));
+      const { result } = renderEditor();
+      await act(() => result.current.openLatest());
+
+      await act(() => result.current.remove());
+
+      expect(deleteDocumentSpy).toHaveBeenCalledExactlyOnceWith({
+        ...target,
+        revision: 4,
+      });
+    });
+
+    it('should delete what was saved just before, also when that failed', async () => {
+      const { reply, settle } = hold();
+      saveDocumentSpy.mockReturnValueOnce(reply);
+      const { result, edit } = renderEditor();
+      edit();
+      await act(async () => {
+        void result.current.save();
+        void result.current.remove();
+      });
+      expect(deleteDocumentSpy).not.toHaveBeenCalled();
+
+      await act(async () =>
+        settle(Promise.reject(failure(RefusalCode.TooLarge))),
+      );
+
+      expect(deleteDocumentSpy).toHaveBeenCalledExactlyOnceWith({
+        ...target,
+        revision: 3,
+      });
     });
   });
 

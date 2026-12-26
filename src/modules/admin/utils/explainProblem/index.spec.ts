@@ -15,7 +15,10 @@ describe('explainProblem()', async () => {
     [RefusalCode.AdminOnly, 'บัญชีนี้ไม่ได้เป็นผู้ดูแลแล้ว'],
     [RefusalCode.NotFound, 'เนื้อหานี้ถูกลบไปแล้ว สิ่งที่กรอกยังอยู่ในหน้านี้'],
     [RefusalCode.TopicInUse, 'ลบหัวข้อนี้ไม่ได้ เพราะยังมีบทเรียนหรือแบบทดสอบที่ใช้หัวข้อนี้'],
-    [RefusalCode.RevisionChanged, 'ระบบไม่รับข้อมูลนี้ สิ่งที่กรอกยังอยู่ในหน้านี้'],
+    [
+      RefusalCode.RevisionChanged,
+      'เนื้อหานี้เปลี่ยนไปหลังจากคุณเปิด โหลดหน้านี้ใหม่เพื่อดูฉบับล่าสุดก่อน',
+    ],
     [RefusalCode.BadRequest, 'ระบบไม่รับข้อมูลนี้ สิ่งที่กรอกยังอยู่ในหน้านี้'],
   ])('should explain %s', (code, message) => {
     expect(explain(code)).toBe(message);

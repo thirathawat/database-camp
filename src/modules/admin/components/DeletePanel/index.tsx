@@ -3,12 +3,11 @@ import Button from 'common/components/Button';
 import Panel from 'common/components/Panel';
 import ChangeProblem from 'modules/admin/components/ChangeProblem';
 import ConfirmDialog from 'modules/admin/components/ConfirmDialog';
-import useRevealedButton from 'modules/admin/hooks/useRevealedButton';
+import useRevisionRequest from 'modules/admin/hooks/useRevisionRequest';
+import * as adminLocales from 'modules/admin/locales';
 import { DOCUMENT_NAME_MAPPER } from 'modules/admin/mappers';
 import formStyles from 'modules/admin/styles/form.module.css';
 import explainProblem from 'modules/admin/utils/explainProblem';
-import { RefusalCode } from 'modules/api/constants';
-import useRequest from 'modules/api/hooks/useRequest';
 import * as locales from './locales';
 import type { DeletePanelProps } from './types';
 
@@ -18,15 +17,8 @@ export default function DeletePanel({
   onDelete,
 }: DeletePanelProps) {
   const [isAsking, setAsking] = useState(false);
-  const { isSending, problem, send } = useRequest();
-  const buttonRef = useRevealedButton(problem);
   const { revision, content } = editor.saved;
-  const [failed, setFailed] = useState({ problem, revision });
-  // NOTE: A save can land before the refusal does, so the revision is the one
-  // at which the problem comes up.
-  if (failed.problem !== problem) {
-    setFailed({ problem, revision });
-  }
+  const { isSending, problem, send, buttonRef } = useRevisionRequest(revision);
   const name = DOCUMENT_NAME_MAPPER[editor.collection];
 
   const handleAsk = () => setAsking(true);
@@ -43,11 +35,9 @@ export default function DeletePanel({
     <Panel className={formStyles.form}>
       <h2>{locales.title(name)}</h2>
       <p>{note}</p>
-      {problem && failed.revision === revision && (
+      {problem && (
         <ChangeProblem>
-          {problem.code === RefusalCode.RevisionChanged
-            ? locales.OUTDATED
-            : explainProblem({ problem, unconfirmed: locales.UNCONFIRMED })}
+          {explainProblem({ problem, unconfirmed: locales.UNCONFIRMED })}
         </ChangeProblem>
       )}
       <Button
@@ -60,7 +50,10 @@ export default function DeletePanel({
       </Button>
       {isAsking && (
         <ConfirmDialog
-          title={locales.question(name, content.title)}
+          title={locales.question(
+            name,
+            adminLocales.nameTitle(name, content.title),
+          )}
           confirmLabel={locales.confirm(name)}
           closeLabel={locales.KEEP}
           onConfirm={handleConfirm}

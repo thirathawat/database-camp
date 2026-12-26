@@ -1,44 +1,28 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import type { LessonEditing } from 'modules/admin/hooks/useLessonEditing/types';
-import { ContentCollection } from 'modules/api/constants';
+import stubLessonEditing from 'modules/admin/testUtils/stubLessonEditing';
 
 describe('<LessonFormPage />', async () => {
-  const saveSpy = vi.fn();
-  const setDraftSpy = vi.fn();
-
   const { default: LessonFormPage } = await import('.');
 
-  const content = {
-    topicId: 'design',
-    title: 'Keys',
-    text: '',
-    videoUrl: '',
-    position: 1,
-    activities: [],
+  const activity = {
+    id: 'choice',
+    title: 'Choice',
+    story: '',
+    prompt: '',
+    points: 10,
+    exercise: null,
+    hints: [],
   };
-  const editing: LessonEditing = {
-    editor: {
-      collection: ContentCollection.Lessons,
-      saved: { id: 'keys', revision: 1, isPublished: true, content },
-      draft: { ...content, title: 'All keys' },
-      setDraft: setDraftSpy,
-      hasChanges: true,
-      isSaving: false,
-      problems: [],
-      refusalCount: 0,
-      hasConflict: false,
-      save: saveSpy,
-      openLatest: vi.fn(),
-      remove: vi.fn(),
-    },
-    topics: [],
-    otherLessons: [],
-    errorOf: () => undefined,
-  };
-  const renderPage = (hash = '') =>
+  const renderPage = (
+    editing: LessonEditing = stubLessonEditing({
+      draft: { title: 'All keys' },
+    }),
+    hash = '',
+  ) => {
     render(
       <MemoryRouter initialEntries={[`/${hash}`]}>
         <Routes>
@@ -48,6 +32,8 @@ describe('<LessonFormPage />', async () => {
         </Routes>
       </MemoryRouter>,
     );
+    return editing;
+  };
   const title = () =>
     screen.getByRole<HTMLInputElement>('textbox', { name: 'ชื่อบทเรียน' });
 
@@ -66,34 +52,82 @@ describe('<LessonFormPage />', async () => {
 
     describe('event', () => {
       it('should save with the button', async () => {
-        renderPage();
+        const { editor } = renderPage();
 
         await userEvent.click(
           screen.getByRole('button', { name: 'บันทึกบทเรียน' }),
         );
 
-        expect(saveSpy).toHaveBeenCalledOnce();
+        expect(editor.save).toHaveBeenCalledOnce();
       });
 
       it('should change the draft', async () => {
-        renderPage();
+        const { editor } = renderPage();
 
         await userEvent.type(title(), 's');
 
-        expect(setDraftSpy).toHaveBeenCalledExactlyOnceWith({
-          ...content,
+        expect(editor.setDraft).toHaveBeenCalledExactlyOnceWith({
+          ...editor.draft,
           title: 'All keyss',
         });
+      });
+
+      it('should put the activities in another order', async () => {
+        const other = { ...activity, id: 'match', title: 'Match' };
+        const { editor } = renderPage(
+          stubLessonEditing({ saved: { activities: [activity, other] } }),
+        );
+
+        await userEvent.click(
+          screen.getByRole('button', { name: 'เลื่อนกิจกรรมที่ 1 ลง' }),
+        );
+
+        expect(editor.setDraft).toHaveBeenCalledExactlyOnceWith({
+          ...editor.draft,
+          activities: [other, activity],
+        });
+      });
+
+      it('should withdraw the lesson', async () => {
+        const { editor } = renderPage(stubLessonEditing());
+        const withdraw = 'เลิกเผยแพร่บทเรียน';
+        await userEvent.click(screen.getByRole('button', { name: withdraw }));
+
+        await userEvent.click(
+          within(screen.getByRole('dialog')).getByRole('button', {
+            name: withdraw,
+          }),
+        );
+
+        expect(editor.setPublished).toHaveBeenCalledExactlyOnceWith(false);
+      });
+
+      it('should tell the editor once the lesson is deleted', async () => {
+        const { editor, onDelete } = renderPage();
+        await userEvent.click(screen.getByRole('button', { name: 'ลบบทเรียน' }));
+
+        await userEvent.click(
+          screen.getByRole('button', { name: 'ลบบทเรียนนี้ถาวร' }),
+        );
+
+        expect(editor.remove).toHaveBeenCalledOnce();
+        await waitFor(() => expect(onDelete).toHaveBeenCalledOnce());
       });
     });
   });
 
-  describe('address names a field', () => {
+  describe('address names a part', () => {
     describe('display', () => {
-      it('should go to it', async () => {
-        renderPage('#title');
+      it.each([
+        ['#title', title],
+        [
+          '#activities',
+          () => screen.getByRole('button', { name: 'เพิ่มกิจกรรม' }),
+        ],
+      ])('should go to %s', async (hash, find) => {
+        renderPage(undefined, hash);
 
-        await vi.waitFor(() => expect(document.activeElement).toBe(title()));
+        await vi.waitFor(() => expect(document.activeElement).toBe(find()));
       });
     });
   });

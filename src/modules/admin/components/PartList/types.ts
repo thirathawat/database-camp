@@ -1,0 +1,25 @@
+import type { ReactNode } from 'react';
+
+export interface PartListProps<Part> {
+  /** The path of the list within the document, such as `activities[0].hints`. */
+  path: string;
+  parts: Part[];
+  onChange: (parts: Part[]) => void;
+  /** Names a part by its number, such as `คำใบ้ที่ 1`. */
+  nameOf: (number: number) => string;
+  addLabel: string;
+  /** Makes the part that is added. */
+  create: () => Part;
+  /** What is wrong with the list as a whole. */
+  errorMessage?: string;
+  /** The fields of one part. */
+  children: (props: PartFieldsProps<Part>) => ReactNode;
+}
+
+export interface PartFieldsProps<Part> {
+  part: Part;
+  /** The path of the part, which starts the `name` of its fields. */
+  path: string;
+  name: string;
+  onChange: (part: Part) => void;
+}

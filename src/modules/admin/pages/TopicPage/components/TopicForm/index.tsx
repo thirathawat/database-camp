@@ -9,6 +9,7 @@ import SaveSection from 'modules/admin/components/SaveSection';
 import TopicFields from 'modules/admin/components/TopicFields';
 import useDocumentEditor from 'modules/admin/hooks/useDocumentEditor';
 import useLinkedField from 'modules/admin/hooks/useLinkedField';
+import * as adminLocales from 'modules/admin/locales';
 import formStyles from 'modules/admin/styles/form.module.css';
 import type { ContentPageState, TopicField } from 'modules/admin/types';
 import findTopicMistakes from 'modules/admin/utils/findTopicMistakes';
@@ -37,17 +38,17 @@ export default function TopicForm({ topic }: TopicFormProps) {
 
   if (isDeleted) {
     const state: ContentPageState = {
-      notice: locales.deleted(editor.saved.content.title),
+      notice: adminLocales.deleted(
+        adminLocales.TOPIC,
+        editor.saved.content.title,
+      ),
     };
     return <Navigate to={SitePath.Admin} state={state} replace />;
   }
   return (
     <>
       <LeaveGuard isActive={editor.hasChanges} />
-      <ProblemSummary
-        problems={editor.problems}
-        refusalCount={editor.refusalCount}
-      />
+      <ProblemSummary editor={editor} />
       <Panel>
         <form
           className={formStyles.form}

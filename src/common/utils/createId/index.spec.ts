@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
-describe('createAttemptId()', async () => {
-  const { default: createAttemptId } = await import('.');
+describe('createId()', async () => {
+  const { default: createId } = await import('.');
 
   it('should write 16 random bytes as hex', () => {
     vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
@@ -9,6 +9,6 @@ describe('createAttemptId()', async () => {
       return array;
     });
 
-    expect(createAttemptId()).toBe('00112233445566778899aabbccddeeff');
+    expect(createId()).toBe('00112233445566778899aabbccddeeff');
   });
 });

@@ -64,6 +64,7 @@ export enum ContentProblemCode {
 /** What an admin writes, by its place in the API. */
 export enum ContentCollection {
   Topics = 'topics',
+  Lessons = 'lessons',
 }
 
 /** Trouble this app notices without a refusal. */
@@ -405,6 +406,116 @@ export const TOPIC_DOCUMENT_SCHEMA = v.object({
   revision: COUNT_SCHEMA,
   isPublished: v.boolean(),
   content: TOPIC_CONTENT_SCHEMA,
+});
+
+const AUTHORED_DIAGRAM_SCHEMA = v.looseObject({
+  tables: v.array(
+    v.looseObject({
+      name: v.string(),
+      columns: v.array(v.looseObject(COLUMN_SCHEMA.entries)),
+    }),
+  ),
+  relationships: v.array(
+    v.looseObject({
+      ...RELATIONSHIP_SCHEMA.entries,
+      /** Any text in a draft; only a complete diagram needs a known one. */
+      cardinality: v.string(),
+    }),
+  ),
+});
+
+/** A column in a dependency; learners see a given one from the start. */
+const TERM_SCHEMA = v.looseObject({ text: v.string(), isGiven: v.boolean() });
+
+/** An exercise with its solution. */
+const AUTHORED_EXERCISE_SCHEMA = v.variant('kind', [
+  v.looseObject({
+    kind: v.literal(ExerciseKind.MultipleChoice),
+    options: v.array(
+      v.looseObject({
+        id: v.string(),
+        text: v.string(),
+        isCorrect: v.boolean(),
+      }),
+    ),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Matching),
+    pairs: v.array(v.looseObject({ left: v.string(), right: v.string() })),
+    decoys: v.array(v.string()),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Completion),
+    blanks: v.array(
+      v.looseObject({
+        id: v.string(),
+        before: v.string(),
+        after: v.string(),
+        text: v.string(),
+      }),
+    ),
+    decoys: v.array(v.string()),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Grouping),
+    groups: v.array(
+      v.looseObject({ name: v.string(), items: v.array(v.string()) }),
+    ),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.FunctionalDependencies),
+    dependencies: v.array(
+      v.looseObject({
+        determinants: v.array(TERM_SCHEMA),
+        dependent: TERM_SCHEMA,
+      }),
+    ),
+    decoys: v.array(v.string()),
+    showsGaps: v.boolean(),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Diagram),
+    solution: AUTHORED_DIAGRAM_SCHEMA,
+    /** The part of the solution that learners see from the start. */
+    given: AUTHORED_DIAGRAM_SCHEMA,
+    decoyTables: v.array(v.string()),
+    decoyColumns: v.array(v.string()),
+    showsGaps: v.boolean(),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.PeerReview),
+    diagramActivityId: v.string(),
+    samples: v.array(
+      v.looseObject({ id: v.string(), diagram: AUTHORED_DIAGRAM_SCHEMA }),
+    ),
+  }),
+]);
+
+const LESSON_CONTENT_SCHEMA = v.looseObject({
+  topicId: v.string(),
+  title: v.string(),
+  text: v.string(),
+  videoUrl: v.string(),
+  position: v.number(),
+  activities: v.array(
+    v.looseObject({
+      id: v.string(),
+      title: v.string(),
+      story: v.string(),
+      prompt: v.string(),
+      points: v.number(),
+      /** Null in a draft that has none yet. */
+      exercise: v.nullable(AUTHORED_EXERCISE_SCHEMA),
+      hints: v.array(
+        v.looseObject({ id: v.string(), text: v.string(), cost: v.number() }),
+      ),
+    }),
+  ),
+});
+
+export const LESSON_DOCUMENT_SCHEMA = v.object({
+  ...TOPIC_DOCUMENT_SCHEMA.entries,
+  content: LESSON_CONTENT_SCHEMA,
 });
 
 /** One part of the content that has to change. */

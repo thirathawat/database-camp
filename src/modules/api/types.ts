@@ -13,6 +13,7 @@ import type {
   ExerciseKind,
   Flaw,
   LEADERBOARD_SCHEMA,
+  LESSON_DOCUMENT_SCHEMA,
   LESSON_SCHEMA,
   LocalProblemCode,
   NEXT_STEP_SCHEMA,
@@ -138,6 +139,7 @@ export type Leaderboard = InferOutput<typeof LEADERBOARD_SCHEMA>;
 /** One document of each collection. */
 export interface ContentDocuments {
   [ContentCollection.Topics]: InferOutput<typeof TOPIC_DOCUMENT_SCHEMA>;
+  [ContentCollection.Lessons]: InferOutput<typeof LESSON_DOCUMENT_SCHEMA>;
 }
 
 /** One part of the content of an admin that has to change. */

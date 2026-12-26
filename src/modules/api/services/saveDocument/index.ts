@@ -1,6 +1,6 @@
 import type { ContentCollection } from 'modules/api/constants';
-import { DOCUMENT_SCHEMA_MAPPER } from 'modules/api/mappers';
 import type { ContentDocuments } from 'modules/api/types';
+import getDocumentSchema from 'modules/api/utils/getDocumentSchema';
 import sendRequest from 'modules/api/utils/sendRequest';
 import type { SaveDocumentParams } from './types';
 
@@ -31,6 +31,6 @@ export default function saveDocument<Collection extends ContentCollection>({
     method: 'PUT',
     path: `/admin/${collection}/${encodeURIComponent(documentId)}`,
     body: { revision, content },
-    schema: DOCUMENT_SCHEMA_MAPPER[collection],
+    schema: getDocumentSchema(collection),
   });
 }

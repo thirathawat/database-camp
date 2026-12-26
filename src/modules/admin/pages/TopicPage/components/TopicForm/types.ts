@@ -1,6 +1,5 @@
-import type { ContentCollection } from 'modules/api/constants';
-import type { ContentDocuments } from 'modules/api/types';
+import type { TopicDocument } from 'modules/admin/types';
 
 export interface TopicFormProps {
-  topic: ContentDocuments[ContentCollection.Topics];
+  topic: TopicDocument;
 }

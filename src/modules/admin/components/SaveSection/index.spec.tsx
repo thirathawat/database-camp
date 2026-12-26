@@ -55,7 +55,7 @@ describe('<SaveSection />', async () => {
       it('should say so in place of an earlier notice', () => {
         renderSection({ hasChanges: true, notice: EditorNotice.Saved });
 
-        expect(screen.getByText('มีการแก้ไขที่ยังไม่บันทึก')).toBeDefined();
+        expect(screen.getByText('ยังไม่ได้บันทึก')).toBeDefined();
         expect(screen.getByRole('status').textContent).toBe('');
       });
     });

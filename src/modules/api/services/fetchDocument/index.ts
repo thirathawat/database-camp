@@ -1,6 +1,6 @@
 import type { ContentCollection } from 'modules/api/constants';
-import { DOCUMENT_SCHEMA_MAPPER } from 'modules/api/mappers';
 import type { ContentDocuments } from 'modules/api/types';
+import getDocumentSchema from 'modules/api/utils/getDocumentSchema';
 import sendRequest from 'modules/api/utils/sendRequest';
 import type { FetchDocumentParams } from './types';
 
@@ -27,6 +27,6 @@ export default function fetchDocument<Collection extends ContentCollection>({
     method: 'GET',
     path: `/admin/${collection}/${encodeURIComponent(documentId)}`,
     signal,
-    schema: DOCUMENT_SCHEMA_MAPPER[collection],
+    schema: getDocumentSchema(collection),
   });
 }

@@ -55,6 +55,19 @@ export async function createTopic(admin: APIRequestContext): Promise<string> {
   return (await create(admin, 'topics', topic)).id;
 }
 
+/** A draft without a text and activities, in a topic of its own. */
+export async function createLesson(admin: APIRequestContext): Promise<string> {
+  const lesson: Lesson = {
+    topicId: await createTopic(admin),
+    title: `บทเรียนทดสอบ ${randomUUID().slice(0, 8)}`,
+    text: '',
+    videoUrl: '',
+    position: 1,
+    activities: [],
+  };
+  return (await create(admin, 'lessons', lesson)).id;
+}
+
 /** Saves a new title over the latest revision, as another admin would. */
 export async function changeTopic(
   admin: APIRequestContext,

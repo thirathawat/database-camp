@@ -10,11 +10,8 @@ const SCRIPTS_FOLDERS = ['src/modules/api/services', 'src/modules/api/utils'];
 /** Bodies of admin requests that this client does not make yet. */
 const ADMIN_SAMPLES = [
   'requests/admin-exam.json',
-  'requests/admin-lesson-change.json',
-  'requests/admin-lesson.json',
   'requests/admin-publication.json',
   'responses/admin-exam.json',
-  'responses/admin-lesson.json',
 ];
 
 const specs = SCRIPTS_FOLDERS.flatMap((folder) =>

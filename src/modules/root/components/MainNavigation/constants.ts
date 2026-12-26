@@ -35,5 +35,10 @@ export const ADMIN_NAVIGATION_ITEM = {
   label: locales.MANAGE,
   path: SitePath.Admin,
   Icon: SquarePen,
-  childPaths: [SitePath.NewTopic, SitePath.Topic],
+  childPaths: [
+    SitePath.NewTopic,
+    SitePath.Topic,
+    SitePath.NewLesson,
+    SitePath.AdminLesson,
+  ],
 };

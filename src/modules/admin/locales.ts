@@ -5,6 +5,15 @@ export const EDIT_TOPIC = 'แก้ไขหัวข้อ';
 export const editTopic = (title: string): string => `${EDIT_TOPIC} ${title}`;
 
 export const TOPIC = 'หัวข้อ';
+export const LESSON = 'บทเรียน';
+export const CHOOSE_TOPIC = 'เลือกหัวข้อ';
+
+export const ADD_LESSON = 'เพิ่มบทเรียน';
+export const LESSON_TITLE = 'ชื่อบทเรียน';
+export const LESSON_TITLE_RULE = 'ผู้เรียนเห็นชื่อนี้ในคอร์สเรียนและบนหัวบทเรียน';
+const LESSON_UNTITLED = 'บทเรียนที่ยังไม่มีชื่อ';
+export const nameLesson = (title: string): string =>
+  title.trim() || LESSON_UNTITLED;
 
 export const TOPIC_TITLE = 'ชื่อหัวข้อ';
 export const TOPIC_TITLE_RULE = 'ผู้เรียนเห็นชื่อนี้ในคอร์สเรียน';

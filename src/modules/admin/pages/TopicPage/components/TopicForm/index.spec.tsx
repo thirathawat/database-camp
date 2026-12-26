@@ -1,9 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { ContentCollection } from 'modules/api/constants';
+import {
+  ContentCollection,
+  ContentProblemCode,
+  RefusalCode,
+} from 'modules/api/constants';
 
 describe('<TopicForm />', async () => {
   const saveDocumentSpy = vi.fn();
@@ -15,6 +19,7 @@ describe('<TopicForm />', async () => {
     default: deleteDocumentSpy,
   }));
 
+  const { default: ApiError } = await import('modules/api/utils/ApiError');
   const { default: TopicForm } = await import('.');
 
   const topic = {
@@ -100,6 +105,28 @@ describe('<TopicForm />', async () => {
         expect(screen.getByText('กรอกชื่อหัวข้อ')).toBeDefined();
         expect(document.activeElement).toBe(title());
         expect(saveDocumentSpy).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('server names what has to change', () => {
+    describe('event', () => {
+      it('should say so and lead to it', async () => {
+        saveDocumentSpy.mockRejectedValue(
+          new ApiError({
+            code: RefusalCode.ContentIncomplete,
+            problems: [{ path: 'title', code: ContentProblemCode.Missing }],
+          }),
+        );
+        renderForm();
+        await userEvent.type(title(), ' 2');
+        await save();
+
+        await userEvent.click(
+          await screen.findByRole('link', { name: 'กรอกชื่อ' }),
+        );
+
+        await waitFor(() => expect(document.activeElement).toBe(title()));
       });
     });
   });

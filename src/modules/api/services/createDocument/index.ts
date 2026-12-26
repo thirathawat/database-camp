@@ -1,6 +1,6 @@
 import type { ContentCollection } from 'modules/api/constants';
-import { DOCUMENT_SCHEMA_MAPPER } from 'modules/api/mappers';
 import type { ContentDocuments } from 'modules/api/types';
+import getDocumentSchema from 'modules/api/utils/getDocumentSchema';
 import sendRequest from 'modules/api/utils/sendRequest';
 import type { CreateDocumentParams } from './types';
 
@@ -26,6 +26,6 @@ export default function createDocument<Collection extends ContentCollection>({
     method: 'POST',
     path: `/admin/${collection}`,
     body: { content },
-    schema: DOCUMENT_SCHEMA_MAPPER[collection],
+    schema: getDocumentSchema(collection),
   });
 }

@@ -42,8 +42,9 @@ describe('useDocumentCreation()', async () => {
     it('should create the document without looking for it', async () => {
       createDocumentSpy.mockResolvedValue(document('new'));
 
-      await renderCreation().create(content);
+      const created = await renderCreation().create(content);
 
+      expect(created).toEqual(document('new'));
       expect(createDocumentSpy).toHaveBeenCalledExactlyOnceWith({
         collection,
         content,
@@ -82,8 +83,9 @@ describe('useDocumentCreation()', async () => {
       createDocumentSpy.mockRejectedValue(noReply);
       fetchDocumentsSpy.mockResolvedValue([known, document('new')]);
 
-      await renderCreation().create(content);
+      const created = await renderCreation().create(content);
 
+      expect(created).toEqual(document('new'));
       expect(fetchDocumentsSpy).toHaveBeenCalledExactlyOnceWith({ collection });
     });
 
@@ -118,8 +120,9 @@ describe('useDocumentCreation()', async () => {
       const { create } = await failOnce();
       fetchDocumentsSpy.mockResolvedValue([known, document('new')]);
 
-      await create(content);
+      const created = await create(content);
 
+      expect(created).toEqual(document('new'));
       expect(createDocumentSpy).toHaveBeenCalledOnce();
       expect(saveDocumentSpy).not.toHaveBeenCalled();
     });
@@ -127,9 +130,11 @@ describe('useDocumentCreation()', async () => {
     it('should save what was edited meanwhile into the one created', async () => {
       const { create } = await failOnce();
       fetchDocumentsSpy.mockResolvedValue([known, document('new')]);
+      saveDocumentSpy.mockResolvedValue(document('new', edited));
 
-      await create(edited);
+      const created = await create(edited);
 
+      expect(created).toEqual(document('new', edited));
       expect(createDocumentSpy).toHaveBeenCalledOnce();
       expect(saveDocumentSpy).toHaveBeenCalledExactlyOnceWith({
         collection,

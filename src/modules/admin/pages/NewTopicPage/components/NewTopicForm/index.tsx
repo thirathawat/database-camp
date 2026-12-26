@@ -1,25 +1,21 @@
 import { useRef, useState, type SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
-import Button from 'common/components/Button';
 import useFieldErrors from 'common/hooks/useFieldErrors';
-import { RETRY } from 'common/locales';
-import ChangeProblem from 'modules/admin/components/ChangeProblem';
+import CreationSection from 'modules/admin/components/CreationSection';
 import LeaveGuard from 'modules/admin/components/LeaveGuard';
 import TopicFields from 'modules/admin/components/TopicFields';
 import useDocumentCreation from 'modules/admin/hooks/useDocumentCreation';
-import useRevealedButton from 'modules/admin/hooks/useRevealedButton';
 import formStyles from 'modules/admin/styles/form.module.css';
 import type {
   ContentPageState,
   TopicContent,
   TopicField,
 } from 'modules/admin/types';
-import explainProblem from 'modules/admin/utils/explainProblem';
+import findNextPosition from 'modules/admin/utils/findNextPosition';
 import findTopicMistakes from 'modules/admin/utils/findTopicMistakes';
 import isSameContent from 'modules/admin/utils/isSameContent';
 import { ContentCollection } from 'modules/api/constants';
 import useRequest from 'modules/api/hooks/useRequest';
-import isOutcomeUnknown from 'modules/api/utils/isOutcomeUnknown';
 import { SitePath } from 'modules/root/paths';
 import * as locales from './locales';
 import type { NewTopicFormProps } from './types';
@@ -28,7 +24,7 @@ export default function NewTopicForm({ topics }: NewTopicFormProps) {
   const [initialContent] = useState<TopicContent>({
     title: '',
     summary: '',
-    position: Math.max(0, ...topics.map((topic) => topic.content.position)) + 1,
+    position: findNextPosition(topics),
   });
   const [content, setContent] = useState(initialContent);
   const [isCreated, setCreated] = useState(false);
@@ -38,11 +34,9 @@ export default function NewTopicForm({ topics }: NewTopicFormProps) {
   });
   const { isSending, problem, send } = useRequest();
   const formRef = useRef<HTMLFormElement>(null);
-  const submitRef = useRevealedButton(problem);
   const { errorOf, showMistakes } = useFieldErrors<TopicField>({
     formRef,
   });
-  const isUnconfirmed = problem !== undefined && isOutcomeUnknown(problem);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -72,18 +66,12 @@ export default function NewTopicForm({ topics }: NewTopicFormProps) {
         errorOf={errorOf}
         isReadOnly={isSending}
       />
-      {problem && (
-        <ChangeProblem>
-          {explainProblem({ problem, unconfirmed: locales.UNCONFIRMED })}
-        </ChangeProblem>
-      )}
-      <Button
-        ref={submitRef}
-        type="submit"
-        workingLabel={isSending ? locales.CREATING : undefined}
-      >
-        {isUnconfirmed ? RETRY : locales.CREATE}
-      </Button>
+      <CreationSection
+        collection={ContentCollection.Topics}
+        label={locales.CREATE}
+        isSending={isSending}
+        problem={problem}
+      />
     </form>
   );
 }

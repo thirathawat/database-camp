@@ -45,7 +45,7 @@ test('should add, edit and delete a topic', async ({ page }) => {
 
   await page.getByRole('button', { name: 'ลบหัวข้อ' }).click();
   await page.getByRole('button', { name: 'ลบหัวข้อนี้ถาวร' }).click();
-  await expect(page.getByRole('status')).toHaveText(`ลบหัวข้อ “${title} 2” แล้ว`);
+  await expect(page.getByText(`ลบหัวข้อ “${title} 2” แล้ว`)).toBeVisible();
   await expect(
     page.getByRole('link', { name: `แก้ไขหัวข้อ ${title} 2` }),
   ).toHaveCount(0);

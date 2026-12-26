@@ -11,4 +11,6 @@ export interface SaveSectionProps {
     | 'notice'
     | 'openLatest'
   >;
+  /** Whether it stays in view while something is not saved. */
+  isSticky?: boolean;
 }

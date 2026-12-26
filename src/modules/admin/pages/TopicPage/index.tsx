@@ -1,7 +1,6 @@
 import { useParams } from 'react-router';
 import BackLink from 'common/components/BackLink';
-import FailedStatus from 'common/components/FailedStatus';
-import LoadingStatus from 'common/components/LoadingStatus';
+import ResourceNotice from 'modules/admin/components/ResourceNotice';
 import * as adminLocales from 'modules/admin/locales';
 import pageStyles from 'modules/admin/styles/page.module.css';
 import { ContentCollection, ResourceStatus } from 'modules/api/constants';
@@ -31,13 +30,8 @@ export default function TopicPage() {
           ? locales.TOPIC_NOT_FOUND
           : adminLocales.EDIT_TOPIC}
       </h1>
-      {resource.status === ResourceStatus.Loading && <LoadingStatus />}
-      {resource.status === ResourceStatus.Failed && (
-        <FailedStatus
-          message={locales.TOPIC_FAILED}
-          onRetry={resource.reload}
-          isRetrying={resource.isReloading}
-        />
+      {resource.status !== ResourceStatus.NotFound && (
+        <ResourceNotice resource={resource} message={locales.TOPIC_FAILED} />
       )}
       {resource.status === ResourceStatus.Ready && (
         <TopicForm key={topicId} topic={resource.data} />

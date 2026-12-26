@@ -1,4 +1,5 @@
 import type { EditorNotice } from 'modules/admin/constants';
+import type { PartProblem } from 'modules/admin/types';
 import type { ContentCollection } from 'modules/api/constants';
 import type { ContentDocuments, Problem } from 'modules/api/types';
 
@@ -6,6 +7,12 @@ export interface UseDocumentEditorParams<Collection extends ContentCollection> {
   collection: Collection;
   /** As it was loaded; a later one is not followed. */
   document: ContentDocuments[Collection];
+}
+
+/** What was wrong with a content that could not be saved. */
+export interface Refusal<Content> {
+  problems: PartProblem[];
+  sent: Content;
 }
 
 /** A document that is being edited. */
@@ -20,8 +27,12 @@ export interface DocumentEditor<
   setDraft: (draft: ContentDocuments[Collection]['content']) => void;
   hasChanges: boolean;
   isSaving: boolean;
-  /** Why the last save failed, unless it met a conflict. */
+  /** Why the last save failed, unless `hasConflict` or `problems` says so. */
   problem?: Problem;
+  /** The parts that have to change and have not yet. */
+  problems: PartProblem[];
+  /** How often `problems` came up anew. */
+  refusalCount: number;
   /** Somebody else changed the document, so the draft cannot be saved. */
   hasConflict: boolean;
   notice?: EditorNotice;

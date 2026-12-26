@@ -5,6 +5,7 @@ import type { Problem } from 'modules/api/types';
 /** What one document of a collection is called. */
 export const DOCUMENT_NAME_MAPPER: Record<ContentCollection, string> = {
   [ContentCollection.Topics]: locales.TOPIC,
+  [ContentCollection.Lessons]: locales.LESSON,
 };
 
 /** Refusals of any change; the others say `REFUSED`. */

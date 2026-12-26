@@ -4,9 +4,11 @@ import Panel from 'common/components/Panel';
 import useFieldErrors from 'common/hooks/useFieldErrors';
 import DeletePanel from 'modules/admin/components/DeletePanel';
 import LeaveGuard from 'modules/admin/components/LeaveGuard';
+import ProblemSummary from 'modules/admin/components/ProblemSummary';
 import SaveSection from 'modules/admin/components/SaveSection';
 import TopicFields from 'modules/admin/components/TopicFields';
 import useDocumentEditor from 'modules/admin/hooks/useDocumentEditor';
+import useLinkedField from 'modules/admin/hooks/useLinkedField';
 import formStyles from 'modules/admin/styles/form.module.css';
 import type { ContentPageState, TopicField } from 'modules/admin/types';
 import findTopicMistakes from 'modules/admin/utils/findTopicMistakes';
@@ -23,6 +25,7 @@ export default function TopicForm({ topic }: TopicFormProps) {
   const [isDeleted, setDeleted] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const { errorOf, showMistakes } = useFieldErrors<TopicField>({ formRef });
+  useLinkedField();
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -41,6 +44,10 @@ export default function TopicForm({ topic }: TopicFormProps) {
   return (
     <>
       <LeaveGuard isActive={editor.hasChanges} />
+      <ProblemSummary
+        problems={editor.problems}
+        refusalCount={editor.refusalCount}
+      />
       <Panel>
         <form
           className={formStyles.form}

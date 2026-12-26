@@ -1,0 +1,21 @@
+.status {
+  flex: none;
+  font-size: var(--font-size-small);
+}
+
+.published {
+  color: var(--color-muted);
+}
+
+.draft {
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-sand);
+  font-family: var(--font-control);
+}
+
+@media (forced-colors: active) {
+  .draft {
+    border: 1px solid CanvasText;
+  }
+}

@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import type { ContentCollection } from 'modules/api/constants';
-import { DOCUMENT_SCHEMA_MAPPER } from 'modules/api/mappers';
 import type { ContentDocuments } from 'modules/api/types';
+import getDocumentSchema from 'modules/api/utils/getDocumentSchema';
 import sendRequest from 'modules/api/utils/sendRequest';
 import type { FetchDocumentsParams } from './types';
 
@@ -29,7 +29,7 @@ export default async function fetchDocuments<
     path: `/admin/${collection}`,
     signal,
     schema: v.object({
-      documents: v.array(DOCUMENT_SCHEMA_MAPPER[collection]),
+      documents: v.array(getDocumentSchema(collection)),
     }),
   });
   return documents;

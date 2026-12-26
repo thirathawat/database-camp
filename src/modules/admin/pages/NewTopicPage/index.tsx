@@ -1,7 +1,6 @@
 import BackLink from 'common/components/BackLink';
-import FailedStatus from 'common/components/FailedStatus';
-import LoadingStatus from 'common/components/LoadingStatus';
 import Panel from 'common/components/Panel';
+import ResourceNotice from 'modules/admin/components/ResourceNotice';
 import * as locales from 'modules/admin/locales';
 import pageStyles from 'modules/admin/styles/page.module.css';
 import { ContentCollection, ResourceStatus } from 'modules/api/constants';
@@ -22,17 +21,7 @@ export default function NewTopicPage() {
     <div className={pageStyles.page}>
       <BackLink to={SitePath.Admin}>{locales.BACK_TO_CONTENT}</BackLink>
       <h1>{locales.ADD_TOPIC}</h1>
-      {resource.status === ResourceStatus.Loading && <LoadingStatus />}
-      {resource.status === ResourceStatus.Failed && (
-        <FailedStatus
-          message={locales.TOPICS_FAILED}
-          onRetry={resource.reload}
-          isRetrying={resource.isReloading}
-        />
-      )}
-      {resource.status === ResourceStatus.NotFound && (
-        <p>{locales.TOPICS_FAILED}</p>
-      )}
+      <ResourceNotice resource={resource} message={locales.TOPICS_FAILED} />
       {topics && (
         <Panel>
           <NewTopicForm topics={topics} />

@@ -5,8 +5,13 @@ import * as locales from './locales';
 import type { LeaveGuardProps } from './types';
 
 /** Asks before the page is left while something on it is not saved. */
-export default function LeaveGuard({ isActive }: LeaveGuardProps) {
-  const blocker = useBlocker(isActive);
+export default function LeaveGuard({ isActive, scope }: LeaveGuardProps) {
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation: { pathname } }) =>
+      isActive &&
+      pathname !== currentLocation.pathname &&
+      !(scope && `${pathname}/`.startsWith(`${scope}/`)),
+  );
 
   useEffect(() => {
     if (!isActive) {

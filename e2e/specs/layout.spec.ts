@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { becomeAdmin, changeTopic, createTopic } from 'e2e/admin';
+import { becomeAdmin, changeTopic, createLesson, createTopic } from 'e2e/admin';
 import { readActivity, readExam, readLesson } from 'e2e/content';
 import { startAndAnswer } from 'e2e/exam';
 import {
@@ -270,6 +270,29 @@ const SCREENS: Screen[] = [
       await changeTopic(page.request, topicId, 'Theirs');
       await page.getByRole('button', { name: 'บันทึกหัวข้อ' }).click();
       await expect(page.getByRole('alert')).toBeVisible();
+    },
+  },
+  {
+    name: 'adding a lesson with mistakes',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await createTopic(page.request);
+      await visit('/admin/lessons/new', 'เพิ่มบทเรียน')(page);
+      await page.getByRole('button', { name: 'สร้างแบบร่าง' }).click();
+      await expect(page.getByText('กรอกชื่อบทเรียน')).toBeVisible();
+    },
+  },
+  {
+    name: 'lesson with something that cannot be saved',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByLabel('เนื้อหา', { exact: true }).fill('## Index');
+      await page.getByRole('button', { name: 'ดูตัวอย่างเนื้อหา' }).click();
+      await page.getByLabel('ลำดับในหัวข้อ').fill('สาม');
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 1 จุดนี้ก่อน')).toBeVisible();
     },
   },
 ];

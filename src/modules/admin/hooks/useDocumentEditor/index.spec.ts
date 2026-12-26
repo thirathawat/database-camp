@@ -2,6 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ContentCollection,
+  ContentProblemCode,
   LocalProblemCode,
   RefusalCode,
 } from 'modules/api/constants';
@@ -22,7 +23,8 @@ describe('useDocumentEditor()', async () => {
   }));
 
   const { default: ApiError } = await import('modules/api/utils/ApiError');
-  const { EditorNotice } = await import('modules/admin/constants');
+  const { EditorNotice, UnsendableCode } =
+    await import('modules/admin/constants');
   const { default: useDocumentEditor } = await import('.');
 
   const collection = ContentCollection.Topics;
@@ -146,6 +148,126 @@ describe('useDocumentEditor()', async () => {
       expect(result.current.problem).toBeUndefined();
       expect(result.current.notice).toBe(EditorNotice.Saved);
       expect(saveDocumentSpy).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('parts of it have to change', () => {
+    const missingTitle = { path: 'title', code: ContentProblemCode.Missing };
+    const refusal = new ApiError({
+      code: RefusalCode.ContentIncomplete,
+      problems: [missingTitle],
+    });
+
+    it('should name them instead of a problem of the whole', async () => {
+      saveDocumentSpy.mockRejectedValue(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+
+      await save();
+
+      expect(result.current.problems).toEqual([missingTitle]);
+      expect(result.current.refusalCount).toBe(1);
+      expect(result.current.problem).toBeUndefined();
+    });
+
+    it('should drop one once its part has changed', async () => {
+      saveDocumentSpy.mockRejectedValue(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+
+      edit(foreign);
+
+      expect(result.current.problems).toEqual([]);
+      expect(result.current.refusalCount).toBe(1);
+    });
+
+    it('should count each refusal', async () => {
+      saveDocumentSpy.mockRejectedValue(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+
+      await save();
+
+      expect(result.current.refusalCount).toBe(2);
+    });
+
+    it('should forget them once it is saved', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+      saveDocumentSpy.mockResolvedValueOnce(document(4, edited));
+
+      await save();
+
+      expect(result.current.problems).toEqual([]);
+      expect(result.current.notice).toBe(EditorNotice.Saved);
+    });
+
+    it('should keep them when the next save gets no reply', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+      saveDocumentSpy.mockRejectedValueOnce(noReply);
+      fetchDocumentSpy.mockRejectedValueOnce(noReply);
+
+      await save();
+
+      expect(result.current.problems).toEqual([missingTitle]);
+    });
+
+    it('should not send a number that was not understood', async () => {
+      const { result, edit, save } = renderEditor();
+      edit({ ...opened, position: NaN });
+
+      await save();
+
+      expect(saveDocumentSpy).not.toHaveBeenCalled();
+      expect(result.current.problems).toEqual([
+        { path: 'position', code: UnsendableCode.NotWholeNumber },
+      ]);
+      expect(result.current.refusalCount).toBe(1);
+      expect(result.current.notice).toBeUndefined();
+    });
+
+    it('should keep the others when a number was not understood', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+      edit({ ...edited, position: NaN });
+
+      await save();
+
+      expect(result.current.problems).toEqual([
+        missingTitle,
+        { path: 'position', code: UnsendableCode.NotWholeNumber },
+      ]);
+    });
+
+    it('should name each number once', async () => {
+      const { result, edit, save } = renderEditor();
+      edit({ ...opened, position: NaN });
+      await save();
+
+      await save();
+
+      expect(result.current.problems).toHaveLength(1);
+    });
+
+    it('should forget them when the latest version is opened', async () => {
+      saveDocumentSpy.mockRejectedValueOnce(refusal);
+      const { result, edit, save } = renderEditor();
+      edit();
+      await save();
+      fetchDocumentSpy.mockResolvedValueOnce(document(4, edited));
+
+      await act(() => result.current.openLatest());
+
+      expect(result.current.problems).toEqual([]);
     });
   });
 

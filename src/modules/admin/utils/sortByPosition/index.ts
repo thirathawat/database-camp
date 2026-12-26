@@ -1,4 +1,4 @@
-import type { PositionedDocument } from './types';
+import type { PositionedDocument } from 'modules/admin/types';
 
 /**
  * Puts topics or lessons in the order in which learners see them: by position,

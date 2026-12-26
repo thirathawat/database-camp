@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ContentCollection } from 'modules/api/constants';
 import readSample from 'modules/api/testUtils/readSample';
 import stubReply from 'modules/api/testUtils/stubReply';
+import type { ContentDocuments } from 'modules/api/types';
 
 describe('createDocument()', async () => {
   const { default: createDocument } = await import('.');
@@ -28,6 +29,23 @@ describe('createDocument()', async () => {
         url: '/api/admin/topics',
         body: readSample('requests/admin-topic.json'),
       },
+    ]);
+  });
+
+  it('should send a lesson with each part as it is written', async () => {
+    const readRequests = stubReply({
+      body: readSample('responses/admin-lesson.json'),
+      status: 201,
+    });
+    const { content } = readSample('requests/admin-lesson.json') as Pick<
+      ContentDocuments[ContentCollection.Lessons],
+      'content'
+    >;
+
+    await createDocument({ collection: ContentCollection.Lessons, content });
+
+    expect(readRequests()).toStrictEqual([
+      { method: 'POST', url: '/api/admin/lessons', body: { content } },
     ]);
   });
 });

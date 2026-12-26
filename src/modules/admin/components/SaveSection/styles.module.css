@@ -13,3 +13,44 @@
 .save > p:empty {
   position: absolute;
 }
+
+/* In view while something is not saved, so a small fix needs no scrolling. */
+.sticky {
+  position: sticky;
+  inset-block-end: var(--space-3);
+  z-index: 1;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  box-shadow:
+    0 0 0 1px var(--color-tint),
+    var(--shadow-panel);
+}
+
+/* It covers neither the focus nor what a link leads to. */
+:global(html):has(.sticky) {
+  scroll-padding-block-end: 7rem;
+}
+
+@media (width < 60rem) {
+  .sticky {
+    inset-block-end: calc(var(--navigation-height, 0px) + var(--space-2));
+  }
+
+  :global(html):has(.sticky) {
+    scroll-padding-block-end: calc(var(--navigation-height, 0px) + 7rem);
+  }
+}
+
+/* A low screen, as with large text, has no room to spare. */
+@media (height < 30rem) {
+  .sticky {
+    position: static;
+  }
+}
+
+@media (forced-colors: active) {
+  .sticky {
+    border: 1px solid CanvasText;
+  }
+}

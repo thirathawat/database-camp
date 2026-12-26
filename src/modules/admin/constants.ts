@@ -4,3 +4,8 @@ export enum EditorNotice {
   /** The latest version took the place of what was entered. */
   LatestOpened = 'latestOpened',
 }
+
+/** Why content cannot be sent at all. */
+export enum UnsendableCode {
+  NotWholeNumber = 'NOT_WHOLE_NUMBER',
+}

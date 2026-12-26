@@ -1,6 +1,7 @@
-import type { ContentCollection } from 'modules/api/constants';
-import type { ContentDocuments } from 'modules/api/types';
+import type { LessonDocument, TopicDocument } from 'modules/admin/types';
 
 export interface TopicItemProps {
-  topic: ContentDocuments[ContentCollection.Topics];
+  topic: TopicDocument;
+  /** The lessons of this topic. */
+  lessons: LessonDocument[];
 }

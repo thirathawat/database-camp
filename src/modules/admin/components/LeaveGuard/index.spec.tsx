@@ -11,6 +11,8 @@ describe('<LeaveGuard />', async () => {
     const router = createMemoryRouter(
       [
         { path: '/edit', element: page },
+        { path: '/edit/part', element: <p>ส่วนหนึ่ง</p> },
+        { path: '/edited', element: <p>อีกหน้า</p> },
         { path: '/list', element: <p>รายการ</p> },
       ],
       { initialEntries: ['/edit'] },
@@ -37,6 +39,15 @@ describe('<LeaveGuard />', async () => {
           screen.getByRole('dialog', { name: 'ออกโดยไม่บันทึกไหม' }),
         ).toBeDefined();
         expect(router.state.location.pathname).toBe('/edit');
+      });
+
+      it('should let a link lead to a part of the page', async () => {
+        const router = renderPage(<LeaveGuard isActive />);
+
+        await act(() => router.navigate('#title'));
+
+        expect(screen.queryByRole('dialog')).toBeNull();
+        expect(router.state.location.hash).toBe('#title');
       });
 
       it('should stay when told to', async () => {
@@ -90,6 +101,26 @@ describe('<LeaveGuard />', async () => {
 
         expect(await screen.findByText('รายการ')).toBeDefined();
       });
+    });
+  });
+
+  describe('a draft spans several pages', () => {
+    describe('event', () => {
+      it.each([
+        ['/edit', false],
+        ['/edit/part', false],
+        ['/edited', true],
+        ['/list', true],
+      ])(
+        'should decide whether to ask on the way to %s',
+        async (path, asks) => {
+          const router = renderPage(<LeaveGuard isActive scope="/edit" />);
+
+          await act(() => router.navigate(path));
+
+          expect(screen.queryByRole('dialog') !== null).toBe(asks);
+        },
+      );
     });
   });
 

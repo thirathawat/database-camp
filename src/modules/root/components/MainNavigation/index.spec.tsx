@@ -82,6 +82,8 @@ describe('<MainNavigation />', async () => {
     ${'/learners/learner-1'}            | ${'โปรไฟล์'}   | ${'page'} | ${Role.Learner}
     ${'/admin/topics/new'}              | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
     ${'/admin/topics/design'}           | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/lessons/new'}             | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/lessons/keys'}            | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
   `('path = $path', ({ path, marked, current, role }) => {
     describe('display', () => {
       it('should mark only the place that holds the page', () => {

@@ -1,0 +1,25 @@
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+/* Room for more than a line where the box grows with its text. */
+.field textarea {
+  min-height: 6lh;
+}
+
+.field > button {
+  justify-self: start;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.name {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}

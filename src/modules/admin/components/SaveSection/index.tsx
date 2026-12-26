@@ -10,7 +10,10 @@ import styles from './styles.module.css';
 import type { SaveSectionProps } from './types';
 
 /** The end of a form that saves a document. */
-export default function SaveSection({ editor }: SaveSectionProps) {
+export default function SaveSection({
+  editor,
+  isSticky = false,
+}: SaveSectionProps) {
   const { hasChanges, isSaving, problem, hasConflict, notice } = editor;
   const submitRef = useRevealedButton(problem);
   const name = DOCUMENT_NAME_MAPPER[editor.collection];
@@ -25,7 +28,9 @@ export default function SaveSection({ editor }: SaveSectionProps) {
           {explainProblem({ problem, unconfirmed: locales.UNCONFIRMED })}
         </ChangeProblem>
       )}
-      <div className={styles.save}>
+      <div
+        className={`${styles.save} ${isSticky && hasChanges && !hasConflict ? styles.sticky : ''}`}
+      >
         {!hasConflict && (
           <>
             <Button

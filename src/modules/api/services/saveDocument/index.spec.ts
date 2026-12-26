@@ -4,6 +4,8 @@ import readSample from 'modules/api/testUtils/readSample';
 import stubReply from 'modules/api/testUtils/stubReply';
 
 describe('saveDocument()', async () => {
+  const { default: fetchDocument } =
+    await import('modules/api/services/fetchDocument');
   const { default: saveDocument } = await import('.');
 
   it('should replace the content of the revision that was read', async () => {
@@ -27,6 +29,27 @@ describe('saveDocument()', async () => {
         body: { revision: 3, content },
       },
     ]);
+  });
+
+  it('should send back every part of a lesson as it was read', async () => {
+    const readRequests = stubReply({
+      body: readSample('responses/admin-lesson.json'),
+    });
+    const { content } = await fetchDocument({
+      collection: ContentCollection.Lessons,
+      documentId: 'hotel',
+    });
+
+    await saveDocument({
+      collection: ContentCollection.Lessons,
+      documentId: 'hotel',
+      revision: 3,
+      content,
+    });
+
+    expect(readRequests()[1]?.body).toStrictEqual(
+      readSample('requests/admin-lesson-change.json'),
+    );
   });
 
   it('should encode the ID in the path', async () => {

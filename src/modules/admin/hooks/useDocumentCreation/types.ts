@@ -13,5 +13,7 @@ export interface UseDocumentCreationReturn<
   Collection extends ContentCollection,
 > {
   /** @throws {ApiError} When no document is known to hold this content */
-  create: (content: ContentDocuments[Collection]['content']) => Promise<void>;
+  create: (
+    content: ContentDocuments[Collection]['content'],
+  ) => Promise<ContentDocuments[Collection]>;
 }

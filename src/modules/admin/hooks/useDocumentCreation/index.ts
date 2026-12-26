@@ -49,21 +49,21 @@ export default function useDocumentCreation<
     );
   };
 
-  const create = async (content: Content) => {
+  const create = async (content: Content): Promise<Document> => {
     const earlier =
       unconfirmedRef.current.length > 0
         ? await findCreated(content)
         : undefined;
     if (earlier) {
-      if (!isSameContent(earlier.content, content)) {
-        unconfirmedRef.current.push(content);
-        const { id: documentId, revision } = earlier;
-        await saveDocument({ collection, documentId, revision, content });
+      if (isSameContent(earlier.content, content)) {
+        return earlier;
       }
-      return;
+      unconfirmedRef.current.push(content);
+      const { id: documentId, revision } = earlier;
+      return saveDocument({ collection, documentId, revision, content });
     }
     try {
-      await createDocument({ collection, content });
+      return await createDocument({ collection, content });
     } catch (error) {
       if (!isOutcomeUnknown(getProblem(error))) {
         throw error;
@@ -73,6 +73,7 @@ export default function useDocumentCreation<
       if (!created || !isSameContent(created.content, content)) {
         throw error;
       }
+      return created;
     }
   };
 

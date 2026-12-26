@@ -130,6 +130,8 @@ A saved change of a published lesson or exam is visible at once. An exam that so
 
 The server speaks plain HTTP, so a public deployment needs a reverse proxy that terminates HTTPS and keeps the original `Host` header. Leave `ALLOW_HTTP` unset.
 
+The build puts a copy compressed with gzip beside each script and style, and the server sends it to browsers that accept it. The proxy does not have to compress them again.
+
 The server limits the tries to sign in to each address and the attempts at exams of each learner, as [Architecture](architecture.md#security) describes. It has no limit by where requests come from, so set one in the proxy if you need it.
 
 ## Check health

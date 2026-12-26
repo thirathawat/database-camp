@@ -1,11 +1,19 @@
 package server
 
 import (
+	"cmp"
+	"mime"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
+
+// compressedSuffix ends the name of the copy that the build compresses with gzip
+// and puts beside a file.
+const compressedSuffix = ".gz"
 
 // webHandler delivers the built client in dir. Every address that is not a file
 // belongs to a page of the client.
@@ -15,10 +23,19 @@ func webHandler(dir string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "same-origin")
-		if isFile(dir, r.URL.Path) {
+		if _, ok := readFileSize(dir, r.URL.Path); ok {
 			// The name of a built file changes with its content.
 			if strings.HasPrefix(r.URL.Path, "/assets/") {
 				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+				w.Header().Set("Vary", "Accept-Encoding")
+				if size, ok := readFileSize(dir, r.URL.Path+compressedSuffix); ok && acceptsGzip(r) {
+					w.Header().Set("Content-Encoding", "gzip")
+					// The file server leaves the length out of an encoded response.
+					w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+					w.Header().Set("Content-Type", mime.TypeByExtension(path.Ext(r.URL.Path)))
+					r = r.Clone(r.Context())
+					r.URL.Path += compressedSuffix
+				}
 			}
 			files.ServeHTTP(w, r)
 			return
@@ -39,14 +56,33 @@ func webHandler(dir string) http.Handler {
 	})
 }
 
-// isFile reports whether path is a file in dir and not outside of it.
-func isFile(dir, path string) bool {
-	file, err := http.Dir(dir).Open(path)
+// acceptsGzip reports whether the sender of r names gzip among the encodings that
+// it can read.
+func acceptsGzip(r *http.Request) bool {
+	accepted := strings.Join(r.Header.Values("Accept-Encoding"), ",")
+	for entry := range strings.SplitSeq(accepted, ",") {
+		encoding, parameters, err := mime.ParseMediaType(entry)
+		if err != nil || encoding != "gzip" {
+			continue
+		}
+		weight, err := strconv.ParseFloat(cmp.Or(parameters["q"], "1"), 64)
+		return err == nil && weight > 0
+	}
+	return false
+}
+
+// readFileSize returns the size of the file name in dir. ok is false when there is no
+// such file in dir, as for a folder.
+func readFileSize(dir, name string) (size int64, ok bool) {
+	file, err := http.Dir(dir).Open(name)
 	if err != nil {
-		return false
+		return 0, false
 	}
 	// The file was not written to, so nothing can get lost.
 	defer func() { _ = file.Close() }()
 	info, err := file.Stat()
-	return err == nil && !info.IsDir()
+	if err != nil || info.IsDir() {
+		return 0, false
+	}
+	return info.Size(), true
 }

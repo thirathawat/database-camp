@@ -19,6 +19,7 @@ export default function AnswerForm({
   requests,
   onRight,
   onRefusal,
+  onNewAnswer,
   submission,
 }: AnswerFormProps) {
   const fieldId = useId();
@@ -38,10 +39,14 @@ export default function AnswerForm({
   const { pendingKind } = requests;
 
   const handleAnswerChange = (next: Answer) => {
+    onNewAnswer();
     clearFeedback();
     setAnswer(next);
   };
-  const handleSendClick = () => void submit(answer);
+  const handleSendClick = () => {
+    onNewAnswer();
+    void submit(answer);
+  };
 
   return (
     <div className={styles.form}>

@@ -8,6 +8,8 @@ export interface AnswerFormProps {
   onRight: () => void;
   /** The server did not grade the answer. */
   onRefusal: (code: Problem['code']) => void;
+  /** The learner changed the answer or sent it. */
+  onNewAnswer: () => void;
   /** The diagram under review; only a peer review has one. */
   submission?: Submission;
 }

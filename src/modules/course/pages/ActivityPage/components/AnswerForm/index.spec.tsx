@@ -63,6 +63,7 @@ describe('<AnswerForm />', async () => {
   const requests: ExclusiveRequest = { sendAs: vi.fn() };
   const onRightSpy = vi.fn();
   const onRefusalSpy = vi.fn();
+  const onNewAnswerSpy = vi.fn();
 
   const form = (changes: Partial<AnswerFormProps> = {}) => (
     <MemoryRouter>
@@ -72,6 +73,7 @@ describe('<AnswerForm />', async () => {
         requests={requests}
         onRight={onRightSpy}
         onRefusal={onRefusalSpy}
+        onNewAnswer={onNewAnswerSpy}
         {...changes}
       />
     </MemoryRouter>
@@ -133,6 +135,17 @@ describe('<AnswerForm />', async () => {
         await userEvent.setup().click(option('Room'));
 
         expect(clearFeedbackSpy).toHaveBeenCalledOnce();
+      });
+
+      it('should tell of a new answer on a change and on sending', async () => {
+        const user = userEvent.setup();
+        render(form());
+
+        await user.click(option('Room'));
+        expect(onNewAnswerSpy).toHaveBeenCalledOnce();
+
+        await user.click(send());
+        expect(onNewAnswerSpy).toHaveBeenCalledTimes(2);
       });
     });
   });

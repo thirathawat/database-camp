@@ -71,6 +71,7 @@ describe('<ReviewForm />', async () => {
   };
   const onRightSpy = vi.fn();
   const onRefusalSpy = vi.fn();
+  const onNewAnswerSpy = vi.fn();
   const onReloadSpy = vi.fn();
 
   const loading: Resource<Submission> = { status: ResourceStatus.Loading };
@@ -106,6 +107,7 @@ describe('<ReviewForm />', async () => {
         requests={requests}
         onRight={onRightSpy}
         onRefusal={onRefusalSpy}
+        onNewAnswer={onNewAnswerSpy}
         onReload={onReloadSpy}
         isReloading={false}
         {...changes}
@@ -150,6 +152,7 @@ describe('<ReviewForm />', async () => {
           requests,
           onRight: onRightSpy,
           onRefusal: expect.any(Function),
+          onNewAnswer: onNewAnswerSpy,
           submission: first,
         });
         expect(anotherDiagram()).toBeNull();

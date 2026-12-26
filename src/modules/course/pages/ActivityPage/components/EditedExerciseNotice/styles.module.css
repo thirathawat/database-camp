@@ -1,0 +1,4 @@
+/* Holds its place for screen readers without taking room while it is empty. */
+.notice:empty {
+  position: absolute;
+}

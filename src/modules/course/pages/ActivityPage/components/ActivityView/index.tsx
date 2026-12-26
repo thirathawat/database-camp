@@ -9,10 +9,12 @@ import LessonHeader from 'modules/course/components/LessonHeader';
 import LessonNextStep from 'modules/course/components/LessonNextStep';
 import { RequestKind } from 'modules/course/constants';
 import AnswerForm from 'modules/course/pages/ActivityPage/components/AnswerForm';
+import EditedExerciseNotice from 'modules/course/pages/ActivityPage/components/EditedExerciseNotice';
 import HintList from 'modules/course/pages/ActivityPage/components/HintList';
 import ReviewForm from 'modules/course/pages/ActivityPage/components/ReviewForm';
 import StoryPanel from 'modules/course/pages/ActivityPage/components/StoryPanel';
 import { STALE_LESSON_CODES } from 'modules/course/pages/ActivityPage/constants';
+import useRefusedAnswer from 'modules/course/pages/ActivityPage/hooks/useRefusedAnswer';
 import * as locales from 'modules/course/pages/ActivityPage/locales';
 import StoryDialogButton from 'modules/exercise/components/StoryDialogButton';
 import styles from './styles.module.css';
@@ -30,17 +32,25 @@ export default function ActivityView({
 }: ActivityViewProps) {
   const [isAnsweredRight, setAnsweredRight] = useState(false);
   const { exercise, story } = activity;
+  const { isRefusedFormGone, rememberRefusal, forgetRefusal, handleNewAnswer } =
+    useRefusedAnswer(exercise);
   const isCompleted = activity.isCompleted || isAnsweredRight;
   const activities = lesson.activities.map((each) =>
     each.id === activity.id ? { ...each, isCompleted } : each,
   );
 
-  const handleRight = () => setAnsweredRight(true);
+  const handleRight = () => {
+    setAnsweredRight(true);
+    forgetRefusal();
+  };
   const handleRefusal = (requestKind: RequestKind, code: Problem['code']) => {
     if (code === RefusalCode.NotFound) {
       onActivityGone(requestKind);
     }
     if (STALE_LESSON_CODES.includes(code)) {
+      if (requestKind === RequestKind.Answer) {
+        rememberRefusal();
+      }
       onReload();
     }
   };
@@ -54,6 +64,7 @@ export default function ActivityView({
     requests,
     onRight: handleRight,
     onRefusal: handleAnswerRefusal,
+    onNewAnswer: handleNewAnswer,
   };
 
   return (
@@ -79,6 +90,7 @@ export default function ActivityView({
             <h2 className={hiddenStyles.visuallyHidden}>{locales.QUESTION}</h2>
             <Markdown className={styles.prompt}>{activity.prompt}</Markdown>
             {story && <StoryDialogButton story={story} />}
+            <EditedExerciseNotice isShown={isRefusedFormGone} />
             {exercise.kind === ExerciseKind.PeerReview ? (
               <ReviewForm
                 {...formProps}

@@ -3,9 +3,13 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
-import { LocalProblemCode, RefusalCode } from 'modules/api/constants';
+import {
+  ExerciseKind,
+  LocalProblemCode,
+  RefusalCode,
+} from 'modules/api/constants';
 import readSample from 'modules/api/testUtils/readSample';
-import type { Activity, Lesson } from 'modules/api/types';
+import type { Activity, Lesson, Problem } from 'modules/api/types';
 import type { LessonNextStepProps } from 'modules/course/components/LessonNextStep/types';
 import { RequestKind } from 'modules/course/constants';
 import type { AnswerFormProps } from 'modules/course/pages/ActivityPage/components/AnswerForm/types';
@@ -15,12 +19,12 @@ import type { ExclusiveRequest } from 'modules/course/hooks/useExclusiveRequest/
 import type { ActivityViewProps } from './types';
 
 describe('<ActivityView />', async () => {
-  const AnswerFormSpy = vi.fn<(props: AnswerFormProps) => ReactNode>(
-    () => null,
-  );
-  const ReviewFormSpy = vi.fn<(props: ReviewFormProps) => ReactNode>(
-    () => null,
-  );
+  const AnswerFormSpy = vi.fn<(props: AnswerFormProps) => ReactNode>(() => (
+    <button type="button">ส่งคำตอบ</button>
+  ));
+  const ReviewFormSpy = vi.fn<(props: ReviewFormProps) => ReactNode>(() => (
+    <button type="button">ส่งผลตรวจ</button>
+  ));
   const HintListSpy = vi.fn<(props: HintListProps) => ReactNode>(() => null);
   const LessonNextStepSpy = vi.fn<(props: LessonNextStepProps) => ReactNode>(
     () => null,
@@ -60,23 +64,26 @@ describe('<ActivityView />', async () => {
   const onReloadSpy = vi.fn();
   const onActivityGoneSpy = vi.fn();
 
+  const view = (
+    activity: Activity,
+    changes: Partial<ActivityViewProps> = {},
+  ) => (
+    <MemoryRouter>
+      <ActivityView
+        lesson={lesson}
+        activity={activity}
+        requests={requests}
+        onReload={onReloadSpy}
+        onActivityGone={onActivityGoneSpy}
+        isReloading={false}
+        {...changes}
+      />
+    </MemoryRouter>
+  );
   const renderView = (
     activity: Activity,
     changes: Partial<ActivityViewProps> = {},
-  ) =>
-    render(
-      <MemoryRouter>
-        <ActivityView
-          lesson={lesson}
-          activity={activity}
-          requests={requests}
-          onReload={onReloadSpy}
-          onActivityGone={onActivityGoneSpy}
-          isReloading={false}
-          {...changes}
-        />
-      </MemoryRouter>,
-    );
+  ) => render(view(activity, changes));
 
   const answerForm = () => AnswerFormSpy.mock.lastCall?.[0];
   const hintList = () => HintListSpy.mock.lastCall?.[0];
@@ -89,6 +96,7 @@ describe('<ActivityView />', async () => {
   const formCallbacks = {
     onRight: expect.any(Function),
     onRefusal: expect.any(Function),
+    onNewAnswer: expect.any(Function),
   };
 
   describe('normal behavior', () => {
@@ -261,6 +269,134 @@ describe('<ActivityView />', async () => {
         act(() => hintList()?.onRefusal(code));
 
         expect(onActivityGoneSpy.mock.calls).toEqual(calls);
+      });
+    });
+  });
+
+  describe('exercise changes to or from a peer review', () => {
+    const graded: Activity = sort;
+    const reviewed: Activity = {
+      ...sort,
+      exercise: { kind: ExerciseKind.PeerReview, diagramActivityId: 'draw' },
+    };
+    const directions: [string, Activity, Activity][] = [
+      ['to', graded, reviewed],
+      ['from', reviewed, graded],
+    ];
+    const formOf = (activity: Activity) =>
+      (activity === reviewed ? ReviewFormSpy : AnswerFormSpy).mock
+        .lastCall?.[0];
+    const button = (name: string) => screen.getByRole('button', { name });
+    const oldButton = (activity: Activity) =>
+      button(activity === reviewed ? 'ส่งผลตรวจ' : 'ส่งคำตอบ');
+    const announced = () => screen.getByRole('status');
+    const refuse = (
+      activity: Activity,
+      code: Problem['code'] = RefusalCode.AnswerUnfit,
+    ) => act(() => formOf(activity)?.onRefusal(code));
+    const answerAgain = (activity: Activity) =>
+      act(() => formOf(activity)?.onNewAnswer());
+
+    describe('display', () => {
+      it.each(directions)(
+        'should tell why the refused form is gone, %s a peer review',
+        (_direction, before, after) => {
+          const { rerender } = renderView(before);
+          const region = announced();
+          expect(region.textContent).toBe('');
+          oldButton(before).focus();
+
+          refuse(before);
+          rerender(view(after));
+
+          expect(announced()).toBe(region);
+          expect(region.textContent).toContain(
+            'แบบฝึกหัดนี้ถูกแก้ไข คำตอบครั้งนี้จึงไม่ถูกนับ',
+          );
+          expect(region.contains(document.activeElement)).toBe(true);
+        },
+      );
+
+      it.each<[Problem['code'], boolean]>([
+        [RefusalCode.ReviewClosed, true],
+        [RefusalCode.NotFound, true],
+        [LocalProblemCode.NoReply, false],
+      ])('should tell of it after %s: %s', (code, isTold) => {
+        const { rerender } = renderView(graded);
+
+        refuse(graded, code);
+        rerender(view(reviewed));
+
+        expect(announced().textContent !== '').toBe(isTold);
+      });
+
+      it('should leave the focus of a learner who moved on', () => {
+        const { rerender } = renderView(graded);
+        refuse(graded);
+        currentStep().focus();
+
+        rerender(view(reviewed));
+
+        expect(announced().textContent).not.toBe('');
+        expect(document.activeElement).toBe(currentStep());
+      });
+
+      it.each(directions)(
+        'should say nothing with no answer refused, %s a peer review',
+        (_direction, before, after) => {
+          const { rerender } = renderView(before);
+          act(() => hintList()?.onRefusal(RefusalCode.HintChanged));
+
+          rerender(view(after));
+
+          expect(announced().textContent).toBe('');
+        },
+      );
+
+      it.each<[string, Activity]>([
+        ['a graded exercise', graded],
+        ['a peer review', reviewed],
+      ])(
+        'should leave the form to tell of it when the kind stays, for %s',
+        (_kind, before) => {
+          const { rerender } = renderView(before);
+          oldButton(before).focus();
+
+          refuse(before);
+          rerender(view({ ...before, exercise: { ...before.exercise } }));
+
+          expect(announced().textContent).toBe('');
+          expect(document.activeElement).toBe(oldButton(before));
+        },
+      );
+    });
+
+    describe('event', () => {
+      it.each(directions)(
+        'should drop it once the learner starts on the new form, %s a peer review',
+        (_direction, before, after) => {
+          const { rerender } = renderView(before);
+          refuse(before);
+          rerender(view(after));
+
+          answerAgain(after);
+
+          expect(announced().textContent).toBe('');
+        },
+      );
+
+      it('should say nothing once it is sent again and is right', () => {
+        const { rerender } = renderView(graded);
+        refuse(graded);
+        rerender(
+          view(graded, { reloadProblem: { code: LocalProblemCode.NoReply } }),
+        );
+        answerAgain(graded);
+        act(() => formOf(graded)?.onRight());
+
+        rerender(view(reviewed));
+
+        expect(announced().textContent).toBe('');
       });
     });
   });

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 describe('focusUnlessMovedOn()', async () => {
   const { default: focusUnlessMovedOn } = await import('.');
@@ -24,6 +24,30 @@ describe('focusUnlessMovedOn()', async () => {
     focusUnlessMovedOn({ target });
 
     expect(document.activeElement).toBe(target);
+  });
+
+  // NOTE: Where WebKit leaves the focus of a control that was tapped.
+  it('should focus the target when the focus is on what holds it', () => {
+    document.body.innerHTML =
+      '<main tabindex="-1"><p tabindex="-1">ผล</p></main>';
+    const target = document.querySelector('p') as HTMLParagraphElement;
+    document.querySelector('main')?.focus();
+
+    focusUnlessMovedOn({ target });
+
+    expect(document.activeElement).toBe(target);
+  });
+
+  it('should lay the page out before focusing, or WebKit does not scroll', () => {
+    const { target } = setUp();
+    const layOutSpy = vi.spyOn(target, 'getBoundingClientRect');
+    const focusSpy = vi.spyOn(target, 'focus');
+
+    focusUnlessMovedOn({ target });
+
+    expect(layOutSpy.mock.invocationCallOrder[0]).toBeLessThan(
+      focusSpy.mock.invocationCallOrder[0] ?? 0,
+    );
   });
 
   it('should focus the target when the focus is still in the origin', () => {

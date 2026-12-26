@@ -163,6 +163,27 @@ describe('<SignInForm />', async () => {
         expect(field('รหัสผ่าน').value).toBe('');
         expect(document.activeElement).toBe(field('รหัสผ่าน'));
       });
+
+      it('should leave a person who moved on where they are', async () => {
+        const user = userEvent.setup();
+        render(
+          <>
+            <a href="/">หน้าแรก</a>
+            <SignInForm />
+          </>,
+        );
+        const away = screen.getByRole('link');
+        sendSpy.mockImplementation(async () => {
+          away.focus();
+          return { code: RefusalCode.CredentialsWrong };
+        });
+        await fillIn(user);
+
+        await user.click(submit());
+
+        expect(field('รหัสผ่าน').value).toBe('');
+        expect(document.activeElement).toBe(away);
+      });
     });
   });
 
@@ -222,12 +243,14 @@ describe('<SignInForm />', async () => {
         render(<SignInForm />);
         await fillIn(user);
         const report = screen.getByRole('alert').textContent;
+        const scrollSpy = vi.spyOn(submit(), 'scrollIntoView');
 
         await user.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
 
         expect(report).toContain('ไม่ได้รับคำตอบ คำขออาจส่งไม่ถึงระบบ');
         expect(signInSpy).toHaveBeenCalledOnce();
         expect(document.activeElement).toBe(submit());
+        expect(scrollSpy).toHaveBeenCalledOnce();
       });
     });
   });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import focusInView from 'common/utils/focusInView';
 import { ELEMENT_ID } from 'modules/exam/pages/ExamPage/keys';
 import type { UseSubmitGuardParams, UseSubmitGuardReturn } from './types';
 
@@ -24,7 +25,7 @@ export default function useSubmitGuard({
       return false;
     }
     setBlocked(true);
-    document.getElementById(ELEMENT_ID.reviewItem(refusedNumber))?.focus();
+    focusInView(document.getElementById(ELEMENT_ID.reviewItem(refusedNumber)));
     return true;
   };
 

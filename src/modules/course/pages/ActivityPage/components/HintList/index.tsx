@@ -1,5 +1,6 @@
 import { useEffectEvent, useId, useLayoutEffect, useRef } from 'react';
 import Panel from 'common/components/Panel';
+import focusUnlessMovedOn from 'common/utils/focusUnlessMovedOn';
 import { SessionStatus } from 'modules/api/constants';
 import { useSessionContext } from 'modules/api/contexts/SessionContext';
 import type { Hint } from 'modules/api/types';
@@ -7,7 +8,6 @@ import HintItem from 'modules/course/pages/ActivityPage/components/HintItem';
 import { STALE_LESSON_CODES } from 'modules/course/pages/ActivityPage/constants';
 import useHintOpening from 'modules/course/pages/ActivityPage/hooks/useHintOpening';
 import * as locales from 'modules/course/pages/ActivityPage/locales';
-import focusUnlessMovedOn from 'modules/course/utils/focusUnlessMovedOn';
 import styles from './styles.module.css';
 import type { HintListProps } from './types';
 

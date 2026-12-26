@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import ButtonLink from 'common/components/ButtonLink';
 import FailedStatus from 'common/components/FailedStatus';
 import LoadingStatus from 'common/components/LoadingStatus';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import {
   RefusalCode,
   ResourceStatus,
@@ -18,7 +19,6 @@ import ExamSheet from './components/ExamSheet';
 import SavedResultGate from './components/SavedResultGate';
 import * as locales from './locales';
 import styles from './styles.module.css';
-import focusTitle from './utils/focusTitle';
 
 export default function ExamPage() {
   const { examId = '' } = useParams<'examId'>();
@@ -74,7 +74,7 @@ export default function ExamPage() {
       {resource.status === ResourceStatus.Loading && <LoadingStatus />}
       {resource.status === ResourceStatus.NotFound && (
         <>
-          <h1 ref={statusBeforeReload && focusTitle} tabIndex={-1}>
+          <h1 ref={statusBeforeReload && takeLostFocus} tabIndex={-1}>
             {locales.NOT_FOUND}
           </h1>
           {wasRefused && <p>{locales.NOT_COUNTED}</p>}

@@ -1,5 +1,5 @@
+import takeLostFocus from 'common/utils/takeLostFocus';
 import WayToSignIn from 'modules/account/pages/ResetPasswordPage/components/WayToSignIn';
-import takeLostFocus from 'modules/account/pages/ResetPasswordPage/utils/takeLostFocus';
 import * as locales from './locales';
 import styles from './styles.module.css';
 

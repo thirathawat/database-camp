@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import focusFirstControl from '.';
 
 afterEach(() => {
@@ -12,6 +12,16 @@ describe('focusFirstControl()', () => {
     focusFirstControl(['add']);
 
     expect(document.activeElement?.id).toBe('add');
+  });
+
+  it('should bring the control into view', () => {
+    document.body.innerHTML = '<button id="add">เพิ่ม</button>';
+    const button = document.querySelector('button') as HTMLButtonElement;
+    const scrollSpy = vi.spyOn(button, 'scrollIntoView');
+
+    focusFirstControl(['add']);
+
+    expect(scrollSpy).toHaveBeenCalledOnce();
   });
 
   it('should pass over missing parts and parts without a usable control', () => {

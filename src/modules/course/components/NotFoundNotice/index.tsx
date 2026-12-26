@@ -1,12 +1,9 @@
 import ButtonLink from 'common/components/ButtonLink';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import * as locales from 'modules/course/locales';
-import focusUnlessMovedOn from 'modules/course/utils/focusUnlessMovedOn';
 import { SitePath } from 'modules/root/paths';
 import styles from './styles.module.css';
 import type { NotFoundNoticeProps } from './types';
-
-const focusTitle = (title: HTMLHeadingElement | null) =>
-  focusUnlessMovedOn({ target: title });
 
 /** The page of a lesson or activity that is not there. */
 export default function NotFoundNotice({
@@ -16,7 +13,7 @@ export default function NotFoundNotice({
 }: NotFoundNoticeProps) {
   return (
     <div className={styles.notice}>
-      <h1 ref={shouldFocusTitle ? focusTitle : undefined} tabIndex={-1}>
+      <h1 ref={shouldFocusTitle ? takeLostFocus : undefined} tabIndex={-1}>
         {title}
       </h1>
       {note && <p>{note}</p>}

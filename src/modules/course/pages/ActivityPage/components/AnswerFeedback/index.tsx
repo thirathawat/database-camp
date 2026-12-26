@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import ResultPanel from 'common/components/ResultPanel';
 import { ResultKind } from 'common/components/ResultPanel/constants';
+import focusUnlessMovedOn from 'common/utils/focusUnlessMovedOn';
 import { RefusalCode } from 'modules/api/constants';
 import OwnDiagramNotice from 'modules/course/pages/ActivityPage/components/OwnDiagramNotice';
 import { FeedbackKind } from 'modules/course/pages/ActivityPage/constants';
@@ -9,19 +10,26 @@ import { REFUSAL_MESSAGE_MAPPER } from './mappers';
 import styles from './styles.module.css';
 import type { AnswerFeedbackProps } from './types';
 
-/** Announces how sending an answer went, and moves to a right result. */
+/**
+ * Announces how sending an answer went, and moves to a right result unless the
+ * learner has moved on.
+ */
 export default function AnswerFeedback({
   lessonId,
   feedback,
   diagramActivityId,
+  formRef,
 }: AnswerFeedbackProps) {
   const rightRef = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
     if (feedback?.kind === FeedbackKind.Right) {
-      rightRef.current?.focus();
+      focusUnlessMovedOn({
+        target: rightRef.current,
+        origin: formRef.current,
+      });
     }
-  }, [feedback]);
+  }, [feedback, formRef]);
 
   return (
     <div className={styles.feedback} role="status">

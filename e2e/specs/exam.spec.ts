@@ -7,6 +7,7 @@ import { readAnswer, solve } from 'e2e/solve';
 const EXAM_ID = 'relational-database-exam';
 const exam = readExam(EXAM_ID);
 const count = exam.questions.length;
+const placement = readExam('placement');
 
 test('should bring back five answers and the current question after a reload', async ({
   page,
@@ -76,4 +77,27 @@ test('should open the saved result when the same attempt is sent again after a l
       name: new RegExp(`${exam.title}.*ตอบถูก ${count} จาก ${count} ข้อ`),
     }),
   ).toHaveCount(1);
+});
+
+// WebKit drops the scroll of `focus()` when the page changes in the same step.
+test('should keep the number of each next question on screen', async ({
+  page,
+}) => {
+  const total = placement.questions.length;
+  const heading = (number: number) =>
+    page.getByRole('heading', { name: `ข้อที่ ${number} จาก ${total}` });
+  await register(page.request);
+  await page.goto('/exams/placement');
+  await page.getByRole('button', { name: 'เริ่มทำแบบทดสอบ' }).click();
+  await expect(heading(1)).toBeFocused();
+
+  for (let number = 2; number <= total; number += 1) {
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    );
+    await page.getByRole('button', { name: 'ข้อถัดไป', exact: true }).click();
+
+    await expect(heading(number)).toBeFocused();
+    await expect(heading(number)).toBeInViewport({ ratio: 1 });
+  }
 });

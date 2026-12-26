@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import { RefusalCode } from 'modules/api/constants';
 import type { Answer } from 'modules/api/types';
 import { ExamStage } from 'modules/exam/constants';
@@ -6,7 +7,6 @@ import ClosedExam from 'modules/exam/pages/ExamPage/components/ClosedExam';
 import ExamIntro from 'modules/exam/pages/ExamPage/components/ExamIntro';
 import QuestionStep from 'modules/exam/pages/ExamPage/components/QuestionStep';
 import ReviewStep from 'modules/exam/pages/ExamPage/components/ReviewStep';
-import focusTitle from 'modules/exam/pages/ExamPage/utils/focusTitle';
 import checkQuestions from 'modules/exam/utils/checkQuestions';
 import { SitePath } from 'modules/root/paths';
 import useExamDraft from './hooks/useExamDraft';
@@ -74,7 +74,7 @@ export default function ExamSheet({
           {LEAVE}
         </Link>
       )}
-      <h1 ref={shouldFocusTitle ? focusTitle : undefined} tabIndex={-1}>
+      <h1 ref={shouldFocusTitle ? takeLostFocus : undefined} tabIndex={-1}>
         {exam.title}
       </h1>
       {!isAnswering && <ExamIntro exam={exam} onStart={handleStart} />}

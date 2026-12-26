@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 import Button from 'common/components/Button';
 import { ExerciseKind } from 'modules/api/constants';
 import type { Answer } from 'modules/api/types';
@@ -23,6 +23,7 @@ export default function AnswerForm({
   submission,
 }: AnswerFormProps) {
   const fieldId = useId();
+  const formRef = useRef<HTMLDivElement>(null);
   const { exercise } = activity;
   const [answer, setAnswer] = useDraftAnswer({
     exercise,
@@ -49,7 +50,7 @@ export default function AnswerForm({
   };
 
   return (
-    <div className={styles.form}>
+    <div className={styles.form} ref={formRef}>
       <ExerciseField
         id={fieldId}
         exercise={exercise}
@@ -68,6 +69,7 @@ export default function AnswerForm({
         <AnswerFeedback
           lessonId={lessonId}
           feedback={feedback}
+          formRef={formRef}
           diagramActivityId={
             exercise.kind === ExerciseKind.PeerReview
               ? exercise.diagramActivityId

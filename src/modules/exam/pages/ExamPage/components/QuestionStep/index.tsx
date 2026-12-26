@@ -1,6 +1,7 @@
 import { useEffectEvent, useId, useLayoutEffect, useRef } from 'react';
 import Markdown from 'common/components/Markdown';
 import Panel from 'common/components/Panel';
+import focusInView from 'common/utils/focusInView';
 import QuestionNavigation from 'modules/exam/pages/ExamPage/components/QuestionNavigation';
 import { ELEMENT_ID } from 'modules/exam/pages/ExamPage/keys';
 import ExerciseField from 'modules/exercise/components/ExerciseField';
@@ -28,7 +29,7 @@ export default function QuestionStep({
   const fieldId = ELEMENT_ID.question(number);
 
   const focusArrival = useEffectEvent(() => {
-    // As with `focusTitle`, a learner who moved on stays where they are. A
+    // As with `takeLostFocus`, a learner who moved on stays where they are. A
     // move they asked for takes the pressed button away with the last question.
     if (!shouldFocus || !document.activeElement?.contains(stepRef.current)) {
       return;
@@ -37,7 +38,7 @@ export default function QuestionStep({
       focusProblem({ id: fieldId, problem: refusal });
       return;
     }
-    headingRef.current?.focus();
+    focusInView(headingRef.current);
   });
   useLayoutEffect(() => focusArrival(), []);
 

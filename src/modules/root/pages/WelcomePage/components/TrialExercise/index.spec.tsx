@@ -91,6 +91,19 @@ describe('<TrialExercise />', async () => {
         expect(document.activeElement).toBe(result().firstElementChild);
         expect(fetchSpy).not.toHaveBeenCalled();
       });
+
+      it('should bring the result into view', async () => {
+        const scrollSpy = vi.spyOn(
+          HTMLParagraphElement.prototype,
+          'scrollIntoView',
+        );
+        const user = userEvent.setup();
+        render(<TrialExercise />);
+
+        await answerWith(user, 'guest_id');
+
+        expect(scrollSpy.mock.contexts).toEqual([result().firstElementChild]);
+      });
     });
   });
 

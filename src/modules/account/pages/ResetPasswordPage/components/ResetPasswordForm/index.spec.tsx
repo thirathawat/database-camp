@@ -270,6 +270,7 @@ describe('<ResetPasswordForm />', async () => {
         const user = userEvent.setup();
         const router = renderForm();
         await fillIn(user);
+        const scrollSpy = vi.spyOn(submit(), 'scrollIntoView');
 
         await user.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
 
@@ -278,6 +279,7 @@ describe('<ResetPasswordForm />', async () => {
           password: 'battery staple',
         });
         expect(document.activeElement).toBe(submit());
+        expect(scrollSpy).toHaveBeenCalledOnce();
         expect(router.state.location.pathname).toBe('/reset-password');
       });
     });

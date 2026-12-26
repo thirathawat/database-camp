@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import SignOutButton from 'modules/account/components/SignOutButton';
 import * as accountLocales from 'modules/account/locales';
-import takeLostFocus from 'modules/account/pages/ResetPasswordPage/utils/takeLostFocus';
 import { SessionStatus } from 'modules/api/constants';
 import { useSessionContext } from 'modules/api/contexts/SessionContext';
 import { SitePath } from 'modules/root/paths';

@@ -3,6 +3,7 @@ import { Navigate } from 'react-router';
 import Button from 'common/components/Button';
 import FailedStatus from 'common/components/FailedStatus';
 import TextField from 'common/components/TextField';
+import focusInView from 'common/utils/focusInView';
 import useFieldErrors from 'modules/account/hooks/useFieldErrors';
 import * as accountLocales from 'modules/account/locales';
 import formStyles from 'modules/account/styles/form.module.css';
@@ -42,7 +43,7 @@ export default function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   };
 
   const handleRetry = () => {
-    submitRef.current?.focus();
+    focusInView(submitRef.current);
     formRef.current?.requestSubmit();
   };
 

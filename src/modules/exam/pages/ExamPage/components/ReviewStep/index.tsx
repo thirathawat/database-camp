@@ -1,12 +1,12 @@
 import Button from 'common/components/Button';
 import Panel from 'common/components/Panel';
 import { LOADING } from 'common/locales';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import { ExamKind } from 'modules/api/constants';
 import ReviewList from 'modules/exam/pages/ExamPage/components/ReviewList';
 import SendProblem from 'modules/exam/pages/ExamPage/components/SendProblem';
 import SubmitConfirmation from 'modules/exam/pages/ExamPage/components/SubmitConfirmation';
 import { PLACEMENT_FINAL } from 'modules/exam/pages/ExamPage/locales';
-import focusTitle from 'modules/exam/pages/ExamPage/utils/focusTitle';
 import { AnswerStatus } from 'modules/exercise/constants';
 import useSubmitGuard from './hooks/useSubmitGuard';
 import * as locales from './locales';
@@ -40,7 +40,7 @@ export default function ReviewStep(props: ReviewStepProps) {
 
   return (
     <Panel className={styles.review}>
-      <h2 ref={shouldFocus ? focusTitle : undefined} tabIndex={-1}>
+      <h2 ref={shouldFocus ? takeLostFocus : undefined} tabIndex={-1}>
         {locales.TITLE}
       </h2>
       {kind === ExamKind.Placement && <p>{PLACEMENT_FINAL}</p>}

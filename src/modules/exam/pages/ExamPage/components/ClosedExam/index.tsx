@@ -2,13 +2,13 @@ import { useState } from 'react';
 import ButtonLink from 'common/components/ButtonLink';
 import FailedStatus from 'common/components/FailedStatus';
 import LoadingStatus from 'common/components/LoadingStatus';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import { ExamKind, ResourceStatus } from 'modules/api/constants';
 import useResource from 'modules/api/hooks/useResource';
 import fetchExams from 'modules/api/services/fetchExams';
 import { GO_TO_EXAMS } from 'modules/exam/locales';
 import ResultRedirect from 'modules/exam/pages/ExamPage/components/ResultRedirect';
 import { NOT_COUNTED } from 'modules/exam/pages/ExamPage/locales';
-import focusTitle from 'modules/exam/pages/ExamPage/utils/focusTitle';
 import draftStorage from 'modules/exam/utils/draftStorage';
 import { SitePath } from 'modules/root/paths';
 import * as locales from './locales';
@@ -45,7 +45,7 @@ export default function ClosedExam({
   const saved = attempts.find((attempt) => attempt.id === sentAttemptId);
   const result = saved ?? placement;
   // The button that led here is gone, so the focus comes to the title.
-  const titleRef = wasRefused || shouldFocusTitle ? focusTitle : undefined;
+  const titleRef = wasRefused || shouldFocusTitle ? takeLostFocus : undefined;
 
   if (resource.status === ResourceStatus.Loading) {
     return <LoadingStatus />;

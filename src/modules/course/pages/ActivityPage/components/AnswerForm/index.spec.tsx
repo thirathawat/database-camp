@@ -169,6 +169,20 @@ describe('<AnswerForm />', async () => {
     });
   });
 
+  describe('the answer is graded right', () => {
+    describe('display', () => {
+      it('should move from the send button to the result', () => {
+        const { rerender } = render(form());
+        send().focus();
+
+        showFeedback({ kind: FeedbackKind.Right, pointsEarned: 10 });
+        rerender(form());
+
+        expect(document.activeElement?.textContent).toBe('ถูกต้อง ได้ 10 แต้ม');
+      });
+    });
+  });
+
   describe('review is closed', () => {
     describe('display', () => {
       it('should lead to the diagram activity of this lesson', () => {

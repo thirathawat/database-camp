@@ -2,6 +2,7 @@ import { useRef, type SubmitEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 import Button from 'common/components/Button';
 import TextField from 'common/components/TextField';
+import focusInView from 'common/utils/focusInView';
 import RequestFailure from 'modules/account/components/RequestFailure';
 import useFieldErrors from 'modules/account/hooks/useFieldErrors';
 import useRequest from 'modules/api/hooks/useRequest';
@@ -39,7 +40,7 @@ export default function RegisterForm() {
   };
 
   const handleRetry = () => {
-    submitRef.current?.focus();
+    focusInView(submitRef.current);
     formRef.current?.requestSubmit();
   };
 

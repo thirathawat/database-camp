@@ -1,9 +1,9 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Button from 'common/components/Button';
+import takeLostFocus from 'common/utils/takeLostFocus';
 import { RefusalCode } from 'modules/api/constants';
 import ConfirmHintDialog from 'modules/course/pages/ActivityPage/components/ConfirmHintDialog';
 import * as locales from 'modules/course/pages/ActivityPage/locales';
-import focusUnlessMovedOn from 'modules/course/utils/focusUnlessMovedOn';
 import { WORKING_LABEL_MAPPER } from './mappers';
 import styles from './styles.module.css';
 import type { ClosedHintProps } from './types';
@@ -19,20 +19,12 @@ export default function ClosedHint({
 }: ClosedHintProps) {
   /** The cost the question on screen asks about. */
   const [askedCost, setAskedCost] = useState<number>();
-  const refusalRef = useRef<HTMLParagraphElement>(null);
   const isRefused = failureCode === RefusalCode.HintUnaffordable;
   // NOTE: The server never charges twice, so another try needs no question.
   const isRetry = failureCode !== undefined && !isRefused;
   // NOTE: Points earned since may cover it, and then the refusal is over.
   const isUnaffordable = isRefused && cost > points;
   const hasButton = isRetry || cost <= points;
-
-  // NOTE: The refusal takes the button away, and the focus would go with it.
-  useLayoutEffect(() => {
-    if (isUnaffordable) {
-      focusUnlessMovedOn({ target: refusalRef.current });
-    }
-  }, [isUnaffordable]);
 
   // NOTE: A question about another cost is over, also if the cost comes back.
   if (askedCost !== undefined && askedCost !== cost) {
@@ -60,7 +52,8 @@ export default function ClosedHint({
       </p>
       {isRetry && <p role="alert">{locales.HINT_NOT_OPENED}</p>}
       {isUnaffordable && (
-        <p ref={refusalRef} role="alert" tabIndex={-1}>
+        // NOTE: The refusal takes the button away, and the focus would go with it.
+        <p ref={takeLostFocus} role="alert" tabIndex={-1}>
           {locales.HINT_UNAFFORDABLE}
         </p>
       )}

@@ -285,6 +285,7 @@ describe('<RegisterForm />', async () => {
         const user = userEvent.setup();
         renderForm();
         await fillIn(user);
+        const scrollSpy = vi.spyOn(submit(), 'scrollIntoView');
 
         await user.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
 
@@ -294,6 +295,7 @@ describe('<RegisterForm />', async () => {
           password: 'password',
         });
         expect(document.activeElement).toBe(submit());
+        expect(scrollSpy).toHaveBeenCalledOnce();
       });
     });
   });

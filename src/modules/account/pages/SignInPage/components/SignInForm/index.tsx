@@ -2,6 +2,8 @@ import { CircleAlert } from 'lucide-react';
 import { useRef, type SubmitEvent } from 'react';
 import Button from 'common/components/Button';
 import TextField from 'common/components/TextField';
+import focusInView from 'common/utils/focusInView';
+import focusUnlessMovedOn from 'common/utils/focusUnlessMovedOn';
 import RequestFailure from 'modules/account/components/RequestFailure';
 import useFieldErrors from 'modules/account/hooks/useFieldErrors';
 import useRequest from 'modules/api/hooks/useRequest';
@@ -46,12 +48,12 @@ export default function SignInForm() {
     const password = passwordRef.current;
     if (failure?.code === RefusalCode.CredentialsWrong && password) {
       password.value = '';
-      password.focus();
+      focusUnlessMovedOn({ target: password, origin: formRef.current });
     }
   };
 
   const handleRetry = () => {
-    submitRef.current?.focus();
+    focusInView(submitRef.current);
     formRef.current?.requestSubmit();
   };
 

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { LocalProblemCode, RefusalCode } from 'modules/api/constants';
@@ -8,14 +9,19 @@ import type { Feedback } from 'modules/course/pages/ActivityPage/types';
 describe('<AnswerFeedback />', async () => {
   const { default: AnswerFeedback } = await import('.');
 
+  const formRef = createRef<HTMLDivElement>();
   const view = (feedback?: Feedback) => (
     <MemoryRouter>
-      <button type="button">ส่งคำตอบ</button>
-      <AnswerFeedback
-        feedback={feedback}
-        lessonId="hotel"
-        diagramActivityId="draw"
-      />
+      <input aria-label="ที่อื่น" />
+      <div ref={formRef}>
+        <button type="button">ส่งคำตอบ</button>
+        <AnswerFeedback
+          feedback={feedback}
+          formRef={formRef}
+          lessonId="hotel"
+          diagramActivityId="draw"
+        />
+      </div>
     </MemoryRouter>
   );
 
@@ -63,6 +69,15 @@ describe('<AnswerFeedback />', async () => {
           expect(region.contains(document.activeElement)).toBe(true);
         },
       );
+
+      it('should leave a person who moved on where they are', () => {
+        const { rerender } = render(view());
+        screen.getByRole('textbox').focus();
+
+        rerender(view({ kind: FeedbackKind.Right, pointsEarned: 20 }));
+
+        expect(document.activeElement).toBe(screen.getByRole('textbox'));
+      });
     });
   });
 

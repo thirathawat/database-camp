@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import Button from 'common/components/Button';
 import FailedStatus from 'common/components/FailedStatus';
+import focusInView from 'common/utils/focusInView';
 import useRequest from 'modules/api/hooks/useRequest';
 import signOut from 'modules/api/services/signOut';
 import * as locales from './locales';
@@ -13,7 +14,7 @@ export default function SignOutButton() {
   const handleSignOut = () => void send(signOut);
 
   const handleRetry = () => {
-    buttonRef.current?.focus();
+    focusInView(buttonRef.current);
     handleSignOut();
   };
 

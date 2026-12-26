@@ -68,10 +68,12 @@ describe('<SignOutButton />', async () => {
         expect(screen.getByRole('alert').textContent).toContain(
           'ออกจากระบบไม่สำเร็จ คุณอาจยังอยู่ในระบบ',
         );
+        const scrollSpy = vi.spyOn(button(), 'scrollIntoView');
         await user.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
 
         expect(signOutSpy).toHaveBeenCalledOnce();
         expect(document.activeElement).toBe(button());
+        expect(scrollSpy).toHaveBeenCalledOnce();
       });
     });
   });

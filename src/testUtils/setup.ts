@@ -12,3 +12,7 @@ HTMLDialogElement.prototype.showModal ??= function showModal() {
 HTMLDialogElement.prototype.close ??= function close() {
   this.open = false;
 };
+
+// NOTE: jsdom lays nothing out, so there is nowhere to scroll to.
+/** Leaves the page where it is. */
+Element.prototype.scrollIntoView ??= function scrollIntoView() {};

@@ -72,6 +72,15 @@ describe('useFieldErrors()', async () => {
       expect(document.activeElement).toBe(field('อีเมล'));
     });
 
+    it('should bring the field that takes the focus into view', () => {
+      render(<Form found={{ email: 'ผิด' }} />);
+      const scrollSpy = vi.spyOn(field('อีเมล'), 'scrollIntoView');
+
+      submit();
+
+      expect(scrollSpy).toHaveBeenCalledOnce();
+    });
+
     it('should have the error in the page when the focus arrives', () => {
       const errorAtFocusSpy = vi.fn();
       render(<Form found={{ email: 'ผิด' }} />);
@@ -114,6 +123,32 @@ describe('useFieldErrors()', async () => {
       rerender(<Form refusal={{ ...taken }} />);
 
       expect(document.activeElement).toBe(screen.getByRole('button'));
+    });
+
+    it('should go to it from another field of the form', () => {
+      const { rerender } = render(<Form />);
+      field('ชื่อ').focus();
+
+      rerender(<Form refusal={taken} />);
+
+      expect(document.activeElement).toBe(field('อีเมล'));
+    });
+
+    it('should leave a person who left the form where they are', () => {
+      const page = (refusal?: FieldRefusal<Field>) => (
+        <>
+          <a href="/">หน้าแรก</a>
+          <Form refusal={refusal} />
+        </>
+      );
+      const { rerender } = render(page());
+      const away = screen.getByRole('link');
+      away.focus();
+
+      rerender(page(taken));
+
+      expect(errorOf('email')).toBe('ซ้ำ');
+      expect(document.activeElement).toBe(away);
     });
 
     it('should show a mistake of the field over the refusal', () => {

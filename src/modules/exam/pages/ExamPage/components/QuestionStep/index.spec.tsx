@@ -123,6 +123,17 @@ describe('<QuestionStep />', async () => {
         expect(document.activeElement).toBe(heading());
         expect(heading().getAttribute('tabindex')).toBe('-1');
       });
+
+      it('should bring the number of the question into view', () => {
+        const scrollSpy = vi.spyOn(
+          HTMLHeadingElement.prototype,
+          'scrollIntoView',
+        );
+
+        renderStep({ shouldFocus: true });
+
+        expect(scrollSpy.mock.contexts).toEqual([heading()]);
+      });
     });
   });
 

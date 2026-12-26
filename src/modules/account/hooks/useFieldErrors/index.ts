@@ -1,20 +1,19 @@
 import { useEffect, useState, type FormEvent, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
+import focusInView from 'common/utils/focusInView';
+import focusUnlessMovedOn from 'common/utils/focusUnlessMovedOn';
 import type { UseFieldErrorsParams, UseFieldErrorsReturn } from './types';
 
-const focusField = (
-  formRef: RefObject<HTMLFormElement | null>,
-  field: string,
-) => {
-  formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
-};
+const findField = (formRef: RefObject<HTMLFormElement | null>, field: string) =>
+  formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`) ?? null;
 
 /**
  * Holds what is wrong with the fields of a form, and moves the focus to the
  * first field that needs another look.
  *
  * A refusal is about the value that was sent, so it is dropped once that field
- * changes.
+ * changes. It comes with a reply, so it takes the focus only from a person who
+ * has not left the form.
  *
  * @example
  * ```ts
@@ -41,7 +40,10 @@ export default function useFieldErrors<Field extends string>({
 
   useEffect(() => {
     if (standingRefusal?.field) {
-      focusField(formRef, standingRefusal.field);
+      focusUnlessMovedOn({
+        target: findField(formRef, standingRefusal.field),
+        origin: formRef.current,
+      });
     }
   }, [formRef, standingRefusal?.field]);
 
@@ -54,7 +56,7 @@ export default function useFieldErrors<Field extends string>({
     flushSync(() => setMistakes(found));
     const mistaken = Object.keys(found).find((field) => found[field as Field]);
     if (mistaken) {
-      focusField(formRef, mistaken);
+      focusInView(findField(formRef, mistaken));
     }
     return Boolean(mistaken);
   };

@@ -1,3 +1,4 @@
+import focusInView from 'common/utils/focusInView';
 import { CONTROL_SELECTOR } from './constants';
 
 /**
@@ -12,7 +13,7 @@ export default function focusFirstControl(ids: string[]): void {
       ? element
       : element?.querySelector(CONTROL_SELECTOR);
     if (control instanceof HTMLElement) {
-      control.focus();
+      focusInView(control);
       return;
     }
   }

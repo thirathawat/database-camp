@@ -185,12 +185,14 @@ describe('<RenameForm />', async () => {
         const user = userEvent.setup();
         render(<RenameForm name="Mint" />);
         const report = screen.getByRole('alert').textContent;
+        const scrollSpy = vi.spyOn(submit(), 'scrollIntoView');
 
         await user.click(screen.getByRole('button', { name: 'ลองอีกครั้ง' }));
 
         expect(report).toContain('ไม่ได้รับคำตอบ คำขออาจส่งไม่ถึงระบบ');
         expect(renameAccountSpy).toHaveBeenCalledExactlyOnceWith('Mint');
         expect(document.activeElement).toBe(submit());
+        expect(scrollSpy).toHaveBeenCalledOnce();
       });
 
       it('should not announce that it was saved', async () => {

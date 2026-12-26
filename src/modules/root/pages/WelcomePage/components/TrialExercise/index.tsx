@@ -4,6 +4,7 @@ import Character from 'common/components/Character';
 import Panel from 'common/components/Panel';
 import ResultPanel from 'common/components/ResultPanel';
 import { ResultKind } from 'common/components/ResultPanel/constants';
+import focusInView from 'common/utils/focusInView';
 import { ExerciseKind } from 'modules/api/constants';
 import type { Answer } from 'modules/api/types';
 import ExerciseField from 'modules/exercise/components/ExerciseField';
@@ -27,7 +28,7 @@ export default function TrialExercise() {
 
   useEffect(() => {
     if (feedback?.kind === ResultKind.Right) {
-      resultRef.current?.focus();
+      focusInView(resultRef.current);
     }
   }, [feedback]);
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 describe('takeLostFocus()', async () => {
   const { default: takeLostFocus } = await import('.');
@@ -29,6 +29,15 @@ describe('takeLostFocus()', async () => {
     takeLostFocus(element);
 
     expect(document.activeElement).toBe(element);
+  });
+
+  it('should bring an element that takes the focus into view', () => {
+    const element = add('p');
+    const scrollSpy = vi.spyOn(element, 'scrollIntoView');
+
+    takeLostFocus(element);
+
+    expect(scrollSpy).toHaveBeenCalledOnce();
   });
 
   it('should leave a focus that is elsewhere', () => {

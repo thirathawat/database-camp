@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { ELEMENT_ID } from 'modules/exam/pages/ExamPage/keys';
 import type { UseSubmitGuardParams } from './types';
 
 describe('useSubmitGuard()', async () => {
@@ -60,6 +61,20 @@ describe('useSubmitGuard()', async () => {
   });
 
   describe('an answer would be refused', () => {
+    it('should take the learner to that answer, all of it in view', () => {
+      const item = document.body.appendChild(document.createElement('div'));
+      onTestFinished(() => item.remove());
+      item.id = ELEMENT_ID.reviewItem(3);
+      item.tabIndex = -1;
+      const scrollSpy = vi.spyOn(item, 'scrollIntoView');
+      const result = renderGuard({ refusedNumber: 3 });
+
+      act(() => result.current.submit());
+
+      expect(document.activeElement).toBe(item);
+      expect(scrollSpy).toHaveBeenCalledOnce();
+    });
+
     it.each(['submit', 'sendAgain'] as const)(
       'should not send by %s()',
       (action) => {

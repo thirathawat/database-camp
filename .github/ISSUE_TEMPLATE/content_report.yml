@@ -1,0 +1,23 @@
+name: Content report
+description: A lesson, an exercise or an exam is wrong, unclear or misspelled
+labels: [content]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Where is it?
+      description: The address of the page, or the title of the lesson, activity or exam.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+      description: Quote the text. For an exercise, include the answer you gave and the result. Do not reveal the answers of an exam beyond what the report needs.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should it say?
+      description: Add a source when a fact is in question.

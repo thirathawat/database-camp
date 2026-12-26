@@ -1,0 +1,44 @@
+name: Bug report
+description: Something on the site, in the API or in the server does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leave out passwords, session cookies, reset links and other learners' names or addresses. Do not report a security vulnerability here; [report it privately](https://github.com/thirathawat/database-camp/security/advisories/new).
+  - type: textarea
+    id: observed
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Name the lesson, activity or exam when the problem is in one.
+      placeholder: |
+        1. Open the lesson "ตารางกลางของ Many to Many"
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari 18
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: If you run the server yourself.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or errors

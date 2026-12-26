@@ -1,8 +1,12 @@
 # Database Camp
 
+[![CI](https://github.com/thirathawat/database-camp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thirathawat/database-camp/actions/workflows/ci.yml)
+
 Database Camp teaches database design in Thai. A learner reads a short lesson, tries it in exercises such as drawing the tables of a hotel, and takes an exam for a badge at the end of each topic. A placement test suggests where to begin.
 
 This is a new version, written from zero, of [DatabaseCampWebApplication](https://github.com/ganinw13120/DatabaseCampWebApplication) and [DATABASECAMP-API](https://github.com/DatabaseCamp-io/DATABASECAMP-API). It keeps their subject, their logo and their main colors. The interface and the content are in Thai; the code and the documentation are in English.
+
+![Three phone screens: the course with the next lesson, a library's tables with their relationships, and a passed exam with its badge](docs/assets/screens.jpg)
 
 ## Quick start
 
@@ -62,7 +66,8 @@ You need [Node.js](https://nodejs.org/) 24.15 or a later 24.x release, or 26 and
 | [Design](docs/design.md)                 | Change the interface without breaking its rules             |
 | [Content](content/README.md)             | See what the starting content covers and how it was checked |
 | [Contributing](CONTRIBUTING.md)          | Set up the checks and prepare a change                      |
+| [Security](SECURITY.md)                  | Report a vulnerability and see how accounts are protected   |
 
 ## License
 
-The two earlier repositories have no license, so ask their owners before publishing anything that comes from them, such as the logo. The fonts are under the SIL Open Font License, which the site serves as `/licenses/mitr-OFL.txt` and `/licenses/noto-sans-thai-looped-OFL.txt`.
+This repository has no license yet. The two earlier repositories have no license either, so ask their owners before publishing anything that comes from them, such as the logo. The fonts are under the SIL Open Font License, which the site serves as `/licenses/mitr-OFL.txt` and `/licenses/noto-sans-thai-looped-OFL.txt`.

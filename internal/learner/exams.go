@@ -21,6 +21,9 @@ var (
 	// ErrPlacementTaken tells that the learner has an attempt at a placement
 	// test. Only an AttemptStore returns it.
 	ErrPlacementTaken = errors.New("placement test was taken")
+	// ErrTooManyAttempts tells that the learner submitted too many attempts
+	// within the last hour.
+	ErrTooManyAttempts = errors.New("too many attempts within an hour")
 )
 
 // AttemptStore keeps the attempts at exams.
@@ -34,6 +37,11 @@ type AttemptStore interface {
 	// added at the same moment. When both apply, it may return either.
 	Create(ctx context.Context, attempt Attempt) error
 }
+
+// A learner can save maxAttemptsPerHour attempts within an hour, over all exams
+// together. Attempts that are sent at the same moment can pass it by as many as
+// are sent at once, which is accepted because the limit only protects the load.
+const maxAttemptsPerHour = 20
 
 // Exams is what a learner does with exams.
 type Exams struct {
@@ -120,7 +128,7 @@ func (e *Exams) ReadOverview(ctx context.Context, learner Learner) (ExamOverview
 			QuestionCount: len(content.Questions), IsOpen: visible.isOpen(content.Kind, past), IsPassed: past.hasPassed(exam.ID),
 		})
 	}
-	slices.SortFunc(past, func(a, b Attempt) int { return b.SubmittedAt.Compare(a.SubmittedAt) })
+	slices.SortFunc(past, func(a, b GradedAttempt) int { return b.SubmittedAt.Compare(a.SubmittedAt) })
 	for _, attempt := range past {
 		overview.Attempts = append(overview.Attempts, attempt.summary())
 	}
@@ -154,8 +162,9 @@ func (e *Exams) ReadExam(ctx context.Context, learner Learner, examID string) (O
 
 // Submit grades and saves the answers of learner. Answers with the ID of a
 // saved attempt of the same learner and exam get that attempt, whatever the exam
-// is like now. It returns course.ErrNotFound, ErrExamClosed, ErrExamChanged,
-// ErrAttemptIDTaken or a *course.UnfitQuestionError.
+// is like now and however many attempts the learner saved. It returns
+// course.ErrNotFound, ErrExamClosed, ErrExamChanged, ErrAttemptIDTaken,
+// ErrTooManyAttempts or a *course.UnfitQuestionError.
 func (e *Exams) Submit(ctx context.Context, learner Learner, answers ExamAnswers) (AttemptResult, error) {
 	visible, past, err := e.load(ctx, learner)
 	if err != nil {
@@ -211,6 +220,10 @@ func (e *Exams) record(ctx context.Context, learner Learner, visible syllabus, p
 	if exam.Revision != answers.Revision {
 		return Attempt{}, ErrExamChanged
 	}
+	now := e.now()
+	if past.countSubmittedAfter(now.Add(-time.Hour)) >= maxAttemptsPerHour {
+		return Attempt{}, ErrTooManyAttempts
+	}
 	content := exam.Content
 	result, err := content.Grade(answers.Answers)
 	if err != nil {
@@ -219,7 +232,7 @@ func (e *Exams) record(ctx context.Context, learner Learner, visible syllabus, p
 
 	attempt := Attempt{
 		ID: answers.AttemptID, LearnerID: learner.ID, ExamID: exam.ID, Kind: content.Kind, TopicID: content.TopicID,
-		Title: content.Title, Result: result, IsPassed: content.Kind != course.PlacementTest && result.Passed(), SubmittedAt: e.now(),
+		Title: content.Title, Result: result, IsPassed: content.Kind != course.PlacementTest && result.Passed(), SubmittedAt: now,
 	}
 	err = e.attempts.Create(ctx, attempt)
 	if errors.Is(err, ErrAttemptIDTaken) || errors.Is(err, ErrPlacementTaken) {

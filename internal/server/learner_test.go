@@ -353,6 +353,7 @@ func TestLearnerRefusals(t *testing.T) {
 		{learner.ErrExamChanged, 409, "EXAM_CHANGED"},
 		{learner.ErrExamClosed, 409, "EXAM_CLOSED"},
 		{learner.ErrAttemptIDTaken, 409, "ATTEMPT_ID_TAKEN"},
+		{learner.ErrTooManyAttempts, 429, "TOO_MANY_ATTEMPTS"},
 		{learner.ErrNameInvalid, 422, "NAME_INVALID"},
 	} {
 		t.Run(tt.code, func(t *testing.T) {

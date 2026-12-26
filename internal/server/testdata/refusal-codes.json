@@ -19,6 +19,8 @@
     "EMAIL_INVALID",
     "PASSWORD_INVALID",
     "ANSWER_UNFIT",
+    "TOO_MANY_SIGN_INS",
+    "TOO_MANY_ATTEMPTS",
     "UNEXPECTED"
   ],
   "admin": [

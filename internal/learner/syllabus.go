@@ -167,15 +167,16 @@ func (s syllabus) hasPassedEveryTopicExam(past history) bool {
 
 // result returns attempt with what the course says about it now.
 func (s syllabus) result(attempt Attempt) AttemptResult {
+	graded := attempt.Graded()
 	result := AttemptResult{
-		AttemptSummary: attempt.summary(), TopicID: attempt.TopicID, Questions: attempt.Result.Questions,
+		AttemptSummary: graded.summary(), TopicID: attempt.TopicID, Questions: attempt.Result.Questions,
 	}
 	// A withdrawn placement test can be saved with a badge.
 	if attempt.Kind != course.PlacementTest {
 		result.BadgeName = s.exams[attempt.ExamID].Content.Badge.Name
 	}
 	for _, topic := range s.topics {
-		if attempt.recommends(topic.id) {
+		if graded.recommends(topic.id) {
 			result.RecommendedTopics = append(result.RecommendedTopics, TopicRef{ID: topic.id, Title: topic.content.Title})
 		}
 	}

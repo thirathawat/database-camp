@@ -1,5 +1,5 @@
 // Package mongodb stores the content and the learners of Database Camp in
-// MongoDB. Every rule that competing requests could break is kept by one
+// MongoDB. Every rule that competing requests must not break is kept by one
 // conditional update or one unique index, so it needs no transactions.
 package mongodb
 
@@ -61,6 +61,7 @@ const (
 	sessionsCollection    = "sessions"
 	attemptsCollection    = "attempts"
 	submissionsCollection = "submissions"
+	signInTriesCollection = "signInTries"
 )
 
 // createIndexes creates the indexes that do not exist yet.
@@ -82,7 +83,8 @@ func (d *Database) createIndexes(ctx context.Context) error {
 			{Keys: bson.D{{Key: "learnerId", Value: 1}}},
 			{Keys: bson.D{{Key: "learnerId", Value: 1}, {Key: "kind", Value: 1}}, Options: uniqueWhere(bson.D{{Key: "kind", Value: course.PlacementTest}})},
 		},
-		sessionsCollection: {{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
+		sessionsCollection:    {{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
+		signInTriesCollection: {{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
 		submissionsCollection: {{
 			Keys:    bson.D{{Key: "activityId", Value: 1}, {Key: "learnerId", Value: 1}},
 			Options: options.Index().SetUnique(true),

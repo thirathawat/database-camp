@@ -51,6 +51,8 @@ var refusals = []struct {
 	{learner.ErrNameInvalid, http.StatusUnprocessableEntity, "NAME_INVALID"},
 	{learner.ErrEmailInvalid, http.StatusUnprocessableEntity, "EMAIL_INVALID"},
 	{learner.ErrPasswordInvalid, http.StatusUnprocessableEntity, "PASSWORD_INVALID"},
+	{learner.ErrTooManySignIns, http.StatusTooManyRequests, "TOO_MANY_SIGN_INS"},
+	{learner.ErrTooManyAttempts, http.StatusTooManyRequests, "TOO_MANY_ATTEMPTS"},
 }
 
 type refusalJSON struct {

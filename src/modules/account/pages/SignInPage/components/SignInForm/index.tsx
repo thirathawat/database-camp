@@ -11,6 +11,7 @@ import { RefusalCode } from 'modules/api/constants';
 import signIn from 'modules/api/services/signIn';
 import type { SignInParams } from 'modules/api/services/signIn/types';
 import * as locales from './locales';
+import { REFUSAL_MESSAGE_MAPPER } from './mappers';
 import styles from './styles.module.css';
 
 export default function SignInForm() {
@@ -21,7 +22,7 @@ export default function SignInForm() {
   const { errorOf, showMistakes } = useFieldErrors<keyof SignInParams>({
     formRef,
   });
-  const isRefused = problem?.code === RefusalCode.CredentialsWrong;
+  const refusal = problem && REFUSAL_MESSAGE_MAPPER[problem.code];
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -78,10 +79,10 @@ export default function SignInForm() {
         readOnly={isSending}
         errorMessage={errorOf('password')}
       />
-      {isRefused && (
+      {refusal && (
         <p className={styles.refusal} role="alert">
           <CircleAlert aria-hidden="true" />
-          {accountLocales.CREDENTIALS_WRONG}
+          {refusal}
         </p>
       )}
       <Button
@@ -92,7 +93,7 @@ export default function SignInForm() {
       >
         {accountLocales.SIGN_IN}
       </Button>
-      {problem && !isRefused && (
+      {problem && !refusal && (
         <RequestFailure code={problem.code} onRetry={handleRetry} />
       )}
     </form>

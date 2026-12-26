@@ -3,6 +3,7 @@ package learner
 import (
 	"context"
 	"errors"
+	"fmt"
 	"reflect"
 	"sync"
 	"testing"
@@ -253,6 +254,103 @@ func TestSubmitRefused(t *testing.T) {
 			}
 			if _, saved := f.attempts.attempts["1"]; saved {
 				t.Error("the attempt was saved")
+			}
+		})
+	}
+}
+
+// savedAttempts are count attempts of the learner at several exams, all
+// submitted at the same time.
+func savedAttempts(learnerID string, count int, at time.Time) []Attempt {
+	examIDs := []string{"design-exam", "keys-exam", "final"}
+	attempts := make([]Attempt, count)
+	for i := range attempts {
+		attempts[i] = Attempt{ID: fmt.Sprintf("saved-%d", i), LearnerID: learnerID, ExamID: examIDs[i%len(examIDs)], Kind: course.TopicExam, SubmittedAt: at}
+	}
+	return attempts
+}
+
+func TestSubmitLimitsTheAttemptsOfAnHour(t *testing.T) {
+	tests := []struct {
+		name    string
+		saved   []Attempt
+		answers ExamAnswers
+		want    error
+	}{
+		{"twentieth attempt", savedAttempts("mint", 19, startTime), halfRight("1"), nil},
+		{"after 20 attempts", savedAttempts("mint", 20, startTime), halfRight("1"), ErrTooManyAttempts},
+		{"placement test after 20 attempts", savedAttempts("mint", 20, startTime), placementAnswers("1", nil), ErrTooManyAttempts},
+		{"20 attempts just under an hour ago", savedAttempts("mint", 20, startTime.Add(-time.Hour+time.Millisecond)), halfRight("1"), ErrTooManyAttempts},
+		{"20 attempts an hour ago", savedAttempts("mint", 20, startTime.Add(-time.Hour)), halfRight("1"), nil},
+		{"20 attempts of another learner", savedAttempts("fah", 20, startTime), halfRight("1"), nil},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			f := newExamsFixture(test.saved...)
+
+			_, err := f.exams.Submit(context.Background(), newLearner(), test.answers)
+
+			if !errors.Is(err, test.want) {
+				t.Errorf("Submit error = %v, want %v", err, test.want)
+			}
+			wantSaved := len(test.saved)
+			if test.want == nil {
+				wantSaved++
+			}
+			if len(f.attempts.attempts) != wantSaved {
+				t.Errorf("%d attempts are saved, want %d", len(f.attempts.attempts), wantSaved)
+			}
+		})
+	}
+}
+
+// A lost reply must still lead to the result.
+func TestSavedAttemptIsAnsweredOverTheLimit(t *testing.T) {
+	f := newExamsFixture(savedAttempts("mint", 19, startTime)...)
+	first := f.submit(t, halfRight("1"))
+
+	got := f.submit(t, halfRight("1"))
+
+	if !reflect.DeepEqual(got, first) || len(f.attempts.attempts) != 20 {
+		t.Errorf("Submit again = %+v with %d attempts, want %+v with 20", got, len(f.attempts.attempts), first)
+	}
+}
+
+// The original of a resend can be saved as the last attempt that the limit
+// allows, after the attempts were listed. The resend still has to find it.
+func TestResendOfTheTwentiethAttemptSavedWhileItIsRead(t *testing.T) {
+	f := newExamsFixture(savedAttempts("mint", 19, startTime)...)
+	saved := Attempt{ID: "1", LearnerID: "mint", ExamID: "design-exam", Kind: course.TopicExam, Title: "Saved first", SubmittedAt: startTime}
+	f.attempts.afterRead = func() { f.attempts.attempts[saved.ID] = saved }
+
+	got := f.submit(t, halfRight(saved.ID))
+
+	if got.Title != saved.Title || len(f.attempts.attempts) != 20 {
+		t.Errorf("Submit = %+v with %d attempts, want the saved attempt with 20", got, len(f.attempts.attempts))
+	}
+}
+
+// The limit protects the load, so it comes before the grading. A changed exam is
+// told first: waiting would not make its old answers count.
+func TestAttemptLimitAmongTheOtherRefusals(t *testing.T) {
+	unfit := halfRight("1")
+	unfit.Answers = map[string]course.Answer{"gone": rightOption}
+	edited := halfRight("1")
+	edited.Revision = 1
+	tests := []struct {
+		name    string
+		answers ExamAnswers
+		want    error
+	}{
+		{"answer that does not fit", unfit, ErrTooManyAttempts},
+		{"exam with another revision", edited, ErrExamChanged},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			f := newExamsFixture(savedAttempts("mint", 20, startTime)...)
+
+			if _, err := f.exams.Submit(context.Background(), newLearner(), test.answers); !errors.Is(err, test.want) {
+				t.Errorf("Submit error = %v, want %v", err, test.want)
 			}
 		})
 	}

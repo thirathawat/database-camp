@@ -24,6 +24,31 @@ type Attempt struct {
 	SubmittedAt time.Time
 }
 
+// GradedAttempt is what is read of an attempt where all of a learner's are
+// listed: how it was graded, without its questions, whose texts are large.
+type GradedAttempt struct {
+	ID     string
+	ExamID string
+	Kind   course.ExamKind
+	// Title is that of the exam when it was taken.
+	Title         string
+	CorrectCount  int
+	QuestionCount int
+	// Topics has the results by topic, which only a placement test has.
+	Topics []course.TopicResult
+	// IsPassed is never set for a placement test.
+	IsPassed    bool
+	SubmittedAt time.Time
+}
+
+// Graded returns a without its questions.
+func (a Attempt) Graded() GradedAttempt {
+	return GradedAttempt{
+		ID: a.ID, ExamID: a.ExamID, Kind: a.Kind, Title: a.Title, CorrectCount: a.Result.Correct(), QuestionCount: len(a.Result.Questions),
+		Topics: a.Result.Topics, IsPassed: a.IsPassed, SubmittedAt: a.SubmittedAt,
+	}
+}
+
 // AttemptSummary is an attempt as it is listed.
 type AttemptSummary struct {
 	ID            string
@@ -60,35 +85,45 @@ type TopicRef struct {
 // AttemptLister lists the attempts of a learner.
 type AttemptLister interface {
 	// ListByLearner returns every attempt of the learner in no particular order.
-	ListByLearner(ctx context.Context, learnerID string) ([]Attempt, error)
+	ListByLearner(ctx context.Context, learnerID string) ([]GradedAttempt, error)
 }
 
 // history is the attempts of one learner.
-type history []Attempt
+type history []GradedAttempt
 
 func (h history) hasPassed(examID string) bool {
-	return slices.ContainsFunc(h, func(a Attempt) bool { return a.ExamID == examID && a.IsPassed })
+	return slices.ContainsFunc(h, func(a GradedAttempt) bool { return a.ExamID == examID && a.IsPassed })
 }
 
 // placementTest returns the attempt at a placement test and whether there is one.
-func (h history) placementTest() (Attempt, bool) {
-	i := slices.IndexFunc(h, func(a Attempt) bool { return a.Kind == course.PlacementTest })
+func (h history) placementTest() (GradedAttempt, bool) {
+	i := slices.IndexFunc(h, func(a GradedAttempt) bool { return a.Kind == course.PlacementTest })
 	if i < 0 {
-		return Attempt{}, false
+		return GradedAttempt{}, false
 	}
 	return h[i], true
 }
 
-// recommends reports whether the result of the attempt recommends the topic.
-// Only a placement test has results by topic.
-func (a Attempt) recommends(topicID string) bool {
-	return slices.ContainsFunc(a.Result.Topics, func(t course.TopicResult) bool { return t.TopicID == topicID && t.IsRecommended() })
+func (h history) countSubmittedAfter(after time.Time) int {
+	count := 0
+	for _, attempt := range h {
+		if attempt.SubmittedAt.After(after) {
+			count++
+		}
+	}
+	return count
 }
 
-func (a Attempt) summary() AttemptSummary {
+// recommends reports whether the result of the attempt recommends the topic.
+// Only a placement test has results by topic.
+func (a GradedAttempt) recommends(topicID string) bool {
+	return slices.ContainsFunc(a.Topics, func(t course.TopicResult) bool { return t.TopicID == topicID && t.IsRecommended() })
+}
+
+func (a GradedAttempt) summary() AttemptSummary {
 	summary := AttemptSummary{
 		ID: a.ID, ExamID: a.ExamID, Kind: a.Kind, Title: a.Title, SubmittedAt: a.SubmittedAt,
-		CorrectCount: a.Result.Correct(), QuestionCount: len(a.Result.Questions),
+		CorrectCount: a.CorrectCount, QuestionCount: a.QuestionCount,
 	}
 	if a.Kind != course.PlacementTest {
 		summary.IsPassed = &a.IsPassed

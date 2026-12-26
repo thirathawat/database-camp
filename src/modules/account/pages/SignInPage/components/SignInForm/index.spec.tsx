@@ -166,6 +166,47 @@ describe('<SignInForm />', async () => {
     });
   });
 
+  describe('server refuses after too many tries', () => {
+    beforeEach(() => {
+      const problem = { code: RefusalCode.TooManySignIns };
+      useRequestSpy.mockReturnValue({
+        isSending: false,
+        problem,
+        send: sendSpy,
+      });
+      sendSpy.mockImplementation(async (request) => {
+        await request();
+        return problem;
+      });
+    });
+
+    describe('display', () => {
+      it('should say that there were too many and how long to wait', () => {
+        render(<SignInForm />);
+
+        expect(screen.getByRole('alert').textContent).toBe(
+          'ลองเข้าสู่ระบบหลายครั้งเกินไป รอไม่เกิน 15 นาที แล้วลองอีกครั้ง',
+        );
+        expect(screen.queryByRole('button', { name: 'ลองอีกครั้ง' })).toBeNull();
+      });
+    });
+
+    describe('event', () => {
+      it('should keep what was entered, to send again later', async () => {
+        const user = userEvent.setup();
+        render(<SignInForm />);
+        await fillIn(user);
+
+        await user.click(submit());
+        await user.click(submit());
+
+        expect(field('อีเมล').value).toBe('mint@example.com');
+        expect(field('รหัสผ่าน').value).toBe('secret');
+        expect(signInSpy).toHaveBeenCalledTimes(2);
+      });
+    });
+  });
+
   describe('no reply comes', () => {
     beforeEach(() => {
       useRequestSpy.mockReturnValue({

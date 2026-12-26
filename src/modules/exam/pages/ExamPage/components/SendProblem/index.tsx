@@ -5,6 +5,7 @@ import { LOADING } from 'common/locales';
 import { RefusalCode } from 'modules/api/constants';
 import { ELEMENT_ID } from 'modules/exam/pages/ExamPage/keys';
 import * as locales from './locales';
+import { REFUSAL_MESSAGE_MAPPER } from './mappers';
 import styles from './styles.module.css';
 import type { SendProblemProps } from './types';
 
@@ -65,10 +66,9 @@ export default function SendProblem({
       </div>
     );
   }
-  const isIdTaken = problem.code === RefusalCode.AttemptIdTaken;
   return (
     <FailedStatus
-      message={isIdTaken ? locales.NOT_SENT : locales.OUTCOME_UNKNOWN}
+      message={REFUSAL_MESSAGE_MAPPER[problem.code] ?? locales.OUTCOME_UNKNOWN}
       onRetry={onRetry}
       isRetrying={isSending}
     />

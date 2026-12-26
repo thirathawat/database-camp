@@ -92,5 +92,5 @@ func appointAdmin(email string) command {
 }
 
 func newAccounts(database *mongodb.Database) *learner.Accounts {
-	return learner.NewAccounts(database.Learners(), database.Sessions(), now)
+	return learner.NewAccounts(database.Learners(), database.Sessions(), database.SignInTries(), now)
 }

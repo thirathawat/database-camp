@@ -2,6 +2,7 @@ import {
   MAX_NAME_CHARACTERS,
   MAX_PASSWORD_BYTES,
   MIN_PASSWORD_CHARACTERS,
+  SIGN_IN_WINDOW_MINUTES,
 } from './constants';
 
 export const NAME = 'ชื่อ';
@@ -30,5 +31,6 @@ export const EMAIL_REFUSED = 'อีเมลนี้ใช้ไม่ได�
 export const EMAIL_TAKEN = 'อีเมลนี้มีบัญชีแล้ว';
 export const PASSWORD_REFUSED = 'รหัสผ่านนี้ไม่ตรงตามกติกา';
 export const CREDENTIALS_WRONG = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+export const TOO_MANY_SIGN_INS = `ลองเข้าสู่ระบบหลายครั้งเกินไป รอไม่เกิน ${SIGN_IN_WINDOW_MINUTES} นาที แล้วลองอีกครั้ง`;
 
 export const points = (count: number) => `${count} แต้ม`;

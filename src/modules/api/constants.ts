@@ -21,6 +21,8 @@ export enum RefusalCode {
   EmailInvalid = 'EMAIL_INVALID',
   PasswordInvalid = 'PASSWORD_INVALID',
   AnswerUnfit = 'ANSWER_UNFIT',
+  TooManySignIns = 'TOO_MANY_SIGN_INS',
+  TooManyAttempts = 'TOO_MANY_ATTEMPTS',
   Unexpected = 'UNEXPECTED',
 }
 

@@ -75,4 +75,6 @@ The attempts in `GET /exams` come newest first.
 | 422    | `PASSWORD_INVALID`     | The password breaks the [rule for passwords](learning-rules.md#accounts)          |
 | 422    | `ANSWER_UNFIT`         | The answer does not fit its exercise; for an exam `questionId` names the question |
 | 422    | `CONTENT_INCOMPLETE`   | `problems` lists what is missing or wrong                                         |
+| 429    | `TOO_MANY_SIGN_INS`    | The address had too many [tries to sign in](learning-rules.md#accounts)           |
+| 429    | `TOO_MANY_ATTEMPTS`    | The learner submitted too many [attempts](learning-rules.md#exams) within an hour |
 | 500    | `UNEXPECTED`           | The server failed. Its log says why                                               |

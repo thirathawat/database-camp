@@ -97,6 +97,21 @@ describe('<SendProblem />', async () => {
     });
   });
 
+  describe('too many attempts within an hour', () => {
+    describe('event', () => {
+      it('should say that the answers stay and can be sent later', async () => {
+        render(view({ code: RefusalCode.TooManyAttempts }));
+        expect(said()).toContain(
+          'ส่งข้อสอบหลายครั้งเกินไปภายในหนึ่งชั่วโมง ครั้งนี้ยังไม่ได้นับผล คำตอบยังอยู่ ส่งคำตอบชุดเดิมได้ในภายหลัง',
+        );
+
+        await press('ลองอีกครั้ง');
+
+        expect(onRetrySpy).toHaveBeenCalledOnce();
+      });
+    });
+  });
+
   describe('an answer is refused', () => {
     describe('event', () => {
       it('should open the question to correct and keep the address', async () => {

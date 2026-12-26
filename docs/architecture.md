@@ -68,6 +68,7 @@ An exercise is a Go interface with one type for each kind. Each type checks its 
 | `exams`       | An exam, its questions and badge, `published`, `wasPublished`, `revision`                                   | `kind` with `topicId`, unique among published exams                 |
 | `learners`    | Account, role, points, completed activities, opened hints by activity and hint ID, last lesson, `createdAt` | `email` unique; `role` with `points` and `createdAt`                |
 | `sessions`    | Hash of the token, learner, expiry                                                                          | `expiresAt`, which deletes expired sessions                         |
+| `signInTries` | Hash of an address, count of tries, end of the window                                                       | `expiresAt`, which deletes windows that are over                    |
 | `attempts`    | Learner, exam and its kind, text and result of each question, result of each topic, passed, `submittedAt`   | `learnerId`; `learnerId` with `kind`, unique for the placement test |
 | `submissions` | Learner, activity, diagram                                                                                  | `activityId` with `learnerId`, unique                               |
 
@@ -82,6 +83,7 @@ MongoDB changes one document atomically. Each rule is kept by one conditional up
 | An activity gives points once                       | The same right answer sent twice                         | Update only where the activity is not completed; it adds the points and completes it                                                                                                            |
 | A hint is paid once and points stay at zero or more | Two hints opened with points for one                     | Update only where the hint is closed and `points` covers the cost, with the activity ID as part of the hint; when nothing matched, read again to tell an open hint from one that costs too much |
 | One account for each address                        | Two registrations                                        | Unique index on the lower-case address                                                                                                                                                          |
+| The tries for an address stay within the limit      | Guesses at the same moment                               | One upsert before the password is compared counts the try, or starts a new window where the last one is over. The count that it returns decides                                                 |
 | One attempt at the placement test                   | Two attempts with different IDs, also at a replaced test | Unique index on the learner; the second request is refused                                                                                                                                      |
 | An attempt is saved once                            | The same attempt sent twice                              | Its ID is the ID of the document. It is looked up before anything else is checked, and again when saving reports a duplicate, and the saved result is the answer                                |
 | A write does not undo another admin's write         | Any two of saving, publishing, withdrawing and deleting  | Every one of them applies only where `revision` is the one that was read; all but deleting add one                                                                                              |
@@ -114,8 +116,8 @@ The admin API reads and replaces lessons and exams as whole nested documents in 
 - **Roles** are checked where the admin routes are registered, so a new admin route is protected without its own check. The role is read from the database on every request.
 - **Privacy:** an email address is returned only to its owner. Registering does tell that an address is taken, which cannot be avoided without sending email. A submission is shown without its author.
 - **Markdown** in lessons and questions cannot contain HTML.
-
-There is no limit on sign-in attempts. There is also none on how many attempts at an exam a learner saves, and the course, exam and profile pages read all of them with the text of their questions: 10,000 attempts take about 0.1 s for each page. Settle both before the server is reachable from the internet.
+- **Guessing passwords** is held back by the [limit on tries](learning-rules.md#accounts) for each address. A refused try costs no bcrypt work. The count is kept by the SHA-256 hash of the address, so the database gets no address of a person without an account, and known and unknown addresses are refused alike. The limit is for each address only, so it does not stop one password being tried on many addresses.
+- **Load from exams** is held back by the [limit on attempts](learning-rules.md#exams) for each learner. The course, exam and profile pages read every attempt of the learner, without the text of the questions. Attempts submitted at the same moment can pass it, because each is checked before any of them is saved; that is accepted, because the limit only protects the load.
 
 ## API
 
@@ -159,7 +161,7 @@ Every `PUT` and `DELETE` carries the `revision` that was read, a `DELETE` in its
 
 [API](api.md) has the samples, the conventions and the codes of refusals. Samples of every request and response live in `internal/server/testdata`. The server's tests and the client's specs read the same files, so a change on one side fails the tests of the other.
 
-The limits of a name and a password, the length of the leaderboard and the mark that passes an exam are the exception: the client repeats them from [learning rules](learning-rules.md) for its texts and its early checks, and no test compares them. Whoever changes one in the server changes it in `src/modules/account` or, for the pass mark, in `src/modules/exam` too.
+The limits of a name and a password, how long too many sign-ins or attempts last, the length of the leaderboard and the mark that passes an exam are the exception: the client repeats them from [learning rules](learning-rules.md) for its texts and its early checks, and no test compares them. Whoever changes one in the server changes it in `src/modules/account` or, for the pass mark and the hour of attempts, in `src/modules/exam` too.
 
 ## Client
 

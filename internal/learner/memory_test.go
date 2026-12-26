@@ -245,6 +245,46 @@ func (s *memorySessions) Delete(_ context.Context, tokenHash string) error {
 	return nil
 }
 
+type triesWindow struct {
+	count     int
+	expiresAt time.Time
+}
+
+type memorySignInTries struct {
+	mu      sync.Mutex
+	windows map[string]triesWindow
+	fails   faults
+}
+
+func newMemorySignInTries() *memorySignInTries {
+	return &memorySignInTries{windows: map[string]triesWindow{}, fails: faults{}}
+}
+
+func (s *memorySignInTries) Add(_ context.Context, try SignInTry) (int, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.fails.check("add"); err != nil {
+		return 0, err
+	}
+	window := s.windows[try.AddressHash]
+	if !try.At.Before(window.expiresAt) {
+		window = triesWindow{expiresAt: try.At.Add(try.Window)}
+	}
+	window.count++
+	s.windows[try.AddressHash] = window
+	return window.count, nil
+}
+
+func (s *memorySignInTries) Delete(_ context.Context, addressHash string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := s.fails.check("delete"); err != nil {
+		return err
+	}
+	delete(s.windows, addressHash)
+	return nil
+}
+
 // memoryContent keeps authored content of one type.
 type memoryContent[T any] struct {
 	documents []course.Document[T]
@@ -306,13 +346,13 @@ func newMemoryAttempts(attempts ...Attempt) *memoryAttempts {
 	return store
 }
 
-func (s *memoryAttempts) ListByLearner(_ context.Context, learnerID string) ([]Attempt, error) {
+func (s *memoryAttempts) ListByLearner(_ context.Context, learnerID string) ([]GradedAttempt, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	var attempts []Attempt
+	var attempts []GradedAttempt
 	for _, attempt := range s.attempts {
 		if attempt.LearnerID == learnerID {
-			attempts = append(attempts, attempt)
+			attempts = append(attempts, attempt.Graded())
 		}
 	}
 	s.competeAfterRead()

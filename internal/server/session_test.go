@@ -128,6 +128,7 @@ func TestAccountRefusals(t *testing.T) {
 		code   string
 	}{
 		{learner.ErrCredentialsWrong, 401, "CREDENTIALS_WRONG"},
+		{learner.ErrTooManySignIns, 429, "TOO_MANY_SIGN_INS"},
 		{learner.ErrEmailTaken, 409, "EMAIL_TAKEN"},
 		{learner.ErrNameInvalid, 422, "NAME_INVALID"},
 		{learner.ErrEmailInvalid, 422, "EMAIL_INVALID"},

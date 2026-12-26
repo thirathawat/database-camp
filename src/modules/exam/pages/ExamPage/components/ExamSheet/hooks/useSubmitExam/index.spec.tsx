@@ -241,6 +241,10 @@ describe('useSubmitExam()', async () => {
         code: RefusalCode.AttemptIdTaken,
         kept: { code: RefusalCode.AttemptIdTaken },
       },
+      {
+        code: RefusalCode.TooManyAttempts,
+        kept: { code: RefusalCode.TooManyAttempts },
+      },
       { code: RefusalCode.ExamChanged, kept: undefined },
       { code: RefusalCode.AnswerUnfit, kept: undefined },
     ])('the next try is on its way after $code', ({ code, kept }) => {
@@ -255,6 +259,18 @@ describe('useSubmitExam()', async () => {
         expect(result.current.isSending).toBe(true);
         expect(result.current.problem).toEqual(kept);
       });
+    });
+
+    it('should send the same attempt after too many, then drop the draft', async () => {
+      failWith(RefusalCode.TooManyAttempts);
+      const { result } = renderSubmit({ attemptId: 'attempt-9' });
+      await act(async () => result.current.submit());
+      expect(removeSpy).not.toHaveBeenCalled();
+
+      await act(async () => result.current.submit());
+
+      expect([sentId(0), sentId(1)]).toEqual(['attempt-9', 'attempt-9']);
+      expect(removeSpy).toHaveBeenCalledOnce();
     });
 
     it('should make another ID when the ID is taken', async () => {

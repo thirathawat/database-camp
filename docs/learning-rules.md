@@ -75,6 +75,7 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 | Final exam     | Learners who passed every published topic exam | Unlimited | Passed at 50% or more, which gives the badge |
 
 - An exam has an instruction, and a question can have a story like an activity.
+- A learner can submit 20 attempts within an hour, over all exams together. While 20 are from the last hour, another one is refused and does not count. Sending a saved attempt again still shows its result. Attempts submitted at the same moment can pass the limit by as many as are sent at once.
 - Every question counts the same. An unanswered question is wrong.
 - An attempt is graded against the version of the exam that the learner saw. If the exam was edited, withdrawn or closed in the meantime, the attempt is refused and does not count.
 - The placement test can be taken once even if an admin replaces it with another.
@@ -101,6 +102,7 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 - An email address belongs to one account, whatever its letter case.
 - An account is a learner or an admin. Registering always creates a learner; someone with access to the server appoints admins.
 - A session ends about seven days after its last use, or when the person signs out.
+- Failed tries to sign in to one address are counted for 15 minutes from the first one. After the tenth, every try for that address is refused, also with the right password, until those 15 minutes are over. The count then starts again, as it does after a right password. An address without an account is treated the same. Somebody else can therefore keep a person from signing in, up to 15 minutes at a time. Whoever is signed in stays signed in.
 
 ## Admins
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -21,12 +22,13 @@ type accountsFixture struct {
 	accounts *Accounts
 	learners *memoryLearners
 	sessions *memorySessions
+	tries    *memorySignInTries
 	clock    *clock
 }
 
 func newAccountsFixture() accountsFixture {
-	f := accountsFixture{learners: newMemoryLearners(), sessions: newMemorySessions(), clock: &clock{startTime}}
-	f.accounts = newAccounts(f.learners, f.sessions, f.clock.now, bcrypt.MinCost)
+	f := accountsFixture{learners: newMemoryLearners(), sessions: newMemorySessions(), tries: newMemorySignInTries(), clock: &clock{startTime}}
+	f.accounts = newAccounts(f.learners, f.sessions, f.tries, f.clock.now, bcrypt.MinCost)
 	return f
 }
 
@@ -183,7 +185,7 @@ func TestSignInRefusesALongerPassword(t *testing.T) {
 // time of an answer does not tell which addresses have an account.
 func TestUnknownAddressCostsTheSameWork(t *testing.T) {
 	f := newAccountsFixture()
-	accounts := NewAccounts(f.learners, f.sessions, f.clock.now)
+	accounts := NewAccounts(f.learners, f.sessions, f.tries, f.clock.now)
 	signedIn, err := accounts.Register(context.Background(), mint())
 	if err != nil {
 		t.Fatalf("Register: %v", err)
@@ -200,7 +202,7 @@ func TestUnknownAddressCostsTheSameWork(t *testing.T) {
 // compared at all.
 func TestUnknownAddressStillComparesThePassword(t *testing.T) {
 	f := newAccountsFixture()
-	accounts := NewAccounts(f.learners, f.sessions, f.clock.now)
+	accounts := NewAccounts(f.learners, f.sessions, f.tries, f.clock.now)
 	if _, err := accounts.Register(context.Background(), mint()); err != nil {
 		t.Fatalf("Register: %v", err)
 	}
@@ -216,6 +218,138 @@ func TestUnknownAddressStillComparesThePassword(t *testing.T) {
 
 	if unknown < known/4 {
 		t.Errorf("an unknown address took %v and a wrong password %v, want about the same", unknown, known)
+	}
+}
+
+// signIn tries once and returns only why it was refused.
+func (f accountsFixture) signIn(credentials Credentials) error {
+	_, err := f.accounts.SignIn(context.Background(), credentials)
+	return err
+}
+
+// failToSignIn sends a wrong password count times.
+func (f accountsFixture) failToSignIn(t *testing.T, email string, count int) {
+	t.Helper()
+	for range count {
+		if err := f.signIn(Credentials{Email: email, Password: "wrong password"}); !errors.Is(err, ErrCredentialsWrong) {
+			t.Fatalf("SignIn error = %v, want %v", err, ErrCredentialsWrong)
+		}
+	}
+}
+
+func TestSignInLimitsTheTriesOfAnAddress(t *testing.T) {
+	right := Credentials{Email: mint().Email, Password: mint().Password}
+	tests := []struct {
+		name  string
+		tried string
+		// failures happen at startTime, the next try comes after.
+		failures    int
+		after       time.Duration
+		credentials Credentials
+		want        error
+	}{
+		{"right password on the tenth try", mint().Email, 9, 0, right, nil},
+		{"right password after ten failures", mint().Email, 10, 0, right, ErrTooManySignIns},
+		{"just before 15 minutes are over", mint().Email, 10, 15*time.Minute - time.Millisecond, right, ErrTooManySignIns},
+		{"once 15 minutes are over", mint().Email, 10, 15 * time.Minute, right, nil},
+		{"address written differently", " MINT@Example.com ", 10, 0, right, ErrTooManySignIns},
+		{"another address", "fah@example.com", 10, 0, right, nil},
+		{"address without an account, tenth try", "fah@example.com", 9, 0, Credentials{Email: "fah@example.com", Password: "guess"}, ErrCredentialsWrong},
+		{"address without an account, eleventh try", "fah@example.com", 10, 0, Credentials{Email: "fah@example.com", Password: "guess"}, ErrTooManySignIns},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			f := newAccountsFixture()
+			f.register(t)
+			f.failToSignIn(t, test.tried, test.failures)
+			f.clock.time = startTime.Add(test.after)
+
+			if err := f.signIn(test.credentials); !errors.Is(err, test.want) {
+				t.Errorf("SignIn error = %v, want %v", err, test.want)
+			}
+		})
+	}
+}
+
+func TestRefusedSignInsDoNotMakeTheWindowLonger(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	f.failToSignIn(t, mint().Email, 10)
+	f.clock.time = startTime.Add(14 * time.Minute)
+	refused := f.signIn(Credentials{Email: mint().Email, Password: "wrong password"})
+	f.clock.time = startTime.Add(15 * time.Minute)
+
+	err := f.signIn(Credentials{Email: mint().Email, Password: mint().Password})
+
+	if !errors.Is(refused, ErrTooManySignIns) || err != nil {
+		t.Errorf("SignIn errors = %v then %v, want %v then none", refused, err, ErrTooManySignIns)
+	}
+}
+
+func TestRightPasswordClearsTheTries(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	f.failToSignIn(t, mint().Email, 9)
+
+	err := f.signIn(Credentials{Email: mint().Email, Password: mint().Password})
+
+	if err != nil || len(f.tries.windows) != 0 {
+		t.Errorf("SignIn error = %v with windows %v, want none of either", err, f.tries.windows)
+	}
+}
+
+// The count of an address without an account must not say whose it is.
+func TestSignInTriesAreKeptByAHashOfTheAddress(t *testing.T) {
+	f := newAccountsFixture()
+
+	f.failToSignIn(t, " Mint@Example.com ", 1)
+
+	// SHA-256 of "mint@example.com".
+	const want = "fe8b64231648cae1f0232a8664095c76033dfd472a88a97a06a843876c7034bd"
+	if _, ok := f.tries.windows[want]; !ok || len(f.tries.windows) != 1 {
+		t.Errorf("windows = %v, want one kept by %s", f.tries.windows, want)
+	}
+}
+
+// Every try is counted before its password is compared, so that tries at the
+// same moment cannot pass the limit.
+func TestSignInsAtTheSameMomentCannotPassTheLimit(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	errs := make([]error, 30)
+
+	var group sync.WaitGroup
+	for i := range errs {
+		group.Go(func() { errs[i] = f.signIn(Credentials{Email: mint().Email, Password: "wrong password"}) })
+	}
+	group.Wait()
+
+	compared := 0
+	for _, err := range errs {
+		switch {
+		case errors.Is(err, ErrCredentialsWrong):
+			compared++
+		case !errors.Is(err, ErrTooManySignIns):
+			t.Errorf("SignIn error = %v, want %v or %v", err, ErrCredentialsWrong, ErrTooManySignIns)
+		}
+	}
+	if compared != 10 {
+		t.Errorf("%d passwords were compared, want 10", compared)
+	}
+}
+
+// A refused try costs no bcrypt work, so that the limit also protects the load.
+// Without the account there is no password to compare.
+func TestRefusedSignInReadsNoAccount(t *testing.T) {
+	f := newAccountsFixture()
+	f.register(t)
+	f.failToSignIn(t, mint().Email, 10)
+	f.learners.fails["find by email"] = true
+
+	err := f.signIn(Credentials{Email: mint().Email, Password: mint().Password})
+
+	if !errors.Is(err, ErrTooManySignIns) {
+		t.Errorf("SignIn error = %v, want %v", err, ErrTooManySignIns)
 	}
 }
 
@@ -272,7 +406,7 @@ func TestAuthenticate(t *testing.T) {
 			if !renewedUntil.Equal(wantRenewedUntil) {
 				t.Errorf("renewed until %v, want %v", renewedUntil, wantRenewedUntil)
 			}
-			if stored := f.sessions.sessions[hashToken(signedIn.Token)].ExpiresAt; !stored.Equal(wantStored) {
+			if stored := f.sessions.sessions[hexSHA256(signedIn.Token)].ExpiresAt; !stored.Equal(wantStored) {
 				t.Errorf("stored expiry = %v, want %v", stored, wantStored)
 			}
 		})
@@ -359,6 +493,8 @@ func TestAccountsPassOnStorageFailures(t *testing.T) {
 	}{
 		{"register, account", func(f accountsFixture) { f.learners.fails["create"] = true }, register},
 		{"register, session", func(f accountsFixture) { f.sessions.fails["create"] = true }, register},
+		{"sign in, tries", func(f accountsFixture) { f.tries.fails["add"] = true }, signIn},
+		{"sign in, clearing the tries", func(f accountsFixture) { f.tries.fails["delete"] = true }, signIn},
 		{"sign in, account", func(f accountsFixture) { f.learners.fails["find by email"] = true }, signIn},
 		{"sign in, session", func(f accountsFixture) { f.sessions.fails["create"] = true }, signIn},
 		{"authenticate, session", func(f accountsFixture) { f.sessions.fails["find"] = true }, authenticate},

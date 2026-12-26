@@ -78,17 +78,20 @@ func TestCreateIndexesAgain(t *testing.T) {
 	}
 }
 
-func TestSessionsAreDeletedOnceTheyExpire(t *testing.T) {
+func TestExpiredDocumentsAreDeleted(t *testing.T) {
 	t.Parallel()
-	indexes, err := openTestDatabase(t).database.Collection(sessionsCollection).Indexes().ListSpecifications(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	isDeleted := slices.ContainsFunc(indexes, func(index mongo.IndexSpecification) bool {
-		return index.Name == "expiresAt_1" && index.ExpireAfterSeconds != nil && *index.ExpireAfterSeconds == 0
-	})
-	if !isDeleted {
-		t.Errorf("indexes = %+v, want one that deletes sessions at expiresAt", indexes)
+	database := openTestDatabase(t)
+	for _, collection := range []string{sessionsCollection, signInTriesCollection} {
+		indexes, err := database.database.Collection(collection).Indexes().ListSpecifications(t.Context())
+		if err != nil {
+			t.Fatal(err)
+		}
+		isDeleted := slices.ContainsFunc(indexes, func(index mongo.IndexSpecification) bool {
+			return index.Name == "expiresAt_1" && index.ExpireAfterSeconds != nil && *index.ExpireAfterSeconds == 0
+		})
+		if !isDeleted {
+			t.Errorf("indexes of %s = %+v, want one that deletes documents at expiresAt", collection, indexes)
+		}
 	}
 }
 

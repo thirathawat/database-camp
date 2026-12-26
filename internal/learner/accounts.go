@@ -26,6 +26,9 @@ var (
 	ErrEmailTaken = errors.New("email address is taken")
 	// ErrCredentialsWrong tells that no account has this address and password.
 	ErrCredentialsWrong = errors.New("address or password is wrong")
+	// ErrTooManySignIns tells that an address was tried too often to be tried
+	// now.
+	ErrTooManySignIns = errors.New("too many tries to sign in to the address")
 	// ErrSignedOut tells that there is no session, or that it ended.
 	ErrSignedOut = errors.New("signed out")
 )
@@ -39,6 +42,10 @@ const (
 	// it is used more than renewalInterval after that.
 	sessionLifetime = 7 * 24 * time.Hour
 	renewalInterval = time.Hour
+	// An address can be tried maxSignInTries times within signInWindow, which
+	// starts at the first try. A right password starts it over.
+	maxSignInTries = 10
+	signInWindow   = 15 * time.Minute
 )
 
 // AccountStore keeps the accounts of learners.
@@ -70,6 +77,26 @@ type SessionStore interface {
 	Renew(ctx context.Context, tokenHash string, expiresAt time.Time) error
 	// Delete removes the session if there is one.
 	Delete(ctx context.Context, tokenHash string) error
+}
+
+// SignInTryStore counts the tries to sign in to each address.
+type SignInTryStore interface {
+	// Add counts try and returns how many tries the window of its address holds
+	// with it, in one step, so that competing calls get different counts. A
+	// window that is over is replaced by one that starts with try.
+	Add(ctx context.Context, try SignInTry) (count int, err error)
+	// Delete forgets the tries of the address, if there are any.
+	Delete(ctx context.Context, addressHash string) error
+}
+
+// SignInTry is one try to sign in.
+type SignInTry struct {
+	// AddressHash is the SHA-256 hash of the address in hexadecimal, so that no
+	// address is stored of a person without an account.
+	AddressHash string
+	At          time.Time
+	// Window is how long tries are counted from the first one.
+	Window time.Duration
 }
 
 // Session is a signed-in browser as storage keeps it.
@@ -106,22 +133,24 @@ type Credentials struct {
 type Accounts struct {
 	learners AccountStore
 	sessions SessionStore
+	tries    SignInTryStore
 	now      func() time.Time
 	cost     int
 	// decoyHash is compared with the password for an unknown address.
 	decoyHash []byte
 }
 
-// NewAccounts returns the accounts that are kept in learners and sessions.
-func NewAccounts(learners AccountStore, sessions SessionStore, now func() time.Time) *Accounts {
-	return newAccounts(learners, sessions, now, bcrypt.DefaultCost)
+// NewAccounts returns the accounts that are kept in learners and sessions, with
+// the tries to sign in to them in tries.
+func NewAccounts(learners AccountStore, sessions SessionStore, tries SignInTryStore, now func() time.Time) *Accounts {
+	return newAccounts(learners, sessions, tries, now, bcrypt.DefaultCost)
 }
 
 // newAccounts lets tests hash passwords at a low cost.
-func newAccounts(learners AccountStore, sessions SessionStore, now func() time.Time, cost int) *Accounts {
+func newAccounts(learners AccountStore, sessions SessionStore, tries SignInTryStore, now func() time.Time, cost int) *Accounts {
 	// Hashing fails only for a cost or a password that is too high or long.
 	decoyHash, _ := bcrypt.GenerateFromPassword([]byte("password of no account"), cost)
-	return &Accounts{learners: learners, sessions: sessions, now: now, cost: cost, decoyHash: decoyHash}
+	return &Accounts{learners: learners, sessions: sessions, tries: tries, now: now, cost: cost, decoyHash: decoyHash}
 }
 
 // Register creates an account and signs in to it. It returns ErrNameInvalid,
@@ -151,9 +180,21 @@ func (a *Accounts) Register(ctx context.Context, registration Registration) (Sig
 }
 
 // SignIn starts a session. It returns ErrCredentialsWrong for an unknown address
-// and for a wrong password alike, after the same work.
+// and for a wrong password alike, after the same work, and ErrTooManySignIns for
+// either once the address was tried too often.
 func (a *Accounts) SignIn(ctx context.Context, credentials Credentials) (SignedIn, error) {
-	learner, err := a.learners.FindByEmail(ctx, normalizedEmail(credentials.Email))
+	email := normalizedEmail(credentials.Email)
+	addressHash := hexSHA256(email)
+	// The try is counted before the password is compared, so that tries at the
+	// same moment cannot pass the limit.
+	count, err := a.tries.Add(ctx, SignInTry{AddressHash: addressHash, At: a.now(), Window: signInWindow})
+	if err != nil {
+		return SignedIn{}, err
+	}
+	if count > maxSignInTries {
+		return SignedIn{}, ErrTooManySignIns
+	}
+	learner, err := a.learners.FindByEmail(ctx, email)
 	isKnown := err == nil
 	if err != nil && !errors.Is(err, ErrNotFound) {
 		return SignedIn{}, err
@@ -166,6 +207,9 @@ func (a *Accounts) SignIn(ctx context.Context, credentials Credentials) (SignedI
 	if !isKnown || err != nil || len(credentials.Password) > maxPasswordBytes {
 		return SignedIn{}, ErrCredentialsWrong
 	}
+	if err := a.tries.Delete(ctx, addressHash); err != nil {
+		return SignedIn{}, err
+	}
 	return a.startSession(ctx, learner)
 }
 
@@ -173,7 +217,7 @@ func (a *Accounts) SignIn(ctx context.Context, credentials Credentials) (SignedI
 // When it renews the session, renewedUntil is its new expiry, which the holder
 // of the token has to learn; otherwise renewedUntil is zero.
 func (a *Accounts) Authenticate(ctx context.Context, token string) (learner Learner, renewedUntil time.Time, err error) {
-	tokenHash := hashToken(token)
+	tokenHash := hexSHA256(token)
 	session, err := a.sessions.Find(ctx, tokenHash)
 	if err != nil {
 		return Learner{}, time.Time{}, signedOutIfMissing(err)
@@ -197,7 +241,7 @@ func (a *Accounts) Authenticate(ctx context.Context, token string) (learner Lear
 
 // SignOut ends the session of token, if there is one.
 func (a *Accounts) SignOut(ctx context.Context, token string) error {
-	return a.sessions.Delete(ctx, hashToken(token))
+	return a.sessions.Delete(ctx, hexSHA256(token))
 }
 
 // Rename changes the name of learner and returns the new account. It returns
@@ -222,7 +266,7 @@ func (a *Accounts) AppointAdmin(ctx context.Context, email string) error {
 
 func (a *Accounts) startSession(ctx context.Context, learner Learner) (SignedIn, error) {
 	signedIn := SignedIn{Learner: learner, Token: rand.Text(), ExpiresAt: a.now().Add(sessionLifetime)}
-	session := Session{TokenHash: hashToken(signedIn.Token), LearnerID: learner.ID, ExpiresAt: signedIn.ExpiresAt}
+	session := Session{TokenHash: hexSHA256(signedIn.Token), LearnerID: learner.ID, ExpiresAt: signedIn.ExpiresAt}
 	if err := a.sessions.Create(ctx, session); err != nil {
 		return SignedIn{}, err
 	}
@@ -250,7 +294,7 @@ func normalizedEmail(email string) string {
 	return strings.ToLower(strings.TrimSpace(email))
 }
 
-func hashToken(token string) string {
-	sum := sha256.Sum256([]byte(token))
+func hexSHA256(text string) string {
+	sum := sha256.Sum256([]byte(text))
 	return hex.EncodeToString(sum[:])
 }

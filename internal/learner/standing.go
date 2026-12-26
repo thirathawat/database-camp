@@ -149,8 +149,8 @@ func (s *Standing) findRank(ctx context.Context, points int) (int, error) {
 
 // badges returns a badge for each exam that attempts passed, in the order they
 // were first passed.
-func (s syllabus) badges(attempts []Attempt) []EarnedBadge {
-	oldestFirst := slices.SortedFunc(slices.Values(attempts), func(a, b Attempt) int { return a.SubmittedAt.Compare(b.SubmittedAt) })
+func (s syllabus) badges(attempts []GradedAttempt) []EarnedBadge {
+	oldestFirst := slices.SortedFunc(slices.Values(attempts), func(a, b GradedAttempt) int { return a.SubmittedAt.Compare(b.SubmittedAt) })
 	var badges []EarnedBadge
 	for _, attempt := range oldestFirst {
 		isEarned := slices.ContainsFunc(badges, func(b EarnedBadge) bool { return b.ExamID == attempt.ExamID })

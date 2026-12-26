@@ -6,6 +6,7 @@ import (
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
 	"github.com/thirathawat/database-camp/internal/course"
 	"github.com/thirathawat/database-camp/internal/learner"
@@ -102,9 +103,16 @@ func (s AttemptStore) Find(ctx context.Context, id string) (learner.Attempt, err
 	return record.attempt(), nil
 }
 
+// gradedAttemptFields are those of an attemptRecord, besides the ID, that make a
+// learner.GradedAttempt.
+var gradedAttemptFields = bson.D{
+	{Key: "examId", Value: 1}, {Key: "kind", Value: 1}, {Key: "title", Value: 1}, {Key: "isPassed", Value: 1}, {Key: "submittedAt", Value: 1},
+	{Key: "result.questions.isCorrect", Value: 1}, {Key: "result.topics", Value: 1},
+}
+
 // ListByLearner returns every attempt of the learner in no particular order.
-func (s AttemptStore) ListByLearner(ctx context.Context, learnerID string) ([]learner.Attempt, error) {
-	cursor, err := s.collection.Find(ctx, bson.D{{Key: "learnerId", Value: learnerID}})
+func (s AttemptStore) ListByLearner(ctx context.Context, learnerID string) ([]learner.GradedAttempt, error) {
+	cursor, err := s.collection.Find(ctx, bson.D{{Key: "learnerId", Value: learnerID}}, options.Find().SetProjection(gradedAttemptFields))
 	if err != nil {
 		return nil, err
 	}
@@ -112,9 +120,9 @@ func (s AttemptStore) ListByLearner(ctx context.Context, learnerID string) ([]le
 	if err := cursor.All(ctx, &records); err != nil {
 		return nil, err
 	}
-	attempts := make([]learner.Attempt, len(records))
+	attempts := make([]learner.GradedAttempt, len(records))
 	for i, record := range records {
-		attempts[i] = record.attempt()
+		attempts[i] = record.attempt().Graded()
 	}
 	return attempts, nil
 }

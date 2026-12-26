@@ -95,17 +95,8 @@ export default function useScrollRestoration({
   const positionsRef = useRef<Record<string, number>>(undefined);
 
   useEffect(() => {
-    // NOTE: A tab in the background can be discarded without another event, and
-    // a document that goes is hidden too.
-    const saveWhenHidden = () => {
-      if (document.visibilityState === 'hidden' && positionsRef.current) {
-        writePositions(positionsRef.current);
-      }
-    };
     window.history.scrollRestoration = 'manual';
-    document.addEventListener('visibilitychange', saveWhenHidden);
     return () => {
-      document.removeEventListener('visibilitychange', saveWhenHidden);
       window.history.scrollRestoration = 'auto';
     };
   }, []);
@@ -126,6 +117,7 @@ export default function useScrollRestoration({
     const positions = positionsRef.current;
     const target = positions[entry] ?? 0;
     let isWaiting = target > 0;
+    let knownY = 0;
 
     const remember = () => {
       positions[entry] = window.scrollY;
@@ -154,17 +146,28 @@ export default function useScrollRestoration({
       }
     };
     const handleScroll = () => {
-      // NOTE: Only the learner moves a page that waits at the top.
-      if (isWaiting && window.scrollY === 0) {
+      // NOTE: A page that waits at the top, or is too short to scroll, has not
+      // moved and keeps its place.
+      if (window.scrollY === knownY) {
         return;
       }
+      knownY = window.scrollY;
       isWaiting = false;
       remember();
+    };
+    // NOTE: A tab in the background can be discarded without another event. A
+    // document that goes is hidden too, at times before WebKit reports a scroll.
+    const saveWhenHidden = () => {
+      if (document.visibilityState === 'hidden') {
+        handleScroll();
+        writePositions(positions);
+      }
     };
 
     const observer = new MutationObserver(restoreOnceLoaded);
     observer.observe(main, { subtree: true, childList: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
+    document.addEventListener('visibilitychange', saveWhenHidden);
     const stopListening = listenForActs(giveWay);
     window.scrollTo(0, 0);
     restoreOnceLoaded();
@@ -173,6 +176,7 @@ export default function useScrollRestoration({
       isWaiting = false;
       observer.disconnect();
       window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('visibilitychange', saveWhenHidden);
       stopListening();
     };
   }, [main, key, pathname]);

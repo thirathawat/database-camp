@@ -444,6 +444,89 @@ describe('useScrollRestoration()', async () => {
     );
   });
 
+  describe('the page is hidden before the browser reports its scroll', () => {
+    it('should store where it is by then', () => {
+      render(show(course, content));
+      scrollPage(300);
+      vi.stubGlobal('scrollY', 900);
+
+      hidePage();
+
+      expect(sessionStorage.getItem('database-camp:scroll-positions')).toBe(
+        '{"a /course":900}',
+      );
+    });
+  });
+
+  describe('the page is hidden before going back to the top is reported', () => {
+    it('should store the top', () => {
+      render(show(course, content));
+      scrollPage(300);
+      vi.stubGlobal('scrollY', 0);
+
+      hidePage();
+
+      expect(sessionStorage.getItem('database-camp:scroll-positions')).toBe(
+        '{"a /course":0}',
+      );
+    });
+  });
+
+  describe('the top is reported only once loading has failed', () => {
+    it('should keep the place it goes back to', async () => {
+      const { change } = await goBackToCourse(loading);
+      scrollToSpy.mockImplementationOnce(() => {});
+      await change(<p>โหลดไม่สำเร็จ</p>);
+
+      scrollPage(0);
+      hidePage();
+
+      expect(sessionStorage.getItem('database-camp:scroll-positions')).toBe(
+        '{"a /course":1200,"b /lessons/design-1":300}',
+      );
+    });
+  });
+
+  describe('the page is hidden while it waits at the top', () => {
+    it('should keep the place it goes back to', async () => {
+      await goBackToCourse(loading);
+
+      hidePage();
+
+      expect(sessionStorage.getItem('database-camp:scroll-positions')).toBe(
+        '{"a /course":1200,"b /lessons/design-1":300}',
+      );
+    });
+  });
+
+  describe('the page is hidden after it came back too short to scroll', () => {
+    it('should keep the place it goes back to', async () => {
+      const { change } = await goBackToCourse(loading);
+      // Such as when loading failed.
+      scrollToSpy.mockImplementationOnce(() => {});
+      await change(<p>โหลดไม่สำเร็จ</p>);
+
+      hidePage();
+
+      expect(sessionStorage.getItem('database-camp:scroll-positions')).toBe(
+        '{"a /course":1200,"b /lessons/design-1":300}',
+      );
+    });
+  });
+
+  describe('the page is hidden before a scroll while waiting is reported', () => {
+    it('should store where the learner is by then', async () => {
+      await goBackToCourse(loading);
+      vi.stubGlobal('scrollY', 250);
+
+      hidePage();
+
+      expect(sessionStorage.getItem('database-camp:scroll-positions')).toBe(
+        '{"a /course":250,"b /lessons/design-1":300}',
+      );
+    });
+  });
+
   describe('the page stays visible', () => {
     it('should store nothing yet', () => {
       render(show(course, content));

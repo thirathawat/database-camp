@@ -64,7 +64,7 @@ The commands `seed`, `admin` and `reset-password` read the same variables.
 
 ## Appoint an admin
 
-Admins write the content through the API. There is no page for them.
+Admins write the content on the site, under จัดการ, or through the API. What they can do is in [learning rules](learning-rules.md#admins).
 
 1. Register on the site with the address of the person.
 2. Make that account an admin:
@@ -104,7 +104,7 @@ The site sends no email, so someone with access to the server gives the person a
 
 ## Change the content
 
-The files in `content` only fill an empty database. After that, content is changed through the [API](api.md). This example changes the title of a topic; run it against your own address.
+The files in `content` only fill an empty database. After that, admins change the content on the site, under จัดการ, or through the [API](api.md). This example of the API changes the title of a topic; run it against your own address.
 
 1. Sign in, which keeps the session in the file `cookies`:
 

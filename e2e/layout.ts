@@ -77,7 +77,8 @@ export function findLowControls(page: Page): Promise<string[]> {
 
 /**
  * Marks the focused control as visited and says whether it was before, how many
- * radio buttons share its stop, and whether the bottom navigation covers it.
+ * radio buttons share its stop, and whether a bar at the bottom covers it: the
+ * navigation, or the save button of a form.
  */
 function visitFocusedControl(page: Page) {
   return page.evaluate(() => {
@@ -90,22 +91,36 @@ function visitFocusedControl(page: Page) {
     const target = control.matches('[type=radio], [type=checkbox]')
       ? (control.closest('label') ?? control)
       : control;
-    const navigation = document.querySelector('nav[aria-label="เมนูหลัก"]');
+    const bars = [
+      ...document.querySelectorAll('nav[aria-label="เมนูหลัก"], form > *'),
+    ].filter((bar) => {
+      const { position } = getComputedStyle(bar);
+      return (
+        (position === 'fixed' || position === 'sticky') &&
+        !bar.contains(control)
+      );
+    });
+    const place = target.getBoundingClientRect();
+    const isCovered = bars.some((bar) => {
+      const { top, bottom } = bar.getBoundingClientRect();
+      const isNavigation = bar.matches('nav');
+      // The browser moves a text area only as far as the line that is written,
+      // which is the first one here.
+      const height =
+        control.matches('textarea') && !isNavigation
+          ? Math.min(place.height, 48)
+          : place.height;
+      // Below the navigation is out of the window.
+      const isPast = !isNavigation && place.top >= bottom;
+      // What is taller than the room above the bar has to start there.
+      return height <= top
+        ? place.top + height > top + 0.5 && !isPast
+        : place.top >= top && !isPast;
+    });
     let covered: string | undefined;
-    if (
-      navigation &&
-      !navigation.contains(control) &&
-      getComputedStyle(navigation).position === 'fixed'
-    ) {
-      const { top } = navigation.getBoundingClientRect();
-      const place = target.getBoundingClientRect();
-      // What is taller than the room above the navigation has to start there.
-      const isCovered =
-        place.height <= top ? place.bottom > top + 0.5 : place.top >= top;
-      if (isCovered) {
-        const name = control.getAttribute('aria-label') ?? target.textContent;
-        covered = `${control.tagName.toLowerCase()} "${name?.slice(0, 60)}"`;
-      }
+    if (isCovered) {
+      const name = control.getAttribute('aria-label') ?? target.textContent;
+      covered = `${control.tagName.toLowerCase()} "${name?.slice(0, 60)}"`;
     }
     const groupSize =
       control instanceof HTMLInputElement && control.type === 'radio'
@@ -142,8 +157,8 @@ function findUnvisitedControls(page: Page) {
 const MAX_STOPS = 200;
 
 /**
- * Moves through the page with the keyboard and returns the controls that the
- * bottom navigation covers, those that were never reached, and how many stops
+ * Moves through the page with the keyboard and returns the controls that a bar
+ * at the bottom covers, those that were never reached, and how many stops
  * there were.
  */
 export async function moveThroughControls(

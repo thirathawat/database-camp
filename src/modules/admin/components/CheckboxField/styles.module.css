@@ -1,0 +1,23 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: fit-content;
+  min-height: var(--control-height);
+  padding-block: var(--space-1);
+  font-family: var(--font-control);
+  cursor: pointer;
+}
+
+.box {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-blue);
+}
+
+.rule {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}

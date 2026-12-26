@@ -7,19 +7,6 @@ import readSample from 'modules/api/testUtils/readSample';
 
 const SCRIPTS_FOLDERS = ['src/modules/api/services', 'src/modules/api/utils'];
 
-/** Bodies of admin requests, which this client does not make. */
-const ADMIN_SAMPLES = [
-  'requests/admin-exam.json',
-  'requests/admin-lesson-change.json',
-  'requests/admin-lesson.json',
-  'requests/admin-publication.json',
-  'requests/admin-topic.json',
-  'responses/admin-exam.json',
-  'responses/admin-lesson.json',
-  'responses/admin-topic.json',
-  'responses/admin-topics.json',
-];
-
 const specs = SCRIPTS_FOLDERS.flatMap((folder) =>
   readdirSync(folder).map((script) =>
     readFileSync(join(folder, script, 'index.spec.ts'), 'utf8'),
@@ -28,19 +15,20 @@ const specs = SCRIPTS_FOLDERS.flatMap((folder) =>
 
 describe('shared samples', () => {
   const samples = ['requests', 'responses'].flatMap((folder) =>
-    readdirSync(join(SAMPLES_FOLDER, folder))
-      .map((file) => `${folder}/${file}`)
-      .filter((sample) => !ADMIN_SAMPLES.includes(sample)),
+    readdirSync(join(SAMPLES_FOLDER, folder)).map(
+      (file) => `${folder}/${file}`,
+    ),
   );
 
   it.each(samples)('should have a spec that reads %s', (sample) => {
     expect(specs).toContain(`'${sample}'`);
   });
 
-  it('should list every refusal of a learner that this client knows', () => {
-    expect(readSample('refusal-codes.json')).toHaveProperty(
-      'learner',
-      Object.values(RefusalCode),
-    );
+  it('should list every refusal that this client knows', () => {
+    expect(
+      Object.values(
+        readSample('refusal-codes.json') as Record<string, string[]>,
+      ).flat(),
+    ).toStrictEqual(Object.values(RefusalCode));
   });
 });

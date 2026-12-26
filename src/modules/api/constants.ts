@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-/** Every reason the server can refuse a request of a learner. */
+/** Every reason the server can refuse a request, the last ones only of an admin. */
 export enum RefusalCode {
   BadRequest = 'BAD_REQUEST',
   SignedOut = 'SIGNED_OUT',
@@ -25,6 +25,47 @@ export enum RefusalCode {
   TooManySignIns = 'TOO_MANY_SIGN_INS',
   TooManyAttempts = 'TOO_MANY_ATTEMPTS',
   Unexpected = 'UNEXPECTED',
+  AdminOnly = 'ADMIN_ONLY',
+  RevisionChanged = 'REVISION_CHANGED',
+  ActivityIdTaken = 'ACTIVITY_ID_TAKEN',
+  OtherExamPublished = 'OTHER_EXAM_PUBLISHED',
+  TopicInUse = 'TOPIC_IN_USE',
+  ExamWasPublished = 'EXAM_WAS_PUBLISHED',
+  ContentIncomplete = 'CONTENT_INCOMPLETE',
+}
+
+/** What is wrong with one part of the content that an admin sent. */
+export enum ContentProblemCode {
+  Missing = 'MISSING',
+  Repeated = 'REPEATED',
+  /** The text starts or ends with a space. */
+  Padded = 'PADDED',
+  /** It refers to something that does not exist. */
+  Unknown = 'UNKNOWN',
+  /** A given column has a key that the solution does not have. */
+  WrongMark = 'WRONG_MARK',
+  /** This kind of exam does not have the part. */
+  Unused = 'UNUSED',
+  /** The part can no longer change. */
+  Locked = 'LOCKED',
+  /** The address is not a full https address. */
+  BadLink = 'BAD_LINK',
+  TooSmall = 'TOO_SMALL',
+  /** The list is too short to leave the learner a choice. */
+  TooFew = 'TOO_FEW',
+  /** The exercise has no right answer. */
+  NoSolution = 'NO_SOLUTION',
+  /** The exercise gives its whole solution. */
+  NothingToDo = 'NOTHING_TO_DO',
+  /** A newer server has a reason that this client does not know. */
+  Unrecognized = 'UNRECOGNIZED',
+}
+
+/** What an admin writes, by its place in the API. */
+export enum ContentCollection {
+  Topics = 'topics',
+  Lessons = 'lessons',
+  Exams = 'exams',
 }
 
 /** Trouble this app notices without a refusal. */
@@ -353,10 +394,171 @@ export const LEADERBOARD_SCHEMA = v.object({
   viewer: v.optional(RANKED_LEARNER_SCHEMA),
 });
 
+// NOTE: A save replaces the whole content, so what is not known here is kept.
+const TOPIC_CONTENT_SCHEMA = v.looseObject({
+  title: v.string(),
+  summary: v.string(),
+  position: v.number(),
+});
+
+export const TOPIC_DOCUMENT_SCHEMA = v.object({
+  id: v.string(),
+  /** Grows with every change. */
+  revision: COUNT_SCHEMA,
+  isPublished: v.boolean(),
+  content: TOPIC_CONTENT_SCHEMA,
+});
+
+const AUTHORED_DIAGRAM_SCHEMA = v.looseObject({
+  tables: v.array(
+    v.looseObject({
+      name: v.string(),
+      columns: v.array(v.looseObject(COLUMN_SCHEMA.entries)),
+    }),
+  ),
+  relationships: v.array(
+    v.looseObject({
+      ...RELATIONSHIP_SCHEMA.entries,
+      /** Any text in a draft; only a complete diagram needs a known one. */
+      cardinality: v.string(),
+    }),
+  ),
+});
+
+/** A column in a dependency; learners see a given one from the start. */
+const TERM_SCHEMA = v.looseObject({ text: v.string(), isGiven: v.boolean() });
+
+/** An exercise with its solution. */
+const AUTHORED_EXERCISE_SCHEMA = v.variant('kind', [
+  v.looseObject({
+    kind: v.literal(ExerciseKind.MultipleChoice),
+    options: v.array(
+      v.looseObject({
+        id: v.string(),
+        text: v.string(),
+        isCorrect: v.boolean(),
+      }),
+    ),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Matching),
+    pairs: v.array(v.looseObject({ left: v.string(), right: v.string() })),
+    decoys: v.array(v.string()),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Completion),
+    blanks: v.array(
+      v.looseObject({
+        id: v.string(),
+        before: v.string(),
+        after: v.string(),
+        text: v.string(),
+      }),
+    ),
+    decoys: v.array(v.string()),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Grouping),
+    groups: v.array(
+      v.looseObject({ name: v.string(), items: v.array(v.string()) }),
+    ),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.FunctionalDependencies),
+    dependencies: v.array(
+      v.looseObject({
+        determinants: v.array(TERM_SCHEMA),
+        dependent: TERM_SCHEMA,
+      }),
+    ),
+    decoys: v.array(v.string()),
+    showsGaps: v.boolean(),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.Diagram),
+    solution: AUTHORED_DIAGRAM_SCHEMA,
+    /** The part of the solution that learners see from the start. */
+    given: AUTHORED_DIAGRAM_SCHEMA,
+    decoyTables: v.array(v.string()),
+    decoyColumns: v.array(v.string()),
+    showsGaps: v.boolean(),
+  }),
+  v.looseObject({
+    kind: v.literal(ExerciseKind.PeerReview),
+    diagramActivityId: v.string(),
+    samples: v.array(
+      v.looseObject({ id: v.string(), diagram: AUTHORED_DIAGRAM_SCHEMA }),
+    ),
+  }),
+]);
+
+const LESSON_CONTENT_SCHEMA = v.looseObject({
+  topicId: v.string(),
+  title: v.string(),
+  text: v.string(),
+  videoUrl: v.string(),
+  position: v.number(),
+  activities: v.array(
+    v.looseObject({
+      id: v.string(),
+      title: v.string(),
+      story: v.string(),
+      prompt: v.string(),
+      points: v.number(),
+      /** Null in a draft that has none yet. */
+      exercise: v.nullable(AUTHORED_EXERCISE_SCHEMA),
+      hints: v.array(
+        v.looseObject({ id: v.string(), text: v.string(), cost: v.number() }),
+      ),
+    }),
+  ),
+});
+
+export const LESSON_DOCUMENT_SCHEMA = v.object({
+  ...TOPIC_DOCUMENT_SCHEMA.entries,
+  content: LESSON_CONTENT_SCHEMA,
+});
+
+const EXAM_CONTENT_SCHEMA = v.looseObject({
+  /** Any text in a draft; only a complete exam needs an `ExamKind`. */
+  kind: v.string(),
+  /** Empty unless it is a topic exam. */
+  topicId: v.string(),
+  title: v.string(),
+  instruction: v.string(),
+  /** Its name is empty for a placement test, which gives none. */
+  badge: v.looseObject({ name: v.string() }),
+  questions: v.array(
+    v.looseObject({
+      id: v.string(),
+      /** Empty unless it is in a placement test. */
+      topicId: v.string(),
+      story: v.string(),
+      prompt: v.string(),
+      /** Null in a draft that has none yet. */
+      exercise: v.nullable(AUTHORED_EXERCISE_SCHEMA),
+    }),
+  ),
+});
+
+export const EXAM_DOCUMENT_SCHEMA = v.object({
+  ...TOPIC_DOCUMENT_SCHEMA.entries,
+  content: EXAM_CONTENT_SCHEMA,
+});
+
+/** One part of the content that has to change. */
+export const CONTENT_PROBLEM_SCHEMA = v.object({
+  /** Leads to the part, such as `activities[0].title`. */
+  path: v.string(),
+  code: v.fallback(v.enum(ContentProblemCode), ContentProblemCode.Unrecognized),
+});
+
 export const REFUSAL_SCHEMA = v.object({
   error: v.object({
     code: v.fallback(v.enum(RefusalCode), RefusalCode.Unexpected),
     /** The question of an exam that the refusal is about. */
     questionId: v.optional(v.string()),
+    /** The parts of the content that an admin has to change. */
+    problems: v.optional(v.array(CONTENT_PROBLEM_SCHEMA)),
   }),
 });

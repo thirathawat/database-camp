@@ -1,0 +1,17 @@
+/** What an admin asked for with a whole document; the first is told first. */
+export enum EditorAction {
+  Save = 'save',
+  Publish = 'publish',
+}
+
+/** What the last action on a document did. */
+export enum EditorNotice {
+  Saved = 'saved',
+  /** The latest version took the place of what was entered. */
+  LatestOpened = 'latestOpened',
+}
+
+/** Why content cannot be sent at all. */
+export enum UnsendableCode {
+  NotWholeNumber = 'NOT_WHOLE_NUMBER',
+}

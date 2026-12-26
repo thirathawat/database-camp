@@ -3,14 +3,18 @@ import type {
   ACCOUNT_SCHEMA,
   ANSWER_RESULT_SCHEMA,
   ATTEMPT_SCHEMA,
+  CONTENT_PROBLEM_SCHEMA,
+  ContentCollection,
   COURSE_SCHEMA,
   DIAGRAM_SCHEMA,
+  EXAM_DOCUMENT_SCHEMA,
   EXAM_SCHEMA,
   EXAMS_SCHEMA,
   EXERCISE_SCHEMA,
   ExerciseKind,
   Flaw,
   LEADERBOARD_SCHEMA,
+  LESSON_DOCUMENT_SCHEMA,
   LESSON_SCHEMA,
   LocalProblemCode,
   NEXT_STEP_SCHEMA,
@@ -20,6 +24,7 @@ import type {
   SessionChangeKind,
   SessionStatus,
   SUBMISSION_SCHEMA,
+  TOPIC_DOCUMENT_SCHEMA,
 } from './constants';
 
 /** Tables and how they relate. An empty text is a part that is not filled in. */
@@ -132,9 +137,21 @@ export type Attempt = InferOutput<typeof ATTEMPT_SCHEMA>;
 export type Profile = InferOutput<typeof PROFILE_SCHEMA>;
 export type Leaderboard = InferOutput<typeof LEADERBOARD_SCHEMA>;
 
-/** Something that went wrong, to be explained to the learner. */
+/** One document of each collection. */
+export interface ContentDocuments {
+  [ContentCollection.Topics]: InferOutput<typeof TOPIC_DOCUMENT_SCHEMA>;
+  [ContentCollection.Lessons]: InferOutput<typeof LESSON_DOCUMENT_SCHEMA>;
+  [ContentCollection.Exams]: InferOutput<typeof EXAM_DOCUMENT_SCHEMA>;
+}
+
+/** One part of the content of an admin that has to change. */
+export type ContentProblem = InferOutput<typeof CONTENT_PROBLEM_SCHEMA>;
+
+/** Something that went wrong, to be explained to the person. */
 export interface Problem {
   code: RefusalCode | LocalProblemCode;
   /** The question of an exam that the problem is about. */
   questionId?: string;
+  /** Why the content of an admin is not complete. */
+  problems?: ContentProblem[];
 }

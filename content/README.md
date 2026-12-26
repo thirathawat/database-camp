@@ -22,7 +22,7 @@ The activities use all seven kinds of exercise: multiple choice 11, matching 9, 
 
 ## How it is loaded
 
-Run `databasecamp seed` in the root of the repository, or `databasecamp seed FOLDER` for another folder. It works only on a database without topics, lessons and exams, checks everything before it writes, and publishes all lessons and exams. After that the content is changed through the admin API, not by editing these files.
+Run `databasecamp seed` in the root of the repository, or `databasecamp seed FOLDER` for another folder. It works only on a database without topics, lessons and exams, checks everything before it writes, and publishes all lessons and exams. After that the content is changed on the site, under จัดการ, or through the admin API, not by editing these files.
 
 ## What was checked
 

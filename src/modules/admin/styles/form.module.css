@@ -1,0 +1,16 @@
+.form {
+  /* Not a grid. WebKit 27.2 lays out nested grids in exponential time. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.form > button {
+  align-self: flex-start;
+}
+
+/* Out of the flow, so no gap; still there, so what it says is announced. */
+.form > [role='status']:empty {
+  position: absolute;
+}

@@ -12,4 +12,13 @@ export enum SitePath {
   Result = '/attempts/:attemptId',
   Leaderboard = '/leaderboard',
   Profile = '/learners/:learnerId',
+  Admin = '/admin',
+  NewTopic = '/admin/topics/new',
+  Topic = '/admin/topics/:topicId',
+  NewLesson = '/admin/lessons/new',
+  AdminLesson = '/admin/lessons/:lessonId',
+  AdminActivity = '/admin/lessons/:lessonId/activities/:activityId',
+  NewExam = '/admin/exams/new',
+  AdminExam = '/admin/exams/:examId',
+  AdminQuestion = '/admin/exams/:examId/questions/:questionId',
 }

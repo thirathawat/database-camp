@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import fieldStyles from 'common/styles/field.module.css';
+import errorStyles from 'common/components/FieldError/styles.module.css';
 
 describe('<TextField />', async () => {
   const onChangeSpy = vi.fn();
@@ -16,6 +18,14 @@ describe('<TextField />', async () => {
         expect(input.getAttribute('type')).toBe('email');
         expect(input.getAttribute('aria-invalid')).toBeNull();
         expect(input.getAttribute('aria-describedby')).toBeNull();
+      });
+
+      it('should look like a field and be valid whatever is passed on', () => {
+        render(<TextField label="ชื่อ" aria-invalid />);
+
+        const input = screen.getByRole('textbox');
+        expect(input.classList).toContain(fieldStyles.control);
+        expect(input.getAttribute('aria-invalid')).toBeNull();
       });
 
       it('should keep the id, class name and description given to it', () => {
@@ -66,6 +76,16 @@ describe('<TextField />', async () => {
         });
         expect(input.getAttribute('aria-invalid')).toBe('true');
         expect(screen.getByText('สั้นเกินไป')).toBeDefined();
+      });
+
+      it('should set the error apart and hide its icon from a screen reader', () => {
+        render(<TextField label="ชื่อ" errorMessage="กรอกชื่อ" />);
+
+        const error = screen.getByText('กรอกชื่อ');
+        expect(error.classList).toContain(errorStyles.error);
+        expect(error.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
+          'true',
+        );
       });
     });
   });

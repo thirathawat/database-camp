@@ -1,0 +1,12 @@
+.page,
+.sections {
+  /* Not a grid. WebKit 27.2 lays out nested grids in exponential time. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.page {
+  max-width: 48rem;
+  margin-inline: auto;
+}

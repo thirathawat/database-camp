@@ -190,7 +190,15 @@ func TestAdminRefusals(t *testing.T) {
 }
 
 func TestIncompleteContentListsItsProblems(t *testing.T) {
-	editor := &recordingEditor[course.Lesson]{err: &course.IncompleteError{Problems: []course.Problem{{Path: "activities[0].title", Code: course.Missing}}}}
+	// Every code is in the sample, so that the client's names are checked.
+	incomplete := &course.IncompleteError{}
+	for _, code := range []course.ProblemCode{
+		course.Missing, course.Repeated, course.Padded, course.Unknown, course.WrongMark, course.Unused,
+		course.Locked, course.BadLink, course.TooSmall, course.TooFew, course.NoSolution, course.NothingToDo,
+	} {
+		incomplete.Problems = append(incomplete.Problems, course.Problem{Path: "activities[0].title", Code: code})
+	}
+	editor := &recordingEditor[course.Lesson]{err: incomplete}
 	response := send(t, adminMux(editor), "PUT", "/admin/documents/a/publication", []byte(`{"revision":1}`))
 	if response.Code != 422 {
 		t.Errorf("status = %d, want 422", response.Code)

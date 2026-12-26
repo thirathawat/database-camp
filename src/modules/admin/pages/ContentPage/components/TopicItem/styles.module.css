@@ -1,0 +1,19 @@
+.topic {
+  /* Not a grid. WebKit 27.2 lays out nested grids in exponential time. */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.empty {
+  color: var(--color-muted);
+}

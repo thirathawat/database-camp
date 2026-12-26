@@ -98,6 +98,26 @@ describe('<Dialog />', async () => {
     });
   });
 
+  describe('answers are given', () => {
+    describe('display', () => {
+      it('should put them after its own button, which can have another label', () => {
+        render(
+          <Dialog
+            {...defaultProps}
+            closeLabel="ไม่ลบ"
+            actions={<button type="button">ลบ</button>}
+          />,
+        );
+
+        expect(
+          screen
+            .getAllByRole('button', { hidden: true })
+            .map((button) => button.textContent),
+        ).toEqual(['ไม่ลบ', 'ลบ']);
+      });
+    });
+  });
+
   describe('class name is given', () => {
     describe('display', () => {
       it('should keep it on the dialog', () => {

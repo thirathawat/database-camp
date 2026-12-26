@@ -1,0 +1,46 @@
+import { CORRECT_OPTION, givenMark } from 'modules/admin/locales';
+
+export const TITLE_MISSING = 'กรอกชื่อ';
+export const LESSON_TEXT_MISSING = 'กรอกเนื้อหา';
+export const TOPIC_UNKNOWN = 'เลือกหัวข้อใหม่ เพราะที่เลือกไว้ไม่มีแล้ว';
+export const TOPIC_LOCKED = 'เลือกหัวข้อเดิม เพราะแบบทดสอบนี้เคยเผยแพร่แล้ว';
+export const INSTRUCTION_MISSING = 'กรอกคำชี้แจง';
+export const BADGE_NAME_MISSING = 'กรอกชื่อเหรียญตรา';
+export const QUESTIONS_MISSING = 'เพิ่มอย่างน้อยหนึ่งคำถาม';
+export const VIDEO_LINK_BAD = 'กรอกที่อยู่เต็มที่ขึ้นต้นด้วย https://';
+export const ACTIVITIES_MISSING = 'เพิ่มอย่างน้อยหนึ่งกิจกรรม';
+export const POINTS_WRONG = 'กรอกแต้มเป็นจำนวนเต็มที่มากกว่า 0';
+export const COST_WRONG = 'กรอกแต้มเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป';
+export const EXERCISE_MISSING = 'เลือกชนิดของแบบฝึกหัด';
+export const PROMPT_MISSING = 'กรอกคำถามหรือคำสั่ง';
+export const TEXT_MISSING = 'กรอกข้อความ';
+export const TEXT_REPEATED = 'เปลี่ยนข้อความ เพราะซ้ำกับที่มีอยู่แล้ว';
+export const TEXT_PADDED = 'ลบเว้นวรรคที่ต้นหรือท้ายข้อความ';
+export const OPTIONS_TOO_FEW = 'เพิ่มตัวเลือกให้มีอย่างน้อย 2 ข้อ';
+export const CORRECT_OPTION_MISSING = `ทำเครื่องหมาย “${CORRECT_OPTION}” อย่างน้อยหนึ่งข้อ`;
+export const PAIRS_MISSING = 'เพิ่มอย่างน้อยหนึ่งคู่';
+export const MATCH_MISSING = 'กรอกคำที่คู่กัน';
+export const BLANKS_MISSING = 'เพิ่มอย่างน้อยหนึ่งช่องว่าง';
+export const SENTENCE_MISSING = 'กรอกข้อความก่อนหรือหลังช่องว่าง';
+export const GROUPS_TOO_FEW = 'เพิ่มกลุ่มให้มีอย่างน้อย 2 กลุ่ม';
+export const ITEMS_MISSING = 'เพิ่มรายการอย่างน้อยหนึ่งรายการ';
+export const DECOYS_TOO_FEW = 'เพิ่มตัวหลอก เพราะผู้เรียนมีคำให้เลือกแค่คำเดียว';
+export const DEPENDENCIES_MISSING = 'เพิ่มอย่างน้อยหนึ่ง dependency';
+export const DEPENDENCIES_GIVEN = `ให้ผู้เรียนหาอย่างน้อยหนึ่งคอลัมน์ โดยเอาเครื่องหมาย “${givenMark('…')}” ออก`;
+export const DEPENDENCY_REPEATED = 'เปลี่ยน dependency นี้ เพราะซ้ำกับที่มีอยู่แล้ว';
+export const DETERMINANTS_MISSING = 'เพิ่มอย่างน้อยหนึ่งตัวกำหนด';
+export const DEPENDENT_MISSING = 'กรอกคอลัมน์ที่ถูกกำหนด';
+export const TABLES_MISSING = 'เพิ่มอย่างน้อยหนึ่งตาราง';
+export const DIAGRAM_GIVEN = `ให้ผู้เรียนหาอย่างน้อยหนึ่งอย่าง โดยเอาเครื่องหมาย “${givenMark('…')}” ออก หรือเพิ่มส่วนที่ไม่แสดง`;
+export const TABLE_NAME_MISSING = 'กรอกชื่อตาราง';
+export const COLUMNS_MISSING = 'เพิ่มอย่างน้อยหนึ่งคอลัมน์';
+export const COLUMN_NAME_MISSING = 'กรอกชื่อคอลัมน์';
+export const RELATED_TABLE_MISSING = 'เลือกตารางที่มีชื่อแล้ว';
+export const CARDINALITY_MISSING = 'เลือกชนิดความสัมพันธ์';
+export const RELATIONSHIP_REPEATED =
+  'ลบหรือเปลี่ยนความสัมพันธ์นี้ เพราะตารางคู่นี้มีความสัมพันธ์อยู่แล้ว';
+export const DIAGRAM_ACTIVITY_MISSING = 'เลือกกิจกรรมที่ใช้เป็นเฉลย';
+export const DIAGRAM_ACTIVITY_UNKNOWN =
+  'เลือกกิจกรรมที่ใช้เป็นเฉลยใหม่ เพราะที่เลือกไว้ไม่อยู่ก่อนกิจกรรมนี้แล้ว';
+export const SAMPLES_MISSING = 'เพิ่มอย่างน้อยหนึ่งตัวอย่าง';
+export const REFUSED = 'ระบบไม่รับข้อมูลส่วนนี้ ตรวจอีกครั้ง';

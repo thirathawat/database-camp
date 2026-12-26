@@ -1,8 +1,8 @@
 import { CircleAlert } from 'lucide-react';
 import { useRef } from 'react';
 import Button from 'common/components/Button';
+import useFocusHandover from 'common/hooks/useFocusHandover';
 import { RETRY, RETRYING } from 'common/locales';
-import useFocusHandover from './hooks/useFocusHandover';
 import styles from './styles.module.css';
 import type { FailedStatusProps } from './types';
 

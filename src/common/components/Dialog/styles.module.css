@@ -21,8 +21,11 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
-.close {
-  justify-self: end;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
 }
 @media (forced-colors: active) {
   .dialog {

@@ -1,4 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import {
+  becomeAdmin,
+  changeTopic,
+  createExam,
+  createLesson,
+  createPublishedLesson,
+  createTopic,
+} from 'e2e/admin';
 import { readActivity, readExam, readLesson } from 'e2e/content';
 import { startAndAnswer } from 'e2e/exam';
 import {
@@ -237,6 +245,161 @@ const SCREENS: Screen[] = [
         page.getByRole('button', { name: 'ออกจากระบบ' }),
       ).toBeVisible();
     }),
+  },
+  {
+    name: 'page of admins for a learner',
+    open: asLearner(visit('/admin', 'หน้านี้สำหรับผู้ดูแล')),
+  },
+  {
+    name: 'content for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await visit('/admin', 'จัดการเนื้อหา')(page);
+      await expect(heading(page, 'ER Model')).toBeVisible();
+    },
+  },
+  {
+    name: 'adding a topic with a mistake',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await visit('/admin/topics/new', 'เพิ่มหัวข้อ')(page);
+      await page.getByRole('button', { name: 'สร้างหัวข้อ' }).click();
+      await expect(page.getByText('กรอกชื่อหัวข้อ')).toBeVisible();
+    },
+  },
+  {
+    name: 'topic that somebody else changed',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const topicId = await createTopic(page.request);
+      await visit(`/admin/topics/${topicId}`, 'แก้ไขหัวข้อ')(page);
+      await page.getByLabel('ชื่อหัวข้อ').fill('Mine');
+      await changeTopic(page.request, topicId, 'Theirs');
+      await page.getByRole('button', { name: 'บันทึกหัวข้อ' }).click();
+      await expect(page.getByRole('alert')).toBeVisible();
+    },
+  },
+  {
+    name: 'adding a lesson with mistakes',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await createTopic(page.request);
+      await visit('/admin/lessons/new', 'เพิ่มบทเรียน')(page);
+      await page.getByRole('button', { name: 'สร้างแบบร่าง' }).click();
+      await expect(page.getByText('กรอกชื่อบทเรียน')).toBeVisible();
+    },
+  },
+  {
+    name: 'lesson with something that cannot be saved',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByLabel('เนื้อหา', { exact: true }).fill('## Index');
+      await page.getByRole('button', { name: 'ดูตัวอย่างเนื้อหา' }).click();
+      await page.getByLabel('ลำดับในหัวข้อ').fill('สาม');
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 1 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
+  {
+    name: 'published lesson for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await expect(page.getByText('1. กิจกรรมแรก')).toBeVisible();
+    },
+  },
+  {
+    name: 'published activity with unsaved changes for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByLabel('ชื่อกิจกรรม').fill('ชื่อใหม่');
+      await page.getByRole('button', { name: 'เพิ่มคำใบ้' }).click();
+      await expect(page.getByText('ยังไม่ได้บันทึก')).toBeVisible();
+    },
+  },
+  {
+    name: 'activity for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByRole('button', { name: 'เพิ่มคำใบ้' }).click();
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 1 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
+  {
+    name: 'exercise for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('GROUPING');
+      await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 4 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
+  {
+    name: 'diagram for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('DIAGRAM');
+      await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+      await page.getByLabel('แสดงตารางนี้ให้ผู้เรียน').check();
+      await page.getByRole('button', { name: 'เพิ่มความสัมพันธ์' }).click();
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 5 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
+  {
+    name: 'adding an exam with mistakes',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await createTopic(page.request);
+      await visit('/admin/exams/new', 'เพิ่มแบบทดสอบ')(page);
+      await page.getByLabel('ชนิดของแบบทดสอบ').selectOption('TOPIC');
+      await page.getByRole('button', { name: 'สร้างแบบร่าง' }).click();
+      await expect(page.getByText('กรอกชื่อแบบทดสอบ')).toBeVisible();
+    },
+  },
+  {
+    name: 'exam for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const { id } = await createExam(page.request);
+      await page.goto(`/admin/exams/${id}`);
+      await expect(page.getByText('1. ข้อใดถูก')).toBeVisible();
+    },
+  },
+  {
+    name: 'question for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const { id } = await createExam(page.request);
+      await page.goto(`/admin/exams/${id}`);
+      await page.getByRole('button', { name: 'เพิ่มคำถาม' }).click();
+      await page.getByRole('button', { name: 'บันทึกแบบทดสอบ' }).click();
+      await page.getByRole('link', { name: 'กลับไปแบบทดสอบ' }).click();
+      await page.getByRole('button', { name: 'เผยแพร่แบบทดสอบ' }).click();
+      await page
+        .getByRole('link', { name: /^คำถามที่ 2/ })
+        .first()
+        .click();
+      await expect(heading(page, 'คำถามที่ 2')).toBeVisible();
+      await expect(heading(page, 'แก้ 2 จุดนี้ก่อน')).toBeVisible();
+    },
   },
 ];
 

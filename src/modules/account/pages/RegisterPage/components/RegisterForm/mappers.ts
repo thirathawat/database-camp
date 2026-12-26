@@ -1,4 +1,4 @@
-import type { FieldRefusal } from 'modules/account/hooks/useFieldErrors/types';
+import type { FieldRefusal } from 'common/hooks/useFieldErrors/types';
 import * as locales from 'modules/account/locales';
 import { RefusalCode } from 'modules/api/constants';
 import type { RegisterAccountParams } from 'modules/api/services/registerAccount/types';

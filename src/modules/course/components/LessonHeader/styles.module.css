@@ -6,18 +6,6 @@
 .header > nav {
   margin-block-start: var(--space-3);
 }
-.back {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: var(--space-2);
-  min-height: var(--control-height);
-  font-family: var(--font-control);
-  text-decoration: none;
-}
-.back > svg {
-  flex: none;
-}
 .eyebrow {
   color: var(--color-muted);
   overflow-wrap: anywhere;

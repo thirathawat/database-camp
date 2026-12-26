@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import { Role } from 'modules/api/constants';
 
 describe('<MainNavigation />', async () => {
   const useHeightSpy = vi.fn();
@@ -15,8 +16,8 @@ describe('<MainNavigation />', async () => {
 
   const { default: MainNavigation } = await import('.');
 
-  const renderAt = (path: string) =>
-    render(<MainNavigation learnerId="learner-1" />, {
+  const renderAt = (path: string, role = Role.Learner) =>
+    render(<MainNavigation account={{ id: 'learner-1', role }} />, {
       wrapper: ({ children }) => (
         <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
       ),
@@ -54,17 +55,43 @@ describe('<MainNavigation />', async () => {
     });
   });
 
+  describe('person is an admin', () => {
+    describe('display', () => {
+      it('should add the pages of admins as the last place', () => {
+        renderAt('/admin', Role.Admin);
+
+        expect(places().map((link) => link.textContent)).toEqual([
+          'คอร์สเรียน',
+          'แบบทดสอบ',
+          'อันดับ',
+          'โปรไฟล์',
+          'จัดการ',
+        ]);
+        expect(places()[4]?.getAttribute('href')).toBe('/admin');
+        expect(places()[4]?.getAttribute('aria-current')).toBe('page');
+      });
+    });
+  });
+
   describe.each`
-    path                                | marked        | current
-    ${'/lessons/design-1'}              | ${'คอร์สเรียน'} | ${'true'}
-    ${'/lessons/design-1/activities/a'} | ${'คอร์สเรียน'} | ${'true'}
-    ${'/exams/design-exam'}             | ${'แบบทดสอบ'} | ${'true'}
-    ${'/attempts/attempt-1'}            | ${'แบบทดสอบ'} | ${'true'}
-    ${'/learners/learner-1'}            | ${'โปรไฟล์'}   | ${'page'}
-  `('path = $path', ({ path, marked, current }) => {
+    path                                | marked        | current   | role
+    ${'/lessons/design-1'}              | ${'คอร์สเรียน'} | ${'true'} | ${Role.Learner}
+    ${'/lessons/design-1/activities/a'} | ${'คอร์สเรียน'} | ${'true'} | ${Role.Learner}
+    ${'/exams/design-exam'}             | ${'แบบทดสอบ'} | ${'true'} | ${Role.Learner}
+    ${'/attempts/attempt-1'}            | ${'แบบทดสอบ'} | ${'true'} | ${Role.Learner}
+    ${'/learners/learner-1'}            | ${'โปรไฟล์'}   | ${'page'} | ${Role.Learner}
+    ${'/admin/topics/new'}              | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/topics/design'}           | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/lessons/new'}             | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/lessons/keys'}            | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/lessons/a/activities/b'}  | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/exams/new'}               | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/exams/final'}             | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+    ${'/admin/exams/a/questions/b'}     | ${'จัดการ'}    | ${'true'} | ${Role.Admin}
+  `('path = $path', ({ path, marked, current, role }) => {
     describe('display', () => {
       it('should mark only the place that holds the page', () => {
-        renderAt(path);
+        renderAt(path, role);
 
         expect(
           places()

@@ -107,12 +107,13 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 
 ## Admins
 
-- An admin can do everything a learner can, and creates, changes, publishes, withdraws and deletes topics, lessons and exams through the API. There are no admin pages yet.
+- An admin can do everything a learner can, and creates, changes, publishes, withdraws and deletes topics, lessons and exams, on the site or through the API.
 - Lessons and exams start as drafts. A draft may be incomplete, and only admins see it.
 - Publishing needs a [complete](#complete-content) document. A refusal lists every problem.
 - Saving a published document changes it for learners at once, so it must be complete too.
 - When two admins edit the same document, the second one to save is refused and has to load it again.
-- An admin gives each activity, question and hint an ID. Two in one document cannot share an ID, not even in a draft, and no two lessons share the ID of an activity. An ID is never used again for something else, because the progress of learners refers to it.
+- Each activity, question and hint has an ID. The site makes it, and a client of the API gives its own. Two in one document cannot share an ID, not even in a draft, and no two lessons share the ID of an activity. An ID is never used again for something else, because the progress of learners refers to it.
+- Topics, and the lessons of a topic, are in the order of their position. Those with the same position are in the order of their titles, and then of their IDs.
 - Topics have no draft state, so a topic is always complete. Learners see one once it has a published lesson or exam.
 - A topic cannot be deleted while a lesson, an exam or a question of the placement test refers to it. If its deletion and a new reference happen at the same moment, learners do not see what refers to the missing topic.
 - An exam that was published once can be withdrawn but not deleted, and it keeps its kind, its topic and a badge. It gets another topic only when its own no longer exists. Badges that learners earned therefore always have something to show.
@@ -133,6 +134,17 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 | Exercise               | A question that can be answered: a solution that is not empty, uses only its word bank and given parts, and leaves something to do           |
 | Peer review            | An earlier diagram activity in the lesson and at least one sample diagram, each with an ID                                                   |
 
+The least that each kind of exercise needs:
+
+| Exercise                | At least                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Multiple choice         | Two options, one of them correct                                                                                    |
+| Matching                | One pair, and two different words to choose from, counting decoys                                                   |
+| Completion              | One blank with a text before or after it, and two different words to choose from, counting decoys                   |
+| Grouping                | Two groups, and one item in one of them                                                                             |
+| Functional dependencies | One dependency, one determinant in each, one word left out, and two different words to choose from, counting decoys |
+| Diagram                 | One table and one column in each                                                                                    |
+
 ## Not included
 
-Verifying or changing an email address, uploading images or videos, admin pages, and languages other than Thai.
+Verifying or changing an email address, uploading images or videos, and languages other than Thai.

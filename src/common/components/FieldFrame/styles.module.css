@@ -1,0 +1,12 @@
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.label {
+  font-family: var(--font-control);
+}
+.rule {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}

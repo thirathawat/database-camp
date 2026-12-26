@@ -4,8 +4,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 describe('<MainNavigation />', async () => {
   const useHeightSpy = vi.fn();
+  const useRevealSpy = vi.fn();
   vi.doMock('./hooks/useNavigationHeightProperty', () => ({
     default: useHeightSpy,
+  }));
+
+  vi.doMock('./hooks/useRevealFocus', () => ({
+    default: useRevealSpy,
   }));
 
   const { default: MainNavigation } = await import('.');
@@ -39,6 +44,12 @@ describe('<MainNavigation />', async () => {
         renderAt('/course');
 
         expect(useHeightSpy.mock.calls[0]?.[0].current).toBe(navigation());
+      });
+
+      it('should keep the focus clear of the navigation', () => {
+        renderAt('/course');
+
+        expect(useRevealSpy.mock.calls[0]?.[0].current).toBe(navigation());
       });
     });
   });

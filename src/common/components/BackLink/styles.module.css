@@ -1,0 +1,12 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  font-family: var(--font-control);
+  text-decoration: none;
+}
+.back > svg {
+  flex: none;
+}

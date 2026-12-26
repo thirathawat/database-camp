@@ -1,9 +1,9 @@
 import { useRef, useState, type FormEvent, type SubmitEvent } from 'react';
 import Button from 'common/components/Button';
 import TextField from 'common/components/TextField';
+import useFieldErrors from 'common/hooks/useFieldErrors';
 import focusInView from 'common/utils/focusInView';
 import RequestFailure from 'modules/account/components/RequestFailure';
-import useFieldErrors from 'modules/account/hooks/useFieldErrors';
 import useRequest from 'modules/api/hooks/useRequest';
 import * as accountLocales from 'modules/account/locales';
 import formStyles from 'modules/account/styles/form.module.css';

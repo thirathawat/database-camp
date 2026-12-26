@@ -1,5 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router';
+import BackLink from 'common/components/BackLink';
 import * as locales from 'modules/course/locales';
 import { SitePath } from 'modules/root/paths';
 import LessonSteps from './components/LessonSteps';
@@ -14,10 +13,7 @@ export default function LessonHeader({
 }: LessonHeaderProps) {
   return (
     <header className={styles.header}>
-      <Link className={styles.back} to={SitePath.Course}>
-        <ArrowLeft aria-hidden="true" />
-        {locales.BACK_TO_COURSE}
-      </Link>
+      <BackLink to={SitePath.Course}>{locales.BACK_TO_COURSE}</BackLink>
       <p className={styles.eyebrow}>{eyebrow}</p>
       <h1>{title}</h1>
       <LessonSteps {...steps} />

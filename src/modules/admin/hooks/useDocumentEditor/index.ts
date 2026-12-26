@@ -8,6 +8,7 @@ import type { PartProblem } from 'modules/admin/types';
 import findNumberProblems from 'modules/admin/utils/findNumberProblems';
 import findStandingProblems from 'modules/admin/utils/findStandingProblems';
 import isSameContent from 'modules/admin/utils/isSameContent';
+import placeGivenProblems from 'modules/admin/utils/placeGivenProblems';
 import { RefusalCode, type ContentCollection } from 'modules/api/constants';
 import useRequest from 'modules/api/hooks/useRequest';
 import deleteDocument from 'modules/api/services/deleteDocument';
@@ -282,7 +283,7 @@ export default function useDocumentEditor<
       problem?.problems
         ? undefined
         : problem,
-    problems: standing?.problems ?? [],
+    problems: placeGivenProblems(standing?.problems ?? []),
     refusedAction: standing?.action,
     refusalCount,
     hasConflict,

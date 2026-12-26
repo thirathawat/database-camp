@@ -6,6 +6,11 @@ describe('createExercise()', async () => {
 
   const id = expect.stringMatching(/^[0-9a-f]{32}$/) as string;
 
+  const table = {
+    name: '',
+    columns: [{ name: '', isPrimaryKey: false, isForeignKey: false }],
+  };
+
   it.each([
     [
       ExerciseKind.MultipleChoice,
@@ -28,6 +33,36 @@ describe('createExercise()', async () => {
           { name: '', items: [''] },
           { name: '', items: [''] },
         ],
+      },
+    ],
+    [
+      ExerciseKind.FunctionalDependencies,
+      {
+        dependencies: [
+          {
+            determinants: [{ text: '', isGiven: false }],
+            dependent: { text: '', isGiven: false },
+          },
+        ],
+        decoys: [],
+        showsGaps: true,
+      },
+    ],
+    [
+      ExerciseKind.Diagram,
+      {
+        solution: { tables: [table], relationships: [] },
+        given: { tables: [], relationships: [] },
+        decoyTables: [],
+        decoyColumns: [],
+        showsGaps: true,
+      },
+    ],
+    [
+      ExerciseKind.PeerReview,
+      {
+        diagramActivityId: '',
+        samples: [{ id, diagram: { tables: [table], relationships: [] } }],
       },
     ],
   ] as const)('should start %s with its smallest form', (kind, parts) => {

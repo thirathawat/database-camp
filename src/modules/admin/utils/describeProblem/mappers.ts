@@ -2,6 +2,7 @@ import { UnsendableCode } from 'modules/admin/constants';
 import * as adminLocales from 'modules/admin/locales';
 import type { PartProblem } from 'modules/admin/types';
 import { ContentProblemCode } from 'modules/api/constants';
+import * as exerciseLocales from 'modules/exercise/locales';
 import * as locales from './locales';
 
 /** Names one part of a list, given its number. */
@@ -15,15 +16,54 @@ export const PLACE_MAPPER: Partial<Record<string, (number: number) => string>> =
     groups: adminLocales.groupAt,
     items: adminLocales.itemAt,
     decoys: adminLocales.decoyAt,
+    dependencies: exerciseLocales.DEPENDENCY_LABEL,
+    determinants: exerciseLocales.DETERMINANT_LABEL,
+    tables: adminLocales.tableAt,
+    columns: adminLocales.columnAt,
+    relationships: exerciseLocales.RELATIONSHIP_LABEL,
+    decoyTables: adminLocales.decoyTableAt,
+    decoyColumns: adminLocales.decoyColumnAt,
+    samples: adminLocales.sampleAt,
   };
+
+type MessageMapper = Partial<
+  Record<string, Partial<Record<PartProblem['code'], string>>>
+>;
+
+const toDiagramMessages = (path: string): MessageMapper => ({
+  [`${path}.tables`]: {
+    [ContentProblemCode.TooFew]: locales.TABLES_MISSING,
+    [ContentProblemCode.NothingToDo]: locales.DIAGRAM_GIVEN,
+  },
+  [`${path}.tables.name`]: {
+    [ContentProblemCode.Missing]: locales.TABLE_NAME_MISSING,
+  },
+  [`${path}.tables.columns`]: {
+    [ContentProblemCode.TooFew]: locales.COLUMNS_MISSING,
+  },
+  [`${path}.tables.columns.name`]: {
+    [ContentProblemCode.Missing]: locales.COLUMN_NAME_MISSING,
+  },
+  [`${path}.relationships`]: {
+    [ContentProblemCode.Repeated]: locales.RELATIONSHIP_REPEATED,
+  },
+  [`${path}.relationships.from`]: {
+    [ContentProblemCode.Missing]: locales.RELATED_TABLE_MISSING,
+  },
+  [`${path}.relationships.to`]: {
+    [ContentProblemCode.Missing]: locales.RELATED_TABLE_MISSING,
+  },
+  [`${path}.relationships.cardinality`]: {
+    [ContentProblemCode.Missing]: locales.CARDINALITY_MISSING,
+    [ContentProblemCode.Unknown]: locales.CARDINALITY_MISSING,
+  },
+});
 
 /**
  * What to do about a problem, by the path within the document or within one of
  * its activities, without the places in lists.
  */
-export const MESSAGE_MAPPER: Partial<
-  Record<string, Partial<Record<PartProblem['code'], string>>>
-> = {
+export const MESSAGE_MAPPER: MessageMapper = {
   title: { [ContentProblemCode.Missing]: locales.TITLE_MISSING },
   text: { [ContentProblemCode.Missing]: locales.LESSON_TEXT_MISSING },
   topicId: {
@@ -60,6 +100,24 @@ export const MESSAGE_MAPPER: Partial<
     [ContentProblemCode.NoSolution]: locales.ITEMS_MISSING,
   },
   'exercise.decoys': { [ContentProblemCode.TooFew]: locales.DECOYS_TOO_FEW },
+  'exercise.dependencies': {
+    [ContentProblemCode.TooFew]: locales.DEPENDENCIES_MISSING,
+    [ContentProblemCode.NothingToDo]: locales.DEPENDENCIES_GIVEN,
+    [ContentProblemCode.Repeated]: locales.DEPENDENCY_REPEATED,
+  },
+  'exercise.dependencies.determinants': {
+    [ContentProblemCode.TooFew]: locales.DETERMINANTS_MISSING,
+  },
+  'exercise.dependencies.dependent.text': {
+    [ContentProblemCode.Missing]: locales.DEPENDENT_MISSING,
+  },
+  ...toDiagramMessages('exercise.solution'),
+  ...toDiagramMessages('exercise.samples.diagram'),
+  'exercise.diagramActivityId': {
+    [ContentProblemCode.Missing]: locales.DIAGRAM_ACTIVITY_MISSING,
+    [ContentProblemCode.Unknown]: locales.DIAGRAM_ACTIVITY_UNKNOWN,
+  },
+  'exercise.samples': { [ContentProblemCode.TooFew]: locales.SAMPLES_MISSING },
 };
 
 /** What to do about a problem that is the same for every text. */

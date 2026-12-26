@@ -1,0 +1,6 @@
+.summary {
+  width: fit-content;
+  padding-block: var(--space-3);
+  font-family: var(--font-control);
+  cursor: pointer;
+}

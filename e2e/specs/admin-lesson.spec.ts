@@ -5,7 +5,10 @@ import {
   createLesson,
   createPublishedLesson,
   createTopic,
+  type Document,
 } from 'e2e/admin';
+import type { Activity, Lesson } from 'e2e/content';
+import { answerActivity } from 'e2e/learner';
 
 test('should start a lesson and write its text', async ({ page }) => {
   await becomeAdmin(page.request);
@@ -195,4 +198,72 @@ test('should add and delete an activity and then the lesson', async ({
   await page.getByRole('button', { name: 'ลบบทเรียนนี้ถาวร' }).click();
   await expect(page.getByRole('heading', { name: 'จัดการเนื้อหา' })).toBeVisible();
   await expect(page.getByText(/ลบบทเรียน “.*” แล้ว/)).toBeVisible();
+});
+
+test('should let learners draw a diagram and review others by it', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  const lessonId = await createPublishedLesson(page.request);
+  await page.goto(`/admin/lessons/${lessonId}`);
+  await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('DIAGRAM');
+  await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+  await page.getByLabel('ชื่อของตารางที่ 1').fill('course');
+  await page.getByLabel('แสดงตารางนี้ให้ผู้เรียน').check();
+  await page.getByRole('textbox', { name: 'คอลัมน์ที่ 1' }).fill('course_id');
+  await page.getByLabel('แสดงให้ผู้เรียน').check();
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await page.getByRole('link', { name: 'ให้ผู้เรียนหาอย่างน้อยหนึ่งอย่าง' }).click();
+  await expect(
+    page.getByRole('button', { name: 'เพิ่มตาราง', exact: true }),
+  ).toBeFocused();
+  await page.getByLabel('PK ของคอลัมน์ที่ 1').check();
+  await page.getByLabel('แสดงให้ผู้เรียน').uncheck();
+
+  await page.getByRole('link', { name: 'กลับไปบทเรียน' }).click();
+  await page.getByRole('link', { name: '2. กิจกรรมที่สอง' }).click();
+  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('PEER_REVIEW');
+  await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+  await page
+    .getByLabel('แผนภาพที่ใช้เป็นเฉลย')
+    .selectOption({ label: 'กิจกรรมที่ 1: กิจกรรมแรก' });
+  await page.getByLabel('ชื่อของตารางที่ 1').fill('student');
+  await page.getByRole('textbox', { name: 'คอลัมน์ที่ 1' }).fill('student_id');
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+  await expect(page.getByText('บันทึกบทเรียนแล้ว')).toBeVisible();
+
+  await page.goto(`/lessons/${lessonId}`);
+  await page.getByRole('link', { name: 'กิจกรรมแรก' }).click();
+  await expect(page.getByText('course', { exact: true }).first()).toBeVisible();
+  await expect(
+    page.getByRole('option', { name: 'course_id' }).first(),
+  ).toBeAttached();
+  // A review opens after the own diagram.
+  const lesson = await page.request.get(`/api/admin/lessons/${lessonId}`);
+  const { content } = (await lesson.json()) as Document<Lesson>;
+  const [diagram] = content.activities;
+  await answerActivity(page.request, diagram as Activity);
+  await page.goto(`/lessons/${lessonId}`);
+  await page.getByRole('link', { name: 'กิจกรรมที่สอง' }).click();
+  await expect(page.getByText('student_id').first()).toBeVisible();
+});
+
+test('should unfold the sample that a problem is in', async ({ page }) => {
+  await becomeAdmin(page.request);
+  const lessonId = await createPublishedLesson(page.request);
+  await page.goto(`/admin/lessons/${lessonId}`);
+  await page.getByRole('link', { name: '2. กิจกรรมที่สอง' }).click();
+  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('PEER_REVIEW');
+  await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+  await page.getByText('ตารางและความสัมพันธ์ของตัวอย่างที่ 1').click();
+  const table = page.getByLabel('ชื่อของตารางที่ 1');
+  await expect(table).toBeHidden();
+  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+
+  await page
+    .getByRole('link', { name: 'ตัวอย่างที่ 1 ตารางที่ 1: กรอกชื่อตาราง' })
+    .click();
+
+  await expect(table).toBeFocused();
 });

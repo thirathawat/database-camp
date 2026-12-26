@@ -5,6 +5,10 @@ import createExercise from 'modules/admin/utils/createExercise';
 import { ExerciseKind } from 'modules/api/constants';
 
 describe('<KindFields />', async () => {
+  vi.doMock('modules/exercise/components/DiagramPicture', () => ({
+    default: () => null,
+  }));
+
   const { default: KindFields } = await import('.');
 
   const renderFields = (value: AuthoredExercise) =>
@@ -14,6 +18,7 @@ describe('<KindFields />', async () => {
         value={value}
         onChange={vi.fn()}
         errorOf={() => undefined}
+        earlierActivities={[]}
       />,
     );
 
@@ -24,26 +29,13 @@ describe('<KindFields />', async () => {
         [ExerciseKind.Matching, 'เพิ่มคู่'],
         [ExerciseKind.Completion, 'เพิ่มช่องว่าง'],
         [ExerciseKind.Grouping, 'เพิ่มกลุ่ม'],
+        [ExerciseKind.FunctionalDependencies, 'เพิ่ม dependency'],
+        [ExerciseKind.Diagram, 'เพิ่มตาราง'],
+        [ExerciseKind.PeerReview, 'เพิ่มตัวอย่าง'],
       ] as const)('should show the fields of %s', (kind, name) => {
         renderFields(createExercise(kind));
 
         expect(screen.getByRole('button', { name })).toBeDefined();
-      });
-    });
-  });
-
-  describe('kind has no fields here', () => {
-    describe('display', () => {
-      it('should say so', () => {
-        renderFields({
-          kind: ExerciseKind.PeerReview,
-          diagramActivityId: 'draw',
-          samples: [],
-        });
-
-        expect(
-          screen.getByText('ยังแก้แบบฝึกหัดชนิดนี้ที่นี่ไม่ได้ เนื้อหาเดิมยังอยู่ครบ'),
-        ).toBeDefined();
       });
     });
   });

@@ -1,12 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { AuthoredExercise } from 'modules/admin/types';
+import type { AuthoredExercise, LessonActivity } from 'modules/admin/types';
 import createExercise from 'modules/admin/utils/createExercise';
 import { ExerciseKind } from 'modules/api/constants';
 
 describe('<ExerciseEditor />', async () => {
   const onChangeSpy = vi.fn();
+
+  vi.doMock('modules/exercise/components/DiagramPicture', () => ({
+    default: () => null,
+  }));
 
   const { default: ExerciseEditor } = await import('.');
 
@@ -15,6 +19,17 @@ describe('<ExerciseEditor />', async () => {
     pairs: [{ left: 'Row', right: 'Tuple' }],
     decoys: [],
   };
+  const earlierActivities: LessonActivity[] = [
+    {
+      id: 'hotel',
+      title: 'โรงแรม',
+      story: '',
+      prompt: '',
+      points: 10,
+      exercise: createExercise(ExerciseKind.Diagram),
+      hints: [],
+    },
+  ];
   const renderEditor = (value: AuthoredExercise | null) =>
     render(
       <ExerciseEditor
@@ -22,6 +37,7 @@ describe('<ExerciseEditor />', async () => {
         value={value}
         onChange={onChangeSpy}
         errorOf={(path) => `ผิดที่ ${path}`}
+        earlierActivities={earlierActivities}
       />,
     );
   const select = () =>
@@ -38,11 +54,22 @@ describe('<ExerciseEditor />', async () => {
         [ExerciseKind.Matching, 'เพิ่มคู่'],
         [ExerciseKind.Completion, 'เพิ่มช่องว่าง'],
         [ExerciseKind.Grouping, 'เพิ่มกลุ่ม'],
+        [ExerciseKind.FunctionalDependencies, 'เพิ่ม dependency'],
+        [ExerciseKind.Diagram, 'เพิ่มตาราง'],
+        [ExerciseKind.PeerReview, 'เพิ่มตัวอย่าง'],
       ] as const)('should show the fields of %s', (kind, name) => {
         renderEditor(createExercise(kind));
 
         expect(select().value).toBe(kind);
         expect(screen.getByRole('button', { name })).toBeDefined();
+      });
+
+      it('should offer the earlier diagrams to a peer review', () => {
+        renderEditor(createExercise(ExerciseKind.PeerReview));
+
+        expect(
+          screen.getByRole('option', { name: 'กิจกรรมที่ 1: โรงแรม' }),
+        ).toBeDefined();
       });
 
       it('should show what is wrong with the choice', () => {
@@ -106,23 +133,6 @@ describe('<ExerciseEditor />', async () => {
         expect(onChangeSpy).toHaveBeenCalledExactlyOnceWith(
           createExercise(ExerciseKind.Matching),
         );
-      });
-    });
-  });
-
-  describe('kind has no fields here', () => {
-    describe('display', () => {
-      it('should say so and keep the kind chosen', () => {
-        renderEditor({
-          kind: ExerciseKind.PeerReview,
-          diagramActivityId: 'draw',
-          samples: [],
-        });
-
-        expect(select().value).toBe(ExerciseKind.PeerReview);
-        expect(
-          screen.getByText('ยังแก้แบบฝึกหัดชนิดนี้ที่นี่ไม่ได้ เนื้อหาเดิมยังอยู่ครบ'),
-        ).toBeDefined();
       });
     });
   });

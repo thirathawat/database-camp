@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { lazy, useState } from 'react';
 import {
@@ -9,13 +9,23 @@ import {
   RouterProvider,
   Routes,
 } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LessonActivity } from 'modules/admin/types';
 import stubLessonEditing from 'modules/admin/testUtils/stubLessonEditing';
 import createExercise from 'modules/admin/utils/createExercise';
 import { ExerciseKind } from 'modules/api/constants';
 
 describe('<LessonActivityPage />', async () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  });
+
   const { default: LessonActivityPage } = await import('.');
 
   const activity = (id: string, title: string): LessonActivity => ({
@@ -75,6 +85,21 @@ describe('<LessonActivityPage />', async () => {
             name: 'ชื่อกิจกรรม',
           }).value,
         ).toBe('New');
+      });
+
+      it('should offer only earlier diagrams for a peer review', () => {
+        const diagram = createExercise(ExerciseKind.Diagram);
+        renderPage('match', [
+          { ...first, exercise: diagram },
+          { ...second, exercise: createExercise(ExerciseKind.PeerReview) },
+          { ...activity('later', 'Later'), exercise: diagram },
+        ]);
+
+        expect(
+          within(screen.getByRole('combobox', { name: 'แผนภาพที่ใช้เป็นเฉลย' }))
+            .getAllByRole<HTMLOptionElement>('option')
+            .flatMap(({ value }) => value || []),
+        ).toEqual(['choice']);
       });
     });
 

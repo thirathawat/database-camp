@@ -1,11 +1,10 @@
 import { useState, type ChangeEvent } from 'react';
 import SelectField from 'common/components/SelectField';
 import ConfirmDialog from 'modules/admin/components/ConfirmDialog';
-import { EDITABLE_KINDS } from 'modules/admin/constants';
 import { EXERCISE_KIND_MAPPER } from 'modules/admin/mappers';
-import type { EditableKind } from 'modules/admin/types';
 import createExercise from 'modules/admin/utils/createExercise';
 import holdsText from 'modules/admin/utils/holdsText';
+import { ExerciseKind } from 'modules/api/constants';
 import KindFields from './components/KindFields';
 import * as locales from './locales';
 import { TASK_MAPPER } from './mappers';
@@ -17,13 +16,14 @@ export default function ExerciseEditor({
   value,
   onChange,
   errorOf,
+  earlierActivities,
 }: ExerciseEditorProps) {
-  const [askedKind, setAskedKind] = useState<EditableKind>();
-  const hasOtherKind =
-    value !== null && !EDITABLE_KINDS.some((kind) => kind === value.kind);
+  const [askedKind, setAskedKind] = useState<ExerciseKind>();
 
   const handleKindChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
-    const kind = EDITABLE_KINDS.find((other) => other === target.value);
+    const kind = Object.values(ExerciseKind).find(
+      (other) => other === target.value,
+    );
     if (!kind) {
       return;
     }
@@ -51,10 +51,7 @@ export default function ExerciseEditor({
         onChange={handleKindChange}
       >
         {!value && <option value="">{locales.CHOOSE_KIND}</option>}
-        {hasOtherKind && (
-          <option value={value.kind}>{EXERCISE_KIND_MAPPER[value.kind]}</option>
-        )}
-        {EDITABLE_KINDS.map((kind) => (
+        {Object.values(ExerciseKind).map((kind) => (
           <option key={kind} value={kind}>
             {locales.describeKind(
               EXERCISE_KIND_MAPPER[kind],
@@ -69,6 +66,7 @@ export default function ExerciseEditor({
           value={value}
           onChange={onChange}
           errorOf={errorOf}
+          earlierActivities={earlierActivities}
         />
       )}
       {askedKind && (

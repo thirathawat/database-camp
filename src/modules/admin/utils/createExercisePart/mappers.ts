@@ -2,6 +2,11 @@ import createId from 'common/utils/createId';
 import { ExerciseKind } from 'modules/api/constants';
 import type { ExercisePartCreators } from './types';
 
+const createTable = () => ({
+  name: '',
+  columns: [{ name: '', isPrimaryKey: false, isForeignKey: false }],
+});
+
 export const PART_CREATOR_MAPPER: ExercisePartCreators = {
   [ExerciseKind.MultipleChoice]: () => ({
     id: createId(),
@@ -16,4 +21,13 @@ export const PART_CREATOR_MAPPER: ExercisePartCreators = {
     after: '',
   }),
   [ExerciseKind.Grouping]: () => ({ name: '', items: [''] }),
+  [ExerciseKind.FunctionalDependencies]: () => ({
+    determinants: [{ text: '', isGiven: false }],
+    dependent: { text: '', isGiven: false },
+  }),
+  [ExerciseKind.Diagram]: createTable,
+  [ExerciseKind.PeerReview]: () => ({
+    id: createId(),
+    diagram: { tables: [createTable()], relationships: [] },
+  }),
 };

@@ -2,7 +2,7 @@ import { PART_CREATOR_MAPPER } from './mappers';
 import type { ExerciseParts } from './types';
 
 /**
- * Makes an empty part of an exercise: an option, a pair, a blank or a group.
+ * Makes an empty part of an exercise, such as an option, a pair or a table.
  *
  * @example
  * ```ts

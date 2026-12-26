@@ -1,4 +1,4 @@
-import type { EDITABLE_KINDS, UnsendableCode } from 'modules/admin/constants';
+import type { UnsendableCode } from 'modules/admin/constants';
 import type {
   ContentCollection,
   ContentProblemCode,
@@ -21,7 +21,9 @@ export type AuthoredExerciseOf<Kind extends ExerciseKind> = Extract<
   { kind: Kind }
 >;
 
-export type EditableKind = (typeof EDITABLE_KINDS)[number];
+/** Tables and how they relate, as an admin writes them. */
+export type AuthoredDiagram =
+  AuthoredExerciseOf<ExerciseKind.Diagram>['solution'];
 
 /** Props of the fields of one kind of exercise. */
 export interface ExerciseFieldsProps<Kind extends ExerciseKind> {

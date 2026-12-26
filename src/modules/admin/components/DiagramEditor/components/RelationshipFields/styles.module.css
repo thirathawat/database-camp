@@ -1,0 +1,10 @@
+.parts {
+  /* Not a grid. WebKit 27.2 lays out nested grids in exponential time. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.parts > * {
+  flex: 1 1 12rem;
+}

@@ -28,6 +28,14 @@ export const pairAt = (number: number): string => `คู่ที่ ${number}`
 export const blankAt = (number: number): string => `ช่องว่างที่ ${number}`;
 export const groupAt = (number: number): string => `กลุ่มที่ ${number}`;
 export const itemAt = (number: number): string => `รายการที่ ${number}`;
+export const tableAt = (number: number): string => `ตารางที่ ${number}`;
+export const columnAt = (number: number): string => `คอลัมน์ที่ ${number}`;
+export const sampleAt = (number: number): string => `ตัวอย่างที่ ${number}`;
+export const decoyTableAt = (number: number): string => `ตารางหลอกที่ ${number}`;
+export const decoyColumnAt = (number: number): string => `คอลัมน์หลอกที่ ${number}`;
+export const SHOWS_GAPS = 'แสดงช่องที่ต้องเติม';
+/** The setting that shows a part to learners from the start. */
+export const givenMark = (part: string): string => `แสดง${part}ให้ผู้เรียน`;
 export const decoyAt = (number: number): string => `ตัวหลอกที่ ${number}`;
 
 export const TOPIC_TITLE = 'ชื่อหัวข้อ';

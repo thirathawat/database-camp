@@ -718,6 +718,30 @@ describe('useDocumentEditor()', async () => {
     });
   });
 
+  describe('a diagram gives all of itself', () => {
+    it('should name the problem where the given parts are chosen', async () => {
+      saveDocumentSpy.mockRejectedValue(
+        new ApiError({
+          code: RefusalCode.ContentIncomplete,
+          problems: [
+            { path: 'exercise.given', code: ContentProblemCode.NothingToDo },
+          ],
+        }),
+      );
+      const { result, edit, save } = renderEditor();
+      edit();
+
+      await save();
+
+      expect(result.current.problems).toEqual([
+        {
+          path: 'exercise.solution.tables',
+          code: ContentProblemCode.NothingToDo,
+        },
+      ]);
+    });
+  });
+
   describe('one change is asked for during another', () => {
     const hold = () => {
       let settle: (saved: unknown) => void = () => {};

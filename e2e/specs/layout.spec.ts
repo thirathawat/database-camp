@@ -335,6 +335,21 @@ const SCREENS: Screen[] = [
       await expect(heading(page, 'แก้ 4 จุดนี้ก่อน')).toBeVisible();
     },
   },
+  {
+    name: 'diagram for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('DIAGRAM');
+      await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+      await page.getByLabel('แสดงตารางนี้ให้ผู้เรียน').check();
+      await page.getByRole('button', { name: 'เพิ่มความสัมพันธ์' }).click();
+      await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+      await expect(heading(page, 'แก้ 5 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
 ];
 
 test.use({ viewport: { width: 390, height: 844 } });

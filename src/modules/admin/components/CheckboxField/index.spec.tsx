@@ -29,4 +29,23 @@ describe('<CheckboxField />', async () => {
       );
     });
   });
+
+  describe('it has a rule', () => {
+    describe('display', () => {
+      it('should describe the setting', () => {
+        render(
+          <CheckboxField checked={false} rule="มีผลทันที" onChange={onChangeSpy}>
+            แสดงช่อง
+          </CheckboxField>,
+        );
+
+        expect(
+          screen.getByRole('checkbox', {
+            name: 'แสดงช่อง',
+            description: 'มีผลทันที',
+          }),
+        ).toBeDefined();
+      });
+    });
+  });
 });

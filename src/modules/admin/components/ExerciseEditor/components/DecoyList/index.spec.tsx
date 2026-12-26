@@ -31,4 +31,29 @@ describe('<DecoyList />', async () => {
       });
     });
   });
+
+  describe('there are several kinds of decoys', () => {
+    describe('display', () => {
+      it('should call them what they are', () => {
+        render(
+          <DecoyList
+            path="decoys"
+            title="ตารางหลอก"
+            nameOf={(number) => `ตารางหลอกที่ ${number}`}
+            addLabel="เพิ่มตารางหลอก"
+            decoys={['Key']}
+            onChange={onChangeSpy}
+            errorOf={() => undefined}
+          />,
+        );
+
+        expect(
+          screen.getByRole('textbox', { name: 'ตารางหลอกที่ 1' }),
+        ).toBeDefined();
+        expect(
+          screen.getByRole('button', { name: 'เพิ่มตารางหลอก' }),
+        ).toBeDefined();
+      });
+    });
+  });
 });

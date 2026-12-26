@@ -14,6 +14,7 @@ export default function PartList<Part>({
   isCompact = false,
   create,
   errorMessage,
+  partErrorOf,
   children,
 }: PartListProps<Part>) {
   const focusAfterRender = useFocusAfterRender();
@@ -36,6 +37,7 @@ export default function PartList<Part>({
           id={toPartPath(index)}
           name={nameOf(index + 1)}
           isCompact={isCompact}
+          errorMessage={partErrorOf?.(toPartPath(index))}
           index={index}
           onRemove={handleRemove}
         >

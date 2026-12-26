@@ -34,4 +34,16 @@ describe('focusFirstControl()', () => {
 
     expect(document.activeElement?.id).toBe('name');
   });
+
+  it('should focus what unfolds a part whose controls are folded', () => {
+    document.body.innerHTML = `
+      <div id="sample">
+        <details><summary>ตาราง</summary><input /></details>
+      </div>
+    `;
+
+    focusFirstControl(['sample']);
+
+    expect(document.activeElement?.tagName).toBe('SUMMARY');
+  });
 });

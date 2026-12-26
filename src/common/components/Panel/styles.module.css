@@ -25,6 +25,12 @@
   border-radius: var(--radius-part);
   background: var(--color-tint);
 }
+/* A part inside a part stands out on it. */
+.part .part {
+  --button-soft-background: initial;
+
+  background: var(--color-white);
+}
 @media (min-width: 60rem) {
   .nextStep {
     padding: var(--space-12);

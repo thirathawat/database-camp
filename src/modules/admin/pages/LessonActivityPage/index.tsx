@@ -77,6 +77,7 @@ export default function LessonActivityPage() {
             value={activity.exercise}
             onChange={handleExerciseChange}
             errorOf={errorOf}
+            earlierActivities={draft.activities.slice(0, index)}
           />
         </Panel>
         <Panel className={formStyles.form}>

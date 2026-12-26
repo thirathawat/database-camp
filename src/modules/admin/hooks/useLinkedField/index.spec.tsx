@@ -12,17 +12,28 @@ describe('useLinkedField()', async () => {
       <>
         <Link to="#hints%5B0%5D.text">field</Link>
         <Link to="#options">part</Link>
-        <input name="hints[0].text" />
-        <p id="options" tabIndex={-1}>
+        <input name="hints[0].text" aria-label="คำใบ้" />
+        <Link to="#pairs%5B0%5D">group</Link>
+        <button type="button" id="options">
           เพิ่มตัวเลือก
-        </p>
+        </button>
+        <Link to="#name">folded</Link>
+        <details>
+          <summary>ตาราง</summary>
+          <input name="name" aria-label="ชื่อ" />
+        </details>
+        <div id="pairs[0]">
+          <select />
+        </div>
       </>
     );
   };
 
   it.each([
-    ['field', () => screen.getByRole('textbox')],
-    ['part', () => screen.getByText('เพิ่มตัวเลือก')],
+    ['field', () => screen.getByRole('textbox', { name: 'คำใบ้' })],
+    ['folded', () => screen.getByRole('textbox', { name: 'ชื่อ' })],
+    ['part', () => screen.getByRole('button')],
+    ['group', () => screen.getByRole('combobox')],
   ])('should go to the %s that a link names, each time', async (name, find) => {
     render(<Page />, { wrapper: MemoryRouter });
 
@@ -33,6 +44,16 @@ describe('useLinkedField()', async () => {
     }
   });
 
+  it('should unfold what hides the field', async () => {
+    render(<Page />, { wrapper: MemoryRouter });
+
+    await userEvent.click(screen.getByRole('link', { name: 'folded' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole<HTMLDetailsElement>('group').open).toBe(true),
+    );
+  });
+
   it('should show the page also when the address is written wrongly', () => {
     render(<Page />, {
       wrapper: ({ children }) => (
@@ -40,6 +61,6 @@ describe('useLinkedField()', async () => {
       ),
     });
 
-    expect(screen.getByRole('textbox')).toBeDefined();
+    expect(screen.getByRole('textbox', { name: 'คำใบ้' })).toBeDefined();
   });
 });

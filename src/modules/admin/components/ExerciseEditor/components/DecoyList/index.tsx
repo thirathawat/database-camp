@@ -9,6 +9,8 @@ import type { DecoyListProps } from './types';
 export default function DecoyList({
   path,
   title,
+  nameOf = adminLocales.decoyAt,
+  addLabel = locales.ADD,
   decoys,
   onChange,
   errorOf,
@@ -20,8 +22,8 @@ export default function DecoyList({
         path={path}
         texts={decoys}
         onChange={onChange}
-        nameOf={adminLocales.decoyAt}
-        addLabel={locales.ADD}
+        nameOf={nameOf}
+        addLabel={addLabel}
         errorOf={errorOf}
       />
     </Panel>

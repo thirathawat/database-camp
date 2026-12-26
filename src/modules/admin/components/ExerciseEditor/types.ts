@@ -1,5 +1,9 @@
 import type { PartFieldsProps } from 'modules/admin/components/PartList/types';
-import type { AuthoredExercise, ErrorOf } from 'modules/admin/types';
+import type {
+  AuthoredExercise,
+  ErrorOf,
+  LessonActivity,
+} from 'modules/admin/types';
 import type { ExerciseParts } from 'modules/admin/utils/createExercisePart/types';
 
 export interface ExerciseEditorProps {
@@ -9,6 +13,8 @@ export interface ExerciseEditorProps {
   value: AuthoredExercise | null;
   onChange: (value: AuthoredExercise) => void;
   errorOf: ErrorOf;
+  /** Those before the exercise in the lesson, which a peer review can use. */
+  earlierActivities: LessonActivity[];
 }
 
 /** Props of the fields of one part of an exercise. */

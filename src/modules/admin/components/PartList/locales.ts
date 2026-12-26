@@ -1,2 +1,4 @@
 export const REMOVE = 'ลบ';
-export const remove = (name: string): string => `${REMOVE}${name}`;
+/** Thai words are written together, but not with a Latin one. */
+export const remove = (name: string): string =>
+  /^[a-z]/i.test(name) ? `${REMOVE} ${name}` : `${REMOVE}${name}`;

@@ -107,7 +107,7 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 
 ## Admins
 
-- An admin can do everything a learner can, and creates, changes, publishes, withdraws and deletes topics, lessons and exams through the API. On the site they can so far do everything with topics and lessons, except that three kinds of exercises, those of dependencies, diagrams and peer reviews, need the API, and so do exams.
+- An admin can do everything a learner can, and creates, changes, publishes, withdraws and deletes topics, lessons and exams through the API. On the site they can so far do everything with topics and lessons; exams need the API.
 - Lessons and exams start as drafts. A draft may be incomplete, and only admins see it.
 - Publishing needs a [complete](#complete-content) document. A refusal lists every problem.
 - Saving a published document changes it for learners at once, so it must be complete too.

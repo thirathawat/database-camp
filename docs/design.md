@@ -213,6 +213,7 @@ Dragging boxes on a canvas was considered, as in the first version. It looks clo
 | Determinant           | ตัวกำหนด          |                                |
 | Exercise              | แบบฝึกหัด          |                                |
 | Decoy                 | ตัวหลอก           |                                |
+| Sample diagram        | แผนภาพตัวอย่าง     |                                |
 
 | Flaw                   | Thai                   |
 | ---------------------- | ---------------------- |

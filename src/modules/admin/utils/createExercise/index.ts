@@ -1,4 +1,5 @@
-import type { AuthoredExerciseOf, EditableKind } from 'modules/admin/types';
+import type { AuthoredExerciseOf } from 'modules/admin/types';
+import type { ExerciseKind } from 'modules/api/constants';
 import { EXERCISE_CREATOR_MAPPER } from './mappers';
 
 /**
@@ -10,7 +11,7 @@ import { EXERCISE_CREATOR_MAPPER } from './mappers';
  * // { kind: 'MATCHING', pairs: [{ left: '', right: '' }], decoys: [] }
  * ```
  */
-export default function createExercise<Kind extends EditableKind>(
+export default function createExercise<Kind extends ExerciseKind>(
   kind: Kind,
 ): AuthoredExerciseOf<Kind> {
   return EXERCISE_CREATOR_MAPPER[kind]();

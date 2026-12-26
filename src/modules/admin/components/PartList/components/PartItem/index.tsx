@@ -1,4 +1,6 @@
+import { useId } from 'react';
 import Button from 'common/components/Button';
+import FieldError from 'common/components/FieldError';
 import Panel from 'common/components/Panel';
 import * as locales from 'modules/admin/components/PartList/locales';
 import formStyles from 'modules/admin/styles/form.module.css';
@@ -10,10 +12,13 @@ export default function PartItem({
   id,
   name,
   isCompact,
+  errorMessage,
   children,
   index,
   onRemove,
 }: PartItemProps) {
+  const errorId = useId();
+
   const handleRemove = () => onRemove(index);
 
   const content = (
@@ -40,7 +45,9 @@ export default function PartItem({
       role="group"
       id={id}
       aria-label={name}
+      aria-describedby={errorMessage && errorId}
     >
+      {errorMessage && <FieldError id={errorId}>{errorMessage}</FieldError>}
       {content}
     </Panel>
   );

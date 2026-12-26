@@ -1,4 +1,6 @@
-import type { ExerciseFieldsProps } from 'modules/admin/types';
-import type { ExerciseKind } from 'modules/api/constants';
+import type { ExerciseEditorProps } from 'modules/admin/components/ExerciseEditor/types';
+import type { AuthoredExercise } from 'modules/admin/types';
 
-export type KindFieldsProps = ExerciseFieldsProps<ExerciseKind>;
+export interface KindFieldsProps extends ExerciseEditorProps {
+  value: AuthoredExercise;
+}

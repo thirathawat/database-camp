@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { ErrorOf } from 'modules/admin/types';
 
 export interface PartListProps<Part> {
   /** The path of the list within the document, such as `activities[0].hints`. */
@@ -14,6 +15,8 @@ export interface PartListProps<Part> {
   create: () => Part;
   /** What is wrong with the list as a whole. */
   errorMessage?: string;
+  /** What is wrong with one part as a whole. */
+  partErrorOf?: ErrorOf;
   /** The fields of one part. */
   children: (props: PartFieldsProps<Part>) => ReactNode;
 }

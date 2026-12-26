@@ -1,5 +1,3 @@
-import { ExerciseKind } from 'modules/api/constants';
-
 /** What an admin asked for with a whole document; the first is told first. */
 export enum EditorAction {
   Save = 'save',
@@ -17,11 +15,3 @@ export enum EditorNotice {
 export enum UnsendableCode {
   NotWholeNumber = 'NOT_WHOLE_NUMBER',
 }
-
-/** The kinds of exercises that can be chosen, in the order of the list. */
-export const EDITABLE_KINDS = [
-  ExerciseKind.MultipleChoice,
-  ExerciseKind.Matching,
-  ExerciseKind.Completion,
-  ExerciseKind.Grouping,
-] as const;

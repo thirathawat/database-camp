@@ -27,4 +27,26 @@ export const EXERCISE_CREATOR_MAPPER: ExerciseCreators = {
       createExercisePart(ExerciseKind.Grouping),
     ],
   }),
+  [ExerciseKind.FunctionalDependencies]: () => ({
+    kind: ExerciseKind.FunctionalDependencies,
+    dependencies: [createExercisePart(ExerciseKind.FunctionalDependencies)],
+    decoys: [],
+    showsGaps: true,
+  }),
+  [ExerciseKind.Diagram]: () => ({
+    kind: ExerciseKind.Diagram,
+    solution: {
+      tables: [createExercisePart(ExerciseKind.Diagram)],
+      relationships: [],
+    },
+    given: { tables: [], relationships: [] },
+    decoyTables: [],
+    decoyColumns: [],
+    showsGaps: true,
+  }),
+  [ExerciseKind.PeerReview]: () => ({
+    kind: ExerciseKind.PeerReview,
+    diagramActivityId: '',
+    samples: [createExercisePart(ExerciseKind.PeerReview)],
+  }),
 };

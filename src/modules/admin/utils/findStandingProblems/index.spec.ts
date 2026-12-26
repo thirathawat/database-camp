@@ -115,4 +115,27 @@ describe('findStandingProblems()', async () => {
   it('should drop a problem of a list once the list has changed', () => {
     expect(find('activities', { ...sent, activities: [a] })).toEqual([]);
   });
+
+  it.each(['given', 'solution'])(
+    'should drop a problem of what a diagram gives once its %s changed',
+    (part) => {
+      const exercise = {
+        solution: { tables: ['course'] },
+        given: { tables: ['course'] },
+        showsGaps: true,
+      };
+      const problems = [
+        { path: 'exercise.given', code: ContentProblemCode.NothingToDo },
+      ];
+      const findAfter = (change: object) =>
+        findStandingProblems({
+          problems,
+          sent: { exercise },
+          draft: { exercise: { ...exercise, ...change } },
+        });
+
+      expect(findAfter({ showsGaps: false })).toEqual(problems);
+      expect(findAfter({ [part]: { tables: [] } })).toEqual([]);
+    },
+  );
 });

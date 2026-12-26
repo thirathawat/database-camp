@@ -70,6 +70,27 @@ describe('fetchDocuments()', async () => {
     ).resolves.toStrictEqual([draft]);
   });
 
+  it('should load a draft that holds what an exam cannot be published with', async () => {
+    const exam = readSample(
+      'responses/admin-exam.json',
+    ) as ContentDocuments[ContentCollection.Exams];
+    const [question] = exam.content.questions;
+    const draft = {
+      ...exam,
+      isPublished: false,
+      content: {
+        ...exam.content,
+        kind: 'QUIZ',
+        questions: [{ ...question, exercise: null, timeLimit: 30 }],
+      },
+    };
+    stubReply({ body: { documents: [draft] } });
+
+    await expect(
+      fetchDocuments({ collection: ContentCollection.Exams }),
+    ).resolves.toStrictEqual([draft]);
+  });
+
   it('should not send a load that was cancelled', async () => {
     const readRequests = stubReply();
 

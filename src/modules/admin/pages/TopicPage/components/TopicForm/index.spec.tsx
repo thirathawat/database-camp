@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { act } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import type { TopicUse } from 'modules/admin/types';
 import {
   ContentCollection,
   ContentProblemCode,
@@ -28,12 +29,18 @@ describe('<TopicForm />', async () => {
     isPublished: false,
     content: { title: 'Design', summary: 'From needs', position: 2 },
   };
-  const renderForm = () => {
+  const noUse = {
+    lessonCount: 0,
+    examCount: 0,
+    hasPublishedExam: false,
+    hasDraftExam: false,
+  };
+  const renderForm = (use: TopicUse = noUse) => {
     const router = createMemoryRouter(
       [
         {
           path: '/admin/topics/design',
-          element: <TopicForm topic={topic} />,
+          element: <TopicForm topic={topic} use={use} />,
         },
         { path: '/admin', element: <p>รายการเนื้อหา</p> },
       ],
@@ -90,6 +97,86 @@ describe('<TopicForm />', async () => {
         expect(router.state.location.state).toEqual({
           notice: 'ลบหัวข้อ “Design” แล้ว',
         });
+      });
+    });
+  });
+
+  describe('topic is in use', () => {
+    describe('display', () => {
+      it.each([
+        [{ lessonCount: 2 }, 'บทเรียน 2 บท'],
+        [{ examCount: 1 }, 'แบบทดสอบ 1 ชุด'],
+        [{ lessonCount: 2, examCount: 1 }, 'บทเรียน 2 บทและแบบทดสอบ 1 ชุด'],
+      ])('should say by what and not offer to delete it', (use, users) => {
+        renderForm({ ...noUse, ...use });
+
+        expect(
+          screen.getByText(
+            `ลบไม่ได้ เพราะมี${users}ใช้หัวข้อนี้อยู่ รวมแบบร่าง ย้ายหรือลบก่อน แล้วโหลดหน้านี้ใหม่`,
+          ),
+        ).toBeDefined();
+        expect(screen.queryByRole('button', { name: 'ลบหัวข้อ' })).toBeNull();
+      });
+
+      it('should say that it has to stay once its exam is published', () => {
+        renderForm({
+          ...noUse,
+          lessonCount: 2,
+          examCount: 1,
+          hasPublishedExam: true,
+        });
+
+        expect(
+          screen.getByText(
+            'ลบไม่ได้ เพราะแบบทดสอบท้ายหัวข้อนี้เผยแพร่แล้ว จึงย้ายไปหัวข้ออื่นหรือลบไม่ได้อีก',
+          ),
+        ).toBeDefined();
+        expect(screen.queryByText(/ย้ายหรือลบก่อน/)).toBeNull();
+        expect(screen.queryByRole('button', { name: 'ลบหัวข้อ' })).toBeNull();
+      });
+
+      it('should warn before anything else goes that a draft exam may have to stay', () => {
+        renderForm({
+          ...noUse,
+          lessonCount: 2,
+          examCount: 1,
+          hasDraftExam: true,
+        });
+
+        expect(
+          screen.getByText(
+            'ลบไม่ได้ เพราะมีบทเรียน 2 บทและแบบทดสอบ 1 ชุดใช้หัวข้อนี้อยู่ รวมแบบร่าง ถ้าแบบทดสอบท้ายหัวข้อนี้เคยเผยแพร่ จะย้ายหรือลบแบบทดสอบและหัวข้อนี้ไม่ได้อีก ถ้าไม่เคย ย้ายหรือลบทั้งหมดก่อน แล้วโหลดหน้านี้ใหม่',
+          ),
+        ).toBeDefined();
+      });
+    });
+  });
+
+  describe('what uses the topic is not known', () => {
+    describe('event', () => {
+      it('should say when it can be deleted and leave the rest to the server', async () => {
+        deleteDocumentSpy.mockRejectedValue(
+          new ApiError({ code: RefusalCode.TopicInUse }),
+        );
+        render(
+          <RouterProvider
+            router={createMemoryRouter([
+              { path: '/', element: <TopicForm topic={topic} /> },
+            ])}
+          />,
+        );
+        expect(
+          screen.getByText('ลบได้เมื่อไม่มีบทเรียนหรือแบบทดสอบใช้หัวข้อนี้ ลบแล้วกู้คืนไม่ได้'),
+        ).toBeDefined();
+
+        await userEvent.click(screen.getByRole('button', { name: 'ลบหัวข้อ' }));
+        await userEvent.click(
+          screen.getByRole('button', { name: 'ลบหัวข้อนี้ถาวร' }),
+        );
+
+        expect((await screen.findByRole('alert')).textContent).toMatch(
+          /^ลบหัวข้อนี้ไม่ได้/,
+        );
       });
     });
   });

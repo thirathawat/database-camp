@@ -11,7 +11,7 @@ import type { KindFieldsProps } from './types';
 /** The fields that fit the kind of an exercise. */
 export default function KindFields({
   value,
-  earlierActivities,
+  earlierActivities = [],
   ...props
 }: KindFieldsProps) {
   switch (value.kind) {

@@ -19,11 +19,12 @@ export default function ExerciseEditor({
   earlierActivities,
 }: ExerciseEditorProps) {
   const [askedKind, setAskedKind] = useState<ExerciseKind>();
+  const kinds = Object.values(ExerciseKind).filter(
+    (kind) => earlierActivities || kind !== ExerciseKind.PeerReview,
+  );
 
   const handleKindChange = ({ target }: ChangeEvent<HTMLSelectElement>) => {
-    const kind = Object.values(ExerciseKind).find(
-      (other) => other === target.value,
-    );
+    const kind = kinds.find((other) => other === target.value);
     if (!kind) {
       return;
     }
@@ -51,7 +52,7 @@ export default function ExerciseEditor({
         onChange={handleKindChange}
       >
         {!value && <option value="">{locales.CHOOSE_KIND}</option>}
-        {Object.values(ExerciseKind).map((kind) => (
+        {kinds.map((kind) => (
           <option key={kind} value={kind}>
             {locales.describeKind(
               EXERCISE_KIND_MAPPER[kind],

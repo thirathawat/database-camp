@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { generatePath, Navigate, Outlet, useMatch } from 'react-router';
+import { generatePath, Outlet, useMatch } from 'react-router';
 import BackLink from 'common/components/BackLink';
+import DeletedRedirect from 'modules/admin/components/DeletedRedirect';
 import LeaveGuard from 'modules/admin/components/LeaveGuard';
 import ProblemSummary from 'modules/admin/components/ProblemSummary';
 import useDocumentEditor from 'modules/admin/hooks/useDocumentEditor';
 import type { LessonEditing } from 'modules/admin/hooks/useLessonEditing/types';
 import * as adminLocales from 'modules/admin/locales';
 import pageStyles from 'modules/admin/styles/page.module.css';
-import type { ContentPageState, ErrorOf } from 'modules/admin/types';
-import describeProblem from 'modules/admin/utils/describeProblem';
+import createErrorOf from 'modules/admin/utils/createErrorOf';
 import parsePath from 'modules/admin/utils/parsePath';
 import { ContentCollection } from 'modules/api/constants';
 import { SitePath } from 'modules/root/paths';
@@ -31,10 +31,6 @@ export default function LessonEditor({
     lessonId: lesson.id,
   });
 
-  const errorOf: ErrorOf = (path) => {
-    const problem = editor.problems.find((other) => other.path === path);
-    return problem && describeProblem(problem).message;
-  };
   const toPage = (path: string) => {
     const [list, index] = parsePath(path);
     const activity =
@@ -49,19 +45,18 @@ export default function LessonEditor({
   const handleDelete = () => setDeleted(true);
 
   if (isDeleted) {
-    const state: ContentPageState = {
-      notice: adminLocales.deleted(
-        adminLocales.LESSON,
-        adminLocales.nameLesson(editor.saved.content.title),
-      ),
-    };
-    return <Navigate to={SitePath.Admin} state={state} replace />;
+    return (
+      <DeletedRedirect
+        collection={editor.collection}
+        title={editor.saved.content.title}
+      />
+    );
   }
   const editing: LessonEditing = {
     editor,
     topics,
     otherLessons,
-    errorOf,
+    errorOf: createErrorOf(editor.problems),
     onDelete: handleDelete,
   };
   return (

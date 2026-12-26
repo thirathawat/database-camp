@@ -1,4 +1,5 @@
 import type { PositionedDocument } from 'modules/admin/types';
+import compareTexts from 'modules/admin/utils/compareTexts';
 
 /**
  * Puts topics or lessons in the order in which learners see them: by position,
@@ -18,8 +19,4 @@ export default function sortByPosition<Document extends PositionedDocument>(
       compareTexts(a.content.title, b.content.title) ||
       compareTexts(a.id, b.id),
   );
-}
-
-function compareTexts(a: string, b: string) {
-  return a < b ? -1 : Number(a > b);
 }

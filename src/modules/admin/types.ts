@@ -14,6 +14,10 @@ export type LessonContent = LessonDocument['content'];
 export type LessonActivity = LessonContent['activities'][number];
 export type LessonHint = LessonActivity['hints'][number];
 
+export type ExamDocument = ContentDocuments[ContentCollection.Exams];
+export type ExamContent = ExamDocument['content'];
+export type ExamQuestion = ExamContent['questions'][number];
+
 /** An exercise with its solution. */
 export type AuthoredExercise = NonNullable<LessonActivity['exercise']>;
 export type AuthoredExerciseOf<Kind extends ExerciseKind> = Extract<
@@ -56,4 +60,15 @@ export type TopicField = 'title' | 'position';
 /** What a page passes on when a change leads back to the list. */
 export interface ContentPageState {
   notice: string;
+}
+
+/** What refers to a topic, with drafts. */
+export interface TopicUse {
+  lessonCount: number;
+  /** Also exams with a question of the topic. */
+  examCount: number;
+  /** Its own exam is published, so both have to stay. */
+  hasPublishedExam: boolean;
+  /** Its own exam is a draft, which may have been published before. */
+  hasDraftExam: boolean;
 }

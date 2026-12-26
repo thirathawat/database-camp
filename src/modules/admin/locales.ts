@@ -38,6 +38,20 @@ export const SHOWS_GAPS = 'แสดงช่องที่ต้องเต�
 export const givenMark = (part: string): string => `แสดง${part}ให้ผู้เรียน`;
 export const decoyAt = (number: number): string => `ตัวหลอกที่ ${number}`;
 
+export const EXAM = 'แบบทดสอบ';
+export const ADD_EXAM = 'เพิ่มแบบทดสอบ';
+export const EXAM_KIND = 'ชนิดของแบบทดสอบ';
+export const EXAM_TITLE = 'ชื่อแบบทดสอบ';
+export const EXAM_TITLE_RULE = 'ผู้เรียนเห็นชื่อนี้ในหน้าแบบทดสอบ';
+export const nameExam = (title: string): string => nameTitle(EXAM, title);
+
+export const QUESTION = 'คำถาม';
+export const questionAt = (number: number): string => `${QUESTION}ที่ ${number}`;
+
+export const STORY = 'เรื่องราว';
+export const STORY_RULE = 'สถานการณ์ที่ผู้เรียนอ่านก่อนตอบ ใช้ Markdown ได้';
+export const PROMPT = 'คำถามหรือคำสั่ง';
+
 export const TOPIC_TITLE = 'ชื่อหัวข้อ';
 export const TOPIC_TITLE_RULE = 'ผู้เรียนเห็นชื่อนี้ในคอร์สเรียน';
 export const TOPIC_TITLE_MISSING = 'กรอกชื่อหัวข้อ';
@@ -56,3 +70,7 @@ export const REFUSED = 'ระบบไม่รับข้อมูลนี�
 export const OUTDATED = 'เนื้อหานี้เปลี่ยนไปหลังจากคุณเปิด โหลดหน้านี้ใหม่เพื่อดูฉบับล่าสุดก่อน';
 export const GONE = 'เนื้อหานี้ถูกลบไปแล้ว สิ่งที่กรอกยังอยู่ในหน้านี้';
 export const TOPIC_IN_USE = 'ลบหัวข้อนี้ไม่ได้ เพราะยังมีบทเรียนหรือแบบทดสอบที่ใช้หัวข้อนี้';
+export const OTHER_EXAM_PUBLISHED =
+  'มีแบบทดสอบชนิดเดียวกันเผยแพร่อยู่แล้ว เลิกเผยแพร่ชุดนั้นก่อน แบบทดสอบท้ายหัวข้อเผยแพร่ได้หัวข้อละหนึ่งชุด';
+export const EXAM_WAS_PUBLISHED =
+  'ลบไม่ได้ เพราะแบบทดสอบนี้เคยเผยแพร่แล้ว ผู้เรียนอาจมีผลสอบหรือเหรียญตราจากแบบทดสอบนี้ เก็บไว้เป็นแบบร่างได้';

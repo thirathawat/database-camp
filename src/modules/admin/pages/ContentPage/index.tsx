@@ -12,11 +12,12 @@ import * as locales from './locales';
 export default function ContentPage() {
   const resource = useResource({
     load: async (signal) => {
-      const [topics, lessons] = await Promise.all([
+      const [topics, lessons, exams] = await Promise.all([
         fetchDocuments({ collection: ContentCollection.Topics, signal }),
         fetchDocuments({ collection: ContentCollection.Lessons, signal }),
+        fetchDocuments({ collection: ContentCollection.Exams, signal }),
       ]);
-      return { topics, lessons };
+      return { topics, lessons, exams };
     },
   });
   const { state }: Location<ContentPageState | null> = useLocation();

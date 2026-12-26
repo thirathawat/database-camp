@@ -13,8 +13,11 @@ export interface ExerciseEditorProps {
   value: AuthoredExercise | null;
   onChange: (value: AuthoredExercise) => void;
   errorOf: ErrorOf;
-  /** Those before the exercise in the lesson, which a peer review can use. */
-  earlierActivities: LessonActivity[];
+  /**
+   * Those before the exercise in its lesson, which a peer review can use.
+   * Absent in an exam, which has no peer review.
+   */
+  earlierActivities?: LessonActivity[];
 }
 
 /** Props of the fields of one part of an exercise. */

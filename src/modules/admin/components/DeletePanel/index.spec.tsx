@@ -14,7 +14,7 @@ describe('<DeletePanel />', async () => {
   const { default: ApiError } = await import('modules/api/utils/ApiError');
   const { default: DeletePanel } = await import('.');
 
-  const panel = (revision: number, title = 'Design') => (
+  const panel = (revision: number, title = 'Design', isKept = false) => (
     <DeletePanel
       editor={{
         collection: ContentCollection.Topics,
@@ -22,6 +22,7 @@ describe('<DeletePanel />', async () => {
         remove: removeSpy,
       }}
       note="ลบได้เมื่อไม่มีบทเรียน"
+      isKept={isKept}
       onDelete={onDeleteSpy}
     />
   );
@@ -90,6 +91,37 @@ describe('<DeletePanel />', async () => {
 
         expect(removeSpy).toHaveBeenCalledOnce();
         await waitFor(() => expect(onDeleteSpy).toHaveBeenCalledOnce());
+      });
+    });
+  });
+
+  describe('it has to stay', () => {
+    describe('display', () => {
+      it('should say why and offer nothing', () => {
+        render(
+          <DeletePanel
+            editor={{
+              collection: ContentCollection.Exams,
+              saved: { revision: 1, content: { title: 'Final' } },
+              remove: removeSpy,
+            }}
+            note="ลบไม่ได้"
+            isKept
+            onDelete={onDeleteSpy}
+          />,
+        );
+
+        expect(screen.getByText('ลบไม่ได้')).toBeDefined();
+        expect(screen.queryByRole('button')).toBeNull();
+      });
+
+      it('should no longer ask when that turns out while the question is open', async () => {
+        const { rerender } = render(panel(1));
+        await ask();
+
+        rerender(panel(1, 'Design', true));
+
+        expect(screen.queryByRole('dialog')).toBeNull();
       });
     });
   });

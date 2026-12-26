@@ -12,7 +12,10 @@ import * as locales from './locales';
 import type { PublicationPanelProps } from './types';
 
 /** Shows a saved document to learners, or hides it from them. */
-export default function PublicationPanel({ editor }: PublicationPanelProps) {
+export default function PublicationPanel({
+  editor,
+  note,
+}: PublicationPanelProps) {
   const [isAsking, setAsking] = useState(false);
   const [isChanged, setChanged] = useState(false);
   const { revision, isPublished, content } = editor.saved;
@@ -44,6 +47,7 @@ export default function PublicationPanel({ editor }: PublicationPanelProps) {
     <Panel className={formStyles.form}>
       <h2>{locales.TITLE}</h2>
       <p>{texts.state(name)}</p>
+      {note && <p>{note}</p>}
       {problem && !problem.problems && (
         <ChangeProblem>
           {explainProblem({
@@ -73,7 +77,7 @@ export default function PublicationPanel({ editor }: PublicationPanelProps) {
           onConfirm={handleWithdraw}
           onClose={handleKeep}
         >
-          {locales.effect(name)}
+          {note ? `${locales.effect(name)} ${note}` : locales.effect(name)}
         </ConfirmDialog>
       )}
     </Panel>

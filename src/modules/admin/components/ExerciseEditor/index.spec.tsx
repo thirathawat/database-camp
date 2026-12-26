@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AuthoredExercise, LessonActivity } from 'modules/admin/types';
 import createExercise from 'modules/admin/utils/createExercise';
 import { ExerciseKind } from 'modules/api/constants';
+import type { ExerciseEditorProps } from './types';
 
 describe('<ExerciseEditor />', async () => {
   const onChangeSpy = vi.fn();
@@ -30,14 +31,17 @@ describe('<ExerciseEditor />', async () => {
       hints: [],
     },
   ];
-  const renderEditor = (value: AuthoredExercise | null) =>
+  const renderEditor = (
+    value: AuthoredExercise | null,
+    props: Partial<ExerciseEditorProps> = { earlierActivities },
+  ) =>
     render(
       <ExerciseEditor
         path="activities[0].exercise"
         value={value}
         onChange={onChangeSpy}
         errorOf={(path) => `ผิดที่ ${path}`}
-        earlierActivities={earlierActivities}
+        {...props}
       />,
     );
   const select = () =>
@@ -118,6 +122,25 @@ describe('<ExerciseEditor />', async () => {
         expect(onChangeSpy).toHaveBeenCalledExactlyOnceWith(
           createExercise(ExerciseKind.Matching),
         );
+      });
+    });
+  });
+
+  describe('there are no activities around it', () => {
+    describe('display', () => {
+      it('should offer every kind except a peer review', () => {
+        renderEditor(null, {});
+
+        expect(
+          screen
+            .getAllByRole<HTMLOptionElement>('option')
+            .map((option) => option.value),
+        ).toEqual([
+          '',
+          ...Object.values(ExerciseKind).filter(
+            (kind) => kind !== ExerciseKind.PeerReview,
+          ),
+        ]);
       });
     });
   });

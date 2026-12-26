@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   becomeAdmin,
   changeTopic,
+  createExam,
   createLesson,
   createPublishedLesson,
   createTopic,
@@ -348,6 +349,44 @@ const SCREENS: Screen[] = [
       await page.getByRole('button', { name: 'เพิ่มความสัมพันธ์' }).click();
       await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
       await expect(heading(page, 'แก้ 5 จุดนี้ก่อน')).toBeVisible();
+    },
+  },
+  {
+    name: 'adding an exam with mistakes',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await createTopic(page.request);
+      await visit('/admin/exams/new', 'เพิ่มแบบทดสอบ')(page);
+      await page.getByLabel('ชนิดของแบบทดสอบ').selectOption('TOPIC');
+      await page.getByRole('button', { name: 'สร้างแบบร่าง' }).click();
+      await expect(page.getByText('กรอกชื่อแบบทดสอบ')).toBeVisible();
+    },
+  },
+  {
+    name: 'exam for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const { id } = await createExam(page.request);
+      await page.goto(`/admin/exams/${id}`);
+      await expect(page.getByText('1. ข้อใดถูก')).toBeVisible();
+    },
+  },
+  {
+    name: 'question for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const { id } = await createExam(page.request);
+      await page.goto(`/admin/exams/${id}`);
+      await page.getByRole('button', { name: 'เพิ่มคำถาม' }).click();
+      await page.getByRole('button', { name: 'บันทึกแบบทดสอบ' }).click();
+      await page.getByRole('link', { name: 'กลับไปแบบทดสอบ' }).click();
+      await page.getByRole('button', { name: 'เผยแพร่แบบทดสอบ' }).click();
+      await page
+        .getByRole('link', { name: /^คำถามที่ 2/ })
+        .first()
+        .click();
+      await expect(heading(page, 'คำถามที่ 2')).toBeVisible();
+      await expect(heading(page, 'แก้ 2 จุดนี้ก่อน')).toBeVisible();
     },
   },
 ];

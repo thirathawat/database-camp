@@ -11,6 +11,8 @@ export interface PublicationPanelProps {
       content: { title: string };
     };
   };
+  /** What else comes with publishing it, or with changing it while it is. */
+  note?: string;
 }
 
 /** The texts of one state; those that take a name get that of the document. */

@@ -65,6 +65,7 @@ export enum ContentProblemCode {
 export enum ContentCollection {
   Topics = 'topics',
   Lessons = 'lessons',
+  Exams = 'exams',
 }
 
 /** Trouble this app notices without a refusal. */
@@ -516,6 +517,33 @@ const LESSON_CONTENT_SCHEMA = v.looseObject({
 export const LESSON_DOCUMENT_SCHEMA = v.object({
   ...TOPIC_DOCUMENT_SCHEMA.entries,
   content: LESSON_CONTENT_SCHEMA,
+});
+
+const EXAM_CONTENT_SCHEMA = v.looseObject({
+  /** Any text in a draft; only a complete exam needs an `ExamKind`. */
+  kind: v.string(),
+  /** Empty unless it is a topic exam. */
+  topicId: v.string(),
+  title: v.string(),
+  instruction: v.string(),
+  /** Its name is empty for a placement test, which gives none. */
+  badge: v.looseObject({ name: v.string() }),
+  questions: v.array(
+    v.looseObject({
+      id: v.string(),
+      /** Empty unless it is in a placement test. */
+      topicId: v.string(),
+      story: v.string(),
+      prompt: v.string(),
+      /** Null in a draft that has none yet. */
+      exercise: v.nullable(AUTHORED_EXERCISE_SCHEMA),
+    }),
+  ),
+});
+
+export const EXAM_DOCUMENT_SCHEMA = v.object({
+  ...TOPIC_DOCUMENT_SCHEMA.entries,
+  content: EXAM_CONTENT_SCHEMA,
 });
 
 /** One part of the content that has to change. */

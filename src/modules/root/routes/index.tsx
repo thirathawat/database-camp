@@ -21,6 +21,11 @@ import WelcomePage from 'modules/root/pages/WelcomePage';
 import { SitePath } from 'modules/root/paths';
 
 const ContentPage = lazy(() => import('modules/admin/pages/ContentPage'));
+const ExamEditorPage = lazy(() => import('modules/admin/pages/ExamEditorPage'));
+const ExamFormPage = lazy(() => import('modules/admin/pages/ExamFormPage'));
+const ExamQuestionPage = lazy(
+  () => import('modules/admin/pages/ExamQuestionPage'),
+);
 const LessonActivityPage = lazy(
   () => import('modules/admin/pages/LessonActivityPage'),
 );
@@ -28,6 +33,7 @@ const LessonEditorPage = lazy(
   () => import('modules/admin/pages/LessonEditorPage'),
 );
 const LessonFormPage = lazy(() => import('modules/admin/pages/LessonFormPage'));
+const NewExamPage = lazy(() => import('modules/admin/pages/NewExamPage'));
 const NewLessonPage = lazy(() => import('modules/admin/pages/NewLessonPage'));
 const NewTopicPage = lazy(() => import('modules/admin/pages/NewTopicPage'));
 const TopicPage = lazy(() => import('modules/admin/pages/TopicPage'));
@@ -73,6 +79,18 @@ const routes: RouteObject[] = [
                       {
                         path: SitePath.AdminActivity,
                         element: <LessonActivityPage />,
+                      },
+                    ],
+                  },
+                  { path: SitePath.NewExam, element: <NewExamPage /> },
+                  {
+                    path: SitePath.AdminExam,
+                    element: <ExamEditorPage />,
+                    children: [
+                      { index: true, element: <ExamFormPage /> },
+                      {
+                        path: SitePath.AdminQuestion,
+                        element: <ExamQuestionPage />,
                       },
                     ],
                   },

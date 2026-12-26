@@ -2,6 +2,7 @@ import { generatePath } from 'react-router';
 import ButtonLink from 'common/components/ButtonLink';
 import Panel from 'common/components/Panel';
 import * as adminLocales from 'modules/admin/locales';
+import ExamRows from 'modules/admin/pages/ContentPage/components/ExamRows';
 import LessonRows from 'modules/admin/pages/ContentPage/components/LessonRows';
 import * as locales from 'modules/admin/pages/ContentPage/locales';
 import { SitePath } from 'modules/root/paths';
@@ -9,7 +10,7 @@ import styles from './styles.module.css';
 import type { TopicItemProps } from './types';
 
 /** A topic with what is in it. */
-export default function TopicItem({ topic, lessons }: TopicItemProps) {
+export default function TopicItem({ topic, lessons, exams }: TopicItemProps) {
   const { title } = topic.content;
 
   return (
@@ -25,11 +26,11 @@ export default function TopicItem({ topic, lessons }: TopicItemProps) {
             {adminLocales.EDIT_TOPIC}
           </ButtonLink>
         </div>
-        {lessons.length === 0 ? (
-          <p className={styles.empty}>{locales.NO_LESSONS}</p>
-        ) : (
-          <LessonRows lessons={lessons} />
+        {lessons.length + exams.length === 0 && (
+          <p className={styles.empty}>{locales.TOPIC_EMPTY}</p>
         )}
+        <LessonRows lessons={lessons} />
+        <ExamRows exams={exams} />
       </Panel>
     </li>
   );

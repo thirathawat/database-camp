@@ -38,7 +38,7 @@ describe('<ContentPage />', async () => {
         useResourceSpy.mockReturnValue({
           status: ResourceStatus.Ready,
           isReloading: false,
-          data: { topics: [], lessons: [] },
+          data: { topics: [], lessons: [], exams: [] },
           reload: vi.fn(),
         });
         fetchDocumentsSpy.mockImplementation(
@@ -51,7 +51,11 @@ describe('<ContentPage />', async () => {
         const loaded = await useResourceSpy.mock.calls[0]?.[0].load(signal);
 
         expect(screen.getByText('ยังไม่มีหัวข้อ')).toBeDefined();
-        expect(loaded).toEqual({ topics: ['topics'], lessons: ['lessons'] });
+        expect(loaded).toEqual({
+          topics: ['topics'],
+          lessons: ['lessons'],
+          exams: ['exams'],
+        });
         expect(fetchDocumentsSpy).toHaveBeenCalledWith({
           collection: ContentCollection.Topics,
           signal,

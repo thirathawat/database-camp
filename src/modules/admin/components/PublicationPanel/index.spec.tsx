@@ -18,8 +18,15 @@ describe('<PublicationPanel />', async () => {
     isPublished = false,
     hasChanges = false,
     isSaving = false,
+    note,
+  }: {
+    isPublished?: boolean;
+    hasChanges?: boolean;
+    isSaving?: boolean;
+    note?: string;
   }) => (
     <PublicationPanel
+      note={note}
       editor={{
         collection: ContentCollection.Lessons,
         saved: { revision: 1, isPublished, content: { title: 'Keys' } },
@@ -109,6 +116,17 @@ describe('<PublicationPanel />', async () => {
         expect(screen.queryByRole('dialog')).toBeNull();
         expect((await screen.findByRole('status')).textContent).toBe(
           'เลิกเผยแพร่บทเรียนแล้ว ผู้เรียนไม่เห็นแล้ว',
+        );
+      });
+
+      it('should tell what else comes with it, also in the question', async () => {
+        renderPanel({ isPublished: true, note: 'เหรียญตรายังอยู่' });
+        expect(screen.getByText('เหรียญตรายังอยู่')).toBeDefined();
+
+        await userEvent.click(button('เลิกเผยแพร่บทเรียน'));
+
+        expect(screen.getByRole('dialog').textContent).toContain(
+          'เหรียญตรายังอยู่',
         );
       });
 

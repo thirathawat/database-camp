@@ -2,6 +2,7 @@ import type { ChangeEvent } from 'react';
 import TextField from 'common/components/TextField';
 import MarkdownField from 'modules/admin/components/MarkdownField';
 import WholeNumberField from 'modules/admin/components/WholeNumberField';
+import * as adminLocales from 'modules/admin/locales';
 import * as locales from './locales';
 import type { ActivityFieldsProps } from './types';
 
@@ -30,16 +31,16 @@ export default function ActivityFields({
         onChange={handleTitleChange}
       />
       <MarkdownField
-        label={locales.STORY}
+        label={adminLocales.STORY}
         isOptional
         name={`${path}.story`}
-        rule={locales.STORY_RULE}
+        rule={adminLocales.STORY_RULE}
         errorMessage={errorOf(`${path}.story`)}
         value={value.story}
         onChange={handleStoryChange}
       />
       <MarkdownField
-        label={locales.PROMPT}
+        label={adminLocales.PROMPT}
         name={`${path}.prompt`}
         rule={locales.PROMPT_RULE}
         errorMessage={errorOf(`${path}.prompt`)}

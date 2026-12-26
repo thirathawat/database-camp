@@ -7,6 +7,7 @@ import type {
   ContentCollection,
   COURSE_SCHEMA,
   DIAGRAM_SCHEMA,
+  EXAM_DOCUMENT_SCHEMA,
   EXAM_SCHEMA,
   EXAMS_SCHEMA,
   EXERCISE_SCHEMA,
@@ -140,6 +141,7 @@ export type Leaderboard = InferOutput<typeof LEADERBOARD_SCHEMA>;
 export interface ContentDocuments {
   [ContentCollection.Topics]: InferOutput<typeof TOPIC_DOCUMENT_SCHEMA>;
   [ContentCollection.Lessons]: InferOutput<typeof LESSON_DOCUMENT_SCHEMA>;
+  [ContentCollection.Exams]: InferOutput<typeof EXAM_DOCUMENT_SCHEMA>;
 }
 
 /** One part of the content of an admin that has to change. */

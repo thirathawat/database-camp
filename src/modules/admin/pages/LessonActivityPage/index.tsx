@@ -1,10 +1,12 @@
 import { Fragment, useState, type SubmitEvent } from 'react';
 import { generatePath, useNavigate, useParams } from 'react-router';
 import Panel from 'common/components/Panel';
+import DeletePartPanel from 'modules/admin/components/DeletePartPanel';
 import ExerciseEditor from 'modules/admin/components/ExerciseEditor';
 import SaveSection from 'modules/admin/components/SaveSection';
 import useLessonEditing from 'modules/admin/hooks/useLessonEditing';
 import useLinkedField from 'modules/admin/hooks/useLinkedField';
+import * as adminLocales from 'modules/admin/locales';
 import formStyles from 'modules/admin/styles/form.module.css';
 import pageStyles from 'modules/admin/styles/page.module.css';
 import type {
@@ -14,7 +16,6 @@ import type {
 } from 'modules/admin/types';
 import { SitePath } from 'modules/root/paths';
 import ActivityFields from './components/ActivityFields';
-import DeleteActivityPanel from './components/DeleteActivityPanel';
 import HintList from './components/HintList';
 import * as locales from './locales';
 
@@ -91,7 +92,12 @@ export default function LessonActivityPage() {
         </Panel>
         <SaveSection editor={editor} isSticky />
       </form>
-      <DeleteActivityPanel title={activity.title} onDelete={handleDelete} />
+      <DeletePartPanel
+        kind={adminLocales.ACTIVITY}
+        name={adminLocales.nameActivity(activity.title)}
+        collection={editor.collection}
+        onDelete={handleDelete}
+      />
     </Fragment>
   );
 }

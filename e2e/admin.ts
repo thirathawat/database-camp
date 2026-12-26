@@ -101,6 +101,26 @@ export async function createPublishedLesson(
   return lesson.id;
 }
 
+/** A complete draft with one question, in a topic of its own. */
+export async function createExam(
+  admin: APIRequestContext,
+): Promise<Document<Exam>> {
+  return create<Exam>(admin, 'exams', {
+    kind: 'TOPIC',
+    topicId: await createTopic(admin),
+    title: `แบบทดสอบทดสอบ ${randomUUID().slice(0, 8)}`,
+    instruction: 'ตอบทุกข้อ',
+    badge: { name: 'เหรียญทดสอบ' },
+    questions: [
+      choiceQuestion('first', {
+        prompt: 'ข้อใดถูก',
+        right: 'ใช่',
+        wrong: 'ไม่ใช่',
+      }),
+    ],
+  });
+}
+
 /** Saves a new title over the latest revision, as another admin would. */
 export async function changeTopic(
   admin: APIRequestContext,

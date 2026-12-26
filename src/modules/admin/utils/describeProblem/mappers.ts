@@ -9,6 +9,7 @@ import * as locales from './locales';
 export const PLACE_MAPPER: Partial<Record<string, (number: number) => string>> =
   {
     activities: adminLocales.activityAt,
+    questions: adminLocales.questionAt,
     hints: adminLocales.hintAt,
     options: adminLocales.optionAt,
     pairs: adminLocales.pairAt,
@@ -61,7 +62,7 @@ const toDiagramMessages = (path: string): MessageMapper => ({
 
 /**
  * What to do about a problem, by the path within the document or within one of
- * its activities, without the places in lists.
+ * its activities or questions, without the places in lists.
  */
 export const MESSAGE_MAPPER: MessageMapper = {
   title: { [ContentProblemCode.Missing]: locales.TITLE_MISSING },
@@ -69,7 +70,11 @@ export const MESSAGE_MAPPER: MessageMapper = {
   topicId: {
     [ContentProblemCode.Missing]: adminLocales.CHOOSE_TOPIC,
     [ContentProblemCode.Unknown]: locales.TOPIC_UNKNOWN,
+    [ContentProblemCode.Locked]: locales.TOPIC_LOCKED,
   },
+  instruction: { [ContentProblemCode.Missing]: locales.INSTRUCTION_MISSING },
+  'badge.name': { [ContentProblemCode.Missing]: locales.BADGE_NAME_MISSING },
+  questions: { [ContentProblemCode.TooFew]: locales.QUESTIONS_MISSING },
   videoUrl: { [ContentProblemCode.BadLink]: locales.VIDEO_LINK_BAD },
   position: { [UnsendableCode.NotWholeNumber]: adminLocales.POSITION_MISTAKEN },
   activities: { [ContentProblemCode.TooFew]: locales.ACTIVITIES_MISSING },

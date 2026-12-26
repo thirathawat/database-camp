@@ -48,4 +48,23 @@ describe('createDocument()', async () => {
       { method: 'POST', url: '/api/admin/lessons', body: { content } },
     ]);
   });
+
+  it('should send an exam with each part as it is written', async () => {
+    const exam = readSample('responses/admin-exam.json');
+    const readRequests = stubReply({ body: exam, status: 201 });
+    const { content } = readSample('requests/admin-exam.json') as Pick<
+      ContentDocuments[ContentCollection.Exams],
+      'content'
+    >;
+
+    const document = await createDocument({
+      collection: ContentCollection.Exams,
+      content,
+    });
+
+    expect(document).toStrictEqual(exam);
+    expect(readRequests()).toStrictEqual([
+      { method: 'POST', url: '/api/admin/exams', body: { content } },
+    ]);
+  });
 });

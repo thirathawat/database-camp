@@ -1,6 +1,6 @@
 import type { PartProblem } from 'modules/admin/types';
 import parsePath from 'modules/admin/utils/parsePath';
-import { TEXT_FIELDS } from './constants';
+import { MAIN_LISTS, TEXT_FIELDS } from './constants';
 import * as locales from './locales';
 import { MESSAGE_MAPPER, PLACE_MAPPER, TEXT_MESSAGE_MAPPER } from './mappers';
 import type { ProblemDescription } from './types';
@@ -25,9 +25,9 @@ export default function describeProblem({
     const toPlace = PLACE_MAPPER[String(steps[index - 1])];
     return typeof step === 'number' && toPlace ? [toPlace(step + 1)] : [];
   });
-  const isInActivity = steps[0] === 'activities' && steps.length > 1;
+  const isInPart = MAIN_LISTS.includes(String(steps[0])) && steps.length > 1;
   const field = steps
-    .slice(isInActivity ? 1 : 0)
+    .slice(isInPart ? 1 : 0)
     .filter((step) => typeof step === 'string')
     .join('.');
   const isText = TEXT_FIELDS.includes(field.split('.').at(-1) ?? '');

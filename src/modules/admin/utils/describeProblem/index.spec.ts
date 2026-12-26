@@ -24,6 +24,33 @@ describe('describeProblem()', async () => {
     ],
     ['activities', ContentProblemCode.TooFew, '', 'เพิ่มอย่างน้อยหนึ่งกิจกรรม'],
     [
+      'topicId',
+      ContentProblemCode.Locked,
+      '',
+      'เลือกหัวข้อเดิม เพราะแบบทดสอบนี้เคยเผยแพร่แล้ว',
+    ],
+    ['instruction', ContentProblemCode.Missing, '', 'กรอกคำชี้แจง'],
+    ['badge.name', ContentProblemCode.Missing, '', 'กรอกชื่อเหรียญตรา'],
+    ['questions', ContentProblemCode.TooFew, '', 'เพิ่มอย่างน้อยหนึ่งคำถาม'],
+    [
+      'questions[1].prompt',
+      ContentProblemCode.Missing,
+      'คำถามที่ 2',
+      'กรอกคำถามหรือคำสั่ง',
+    ],
+    [
+      'questions[0].topicId',
+      ContentProblemCode.Missing,
+      'คำถามที่ 1',
+      'เลือกหัวข้อ',
+    ],
+    [
+      'questions[0].exercise.options[1].text',
+      ContentProblemCode.Missing,
+      'คำถามที่ 1 ตัวเลือกที่ 2',
+      'กรอกข้อความ',
+    ],
+    [
       'activities[1].prompt',
       ContentProblemCode.Missing,
       'กิจกรรมที่ 2',

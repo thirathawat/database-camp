@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react';
-import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import FailedStatus from 'common/components/FailedStatus';
 import LoadingStatus from 'common/components/LoadingStatus';
 import { SessionStatus } from 'modules/api/constants';
@@ -10,13 +10,16 @@ import AppHeader from 'modules/root/components/AppHeader';
 import { MAIN_CONTENT_ID } from './constants';
 import useIsNavigationHidden from './hooks/useIsNavigationHidden';
 import usePageHeading from './hooks/usePageHeading';
+import useScrollRestoration from './hooks/useScrollRestoration';
 import styles from './styles.module.css';
 
 /** The frame of every page. A page is rendered once the session is known. */
 export default function Shell() {
   const session = useSessionContext();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const [main, setMain] = useState<HTMLElement | null>(null);
+  useScrollRestoration({ main, location });
   usePageHeading({ main, pathname });
   useDiscardDraftsOnSignOut();
   const isNavigationHidden = useIsNavigationHidden(main);
@@ -54,7 +57,6 @@ export default function Shell() {
         {(session.status === SessionStatus.SignedIn ||
           session.status === SessionStatus.SignedOut) && <Outlet />}
       </main>
-      <ScrollRestoration />
     </>
   );
 }

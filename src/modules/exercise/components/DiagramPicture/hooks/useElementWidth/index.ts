@@ -14,6 +14,9 @@ export default function useElementWidth<
     }
     const handleResize: ResizeObserverCallback = (entries) =>
       setWidth(entries[0]?.contentRect.width ?? 0);
+    // NOTE: The observer reports a frame later, which is after a page that goes
+    // back to its place has been scrolled there.
+    setWidth(element.getBoundingClientRect().width);
     const observer = new ResizeObserver(handleResize);
     observer.observe(element);
     return () => observer.disconnect();

@@ -9,7 +9,11 @@ export default function LoadingStatus({ className = '' }: LoadingStatusProps) {
 
   // NOTE: Screen readers only announce text added to a region that exists.
   return (
-    <div className={`${styles.loading} ${className}`} role="status">
+    <div
+      className={`${styles.loading} ${className}`}
+      role="status"
+      data-loading
+    >
       {isSlow && LOADING}
     </div>
   );

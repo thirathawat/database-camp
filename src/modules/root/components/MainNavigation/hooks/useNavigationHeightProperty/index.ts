@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useLayoutEffect, type RefObject } from 'react';
 import { NAVIGATION_HEIGHT_PROPERTY } from './constants';
 
 /**
@@ -13,18 +13,22 @@ import { NAVIGATION_HEIGHT_PROPERTY } from './constants';
 export default function useNavigationHeightProperty(
   navigationRef: RefObject<HTMLElement | null>,
 ): void {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const navigation = navigationRef.current;
     if (!navigation) {
       return;
     }
     const { style } = document.documentElement;
-    const observer = new ResizeObserver(() => {
+    const setHeight = () => {
       style.setProperty(
         NAVIGATION_HEIGHT_PROPERTY,
         `${navigation.offsetHeight}px`,
       );
-    });
+    };
+    // NOTE: The observer reports a frame later, which is after a page that goes
+    // back to its end has been scrolled there.
+    setHeight();
+    const observer = new ResizeObserver(setHeight);
     observer.observe(navigation);
 
     return () => {

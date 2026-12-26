@@ -34,7 +34,7 @@ export default function usePageHeading({
         : SITE_NAME;
       if (heading && isFocusPending) {
         isFocusPending = false;
-        // The router has already set where the new page is scrolled to.
+        // Where the page is scrolled to is not for the title to change.
         focusWithoutScroll(heading);
       }
     };

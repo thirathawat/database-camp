@@ -8,15 +8,17 @@ import { SessionStatus } from 'modules/api/constants';
 import type { Session } from 'modules/api/types';
 import type { AppHeaderProps } from 'modules/root/components/AppHeader/types';
 import type { UsePageHeadingParams } from './hooks/usePageHeading/types';
+import type { UseScrollRestorationParams } from './hooks/useScrollRestoration/types';
 
 describe('<Shell />', async () => {
   const retrySpy = vi.fn();
-  const scrollToSpy = vi.fn();
   const useSessionContextSpy = vi.fn<() => Session>();
   const usePageHeadingSpy = vi.fn<(params: UsePageHeadingParams) => void>();
   const useIsNavigationHiddenSpy =
     vi.fn<(main: HTMLElement | null) => boolean>();
   const useDiscardDraftsSpy = vi.fn();
+  const useScrollRestorationSpy =
+    vi.fn<(params: UseScrollRestorationParams) => void>();
   const AppHeaderSpy = vi.fn<(props: AppHeaderProps) => ReactNode>(() => null);
 
   vi.doMock('modules/api/contexts/SessionContext', () => ({
@@ -28,6 +30,9 @@ describe('<Shell />', async () => {
   vi.doMock('./hooks/usePageHeading', () => ({ default: usePageHeadingSpy }));
   vi.doMock('./hooks/useIsNavigationHidden', () => ({
     default: useIsNavigationHiddenSpy,
+  }));
+  vi.doMock('./hooks/useScrollRestoration', () => ({
+    default: useScrollRestorationSpy,
   }));
   vi.doMock('modules/root/components/AppHeader', () => ({
     default: AppHeaderSpy,
@@ -56,7 +61,6 @@ describe('<Shell />', async () => {
   };
 
   beforeEach(() => {
-    vi.stubGlobal('scrollTo', scrollToSpy);
     useSessionContextSpy.mockReturnValue({
       status: SessionStatus.SignedOut,
       wasDeliberate: false,
@@ -97,13 +101,15 @@ describe('<Shell />', async () => {
         });
       });
 
-      it('should start a new page at the top', async () => {
+      it('should keep the place of each entry of the history', async () => {
         const router = renderShell();
-        scrollToSpy.mockClear();
 
         await act(() => router.navigate('/exams'));
 
-        expect(scrollToSpy).toHaveBeenCalledExactlyOnceWith(0, 0);
+        const params = useScrollRestorationSpy.mock.lastCall?.[0];
+        expect(params?.main).toBe(screen.getByRole('main'));
+        expect(params?.location.pathname).toBe('/exams');
+        expect(params?.location.key).toBe(router.state.location.key);
       });
     });
 

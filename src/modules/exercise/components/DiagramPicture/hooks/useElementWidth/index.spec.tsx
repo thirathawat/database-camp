@@ -8,6 +8,23 @@ function Probe() {
 }
 
 describe('useElementWidth()', () => {
+  it('should know the width before the observer reports it', () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 0, 320, 0),
+    );
+
+    render(<Probe />);
+
+    expect(screen.getByText('320')).toBeDefined();
+  });
+
   it('should follow the width of the element and stop on unmount', () => {
     let resize: ResizeObserverCallback = () => undefined;
     const observeSpy = vi.fn();

@@ -33,20 +33,33 @@ describe('useNavigationHeightProperty()', async () => {
 
   describe('normal behavior', () => {
     it('should keep the property as high as the navigation', () => {
-      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(
-        68,
-      );
+      const heightSpy = vi
+        .spyOn(HTMLElement.prototype, 'offsetHeight', 'get')
+        .mockReturnValue(68);
       const { container, unmount } = render(<Navigation />);
       expect(observeSpy).toHaveBeenCalledExactlyOnceWith(
         container.querySelector('nav'),
       );
 
+      heightSpy.mockReturnValue(96);
       resize();
-      expect(height()).toBe('68px');
+      expect(height()).toBe('96px');
       unmount();
 
       expect(disconnectSpy).toHaveBeenCalledOnce();
       expect(height()).toBe('');
+    });
+  });
+
+  describe('before the first size is reported', () => {
+    it('should already keep the room of the navigation', () => {
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(
+        68,
+      );
+
+      render(<Navigation />);
+
+      expect(height()).toBe('68px');
     });
   });
 

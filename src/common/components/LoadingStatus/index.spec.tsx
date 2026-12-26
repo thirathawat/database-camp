@@ -6,6 +6,7 @@ describe('<LoadingStatus />', async () => {
   vi.doMock('./hooks/useHasElapsed', () => ({ default: useHasElapsedSpy }));
 
   const { default: LoadingStatus } = await import('.');
+  const { LOADING_SELECTOR } = await import('./constants');
 
   describe('400 ms have not passed', () => {
     beforeEach(() => {
@@ -18,6 +19,12 @@ describe('<LoadingStatus />', async () => {
 
         expect(screen.getByRole('status').textContent).toBe('');
         expect(useHasElapsedSpy).toHaveBeenCalledExactlyOnceWith(400);
+      });
+
+      it('should be marked as still loading before it says so', () => {
+        render(<LoadingStatus />);
+
+        expect(screen.getByRole('status').matches(LOADING_SELECTOR)).toBe(true);
       });
     });
   });

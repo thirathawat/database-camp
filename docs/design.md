@@ -259,6 +259,7 @@ The orange and the lighter disks are too light for text on cream and are never u
 - Pages fit a width of 320px without sideways scrolling, also with text at 200%. Keys move below their column when there is no room beside it, and a chosen text is shown in full.
 - Controls are at least 48px high.
 - The focus outline is 3px of blue with a gap of 3px. A focused control is never left under the bottom navigation.
+- A new page starts at the top. Going back or forward, or reloading, returns a page to where the learner left it once all of it has arrived, as far as it now reaches, unless they scrolled, touched the page, moved the focus or typed first.
 - Focus moves to the title of a new page. While something loads again after a failure, its retry button says so and keeps the focus. Once it has loaded, the focus moves to the title if the whole page had failed, and stays at that part without scrolling if one part had failed. After a wrong answer it stays on the button, and the result is announced. After a right one it moves to the result.
 - A closed dialog returns focus to the control that opened it.
 - Right, wrong and locked are shown with words and an icon as well as color. The current place has a bar below its name, and screen readers hear it as current.

@@ -22,6 +22,7 @@ import { SitePath } from 'modules/root/paths';
 
 const ContentPage = lazy(() => import('modules/admin/pages/ContentPage'));
 const NewTopicPage = lazy(() => import('modules/admin/pages/NewTopicPage'));
+const TopicPage = lazy(() => import('modules/admin/pages/TopicPage'));
 
 const routes: RouteObject[] = [
   {
@@ -54,6 +55,7 @@ const routes: RouteObject[] = [
                 children: [
                   { path: SitePath.Admin, element: <ContentPage /> },
                   { path: SitePath.NewTopic, element: <NewTopicPage /> },
+                  { path: SitePath.Topic, element: <TopicPage /> },
                 ],
               },
             ],

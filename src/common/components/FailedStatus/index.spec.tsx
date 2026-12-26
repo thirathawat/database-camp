@@ -7,7 +7,7 @@ describe('<FailedStatus />', async () => {
   const onRetrySpy = vi.fn();
   const useFocusHandoverSpy =
     vi.fn<(ref: RefObject<HTMLElement | null>) => void>();
-  vi.doMock('./hooks/useFocusHandover', () => ({
+  vi.doMock('common/hooks/useFocusHandover', () => ({
     default: useFocusHandoverSpy,
   }));
 

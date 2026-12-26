@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
@@ -74,6 +74,29 @@ describe('<NewTopicForm />', async () => {
           notice:
             'เพิ่มหัวข้อ “Design” แล้ว ผู้เรียนจะเห็นเมื่อมีบทเรียนหรือแบบทดสอบท้ายหัวข้อที่เผยแพร่แล้ว',
         });
+      });
+    });
+  });
+
+  describe('page is left before the topic is created', () => {
+    describe('event', () => {
+      it('should ask when something would be lost', async () => {
+        const router = renderForm();
+        await userEvent.type(title(), 'Design');
+
+        await act(() => router.navigate('/admin'));
+
+        expect(
+          screen.getByRole('dialog', { name: 'ออกโดยไม่บันทึกไหม' }),
+        ).toBeDefined();
+      });
+
+      it('should not ask when nothing was entered', async () => {
+        const router = renderForm();
+
+        await act(() => router.navigate('/admin'));
+
+        expect(await screen.findByText('รายการเนื้อหา')).toBeDefined();
       });
     });
   });

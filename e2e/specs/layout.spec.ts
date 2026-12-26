@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { becomeAdmin } from 'e2e/admin';
+import { becomeAdmin, changeTopic, createTopic } from 'e2e/admin';
 import { readActivity, readExam, readLesson } from 'e2e/content';
 import { startAndAnswer } from 'e2e/exam';
 import {
@@ -258,6 +258,18 @@ const SCREENS: Screen[] = [
       await visit('/admin/topics/new', 'เพิ่มหัวข้อ')(page);
       await page.getByRole('button', { name: 'สร้างหัวข้อ' }).click();
       await expect(page.getByText('กรอกชื่อหัวข้อ')).toBeVisible();
+    },
+  },
+  {
+    name: 'topic that somebody else changed',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const topicId = await createTopic(page.request);
+      await visit(`/admin/topics/${topicId}`, 'แก้ไขหัวข้อ')(page);
+      await page.getByLabel('ชื่อหัวข้อ').fill('Mine');
+      await changeTopic(page.request, topicId, 'Theirs');
+      await page.getByRole('button', { name: 'บันทึกหัวข้อ' }).click();
+      await expect(page.getByRole('alert')).toBeVisible();
     },
   },
 ];

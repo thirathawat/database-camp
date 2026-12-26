@@ -9,6 +9,8 @@ export default function Dialog({
   children,
   title,
   onClose,
+  closeLabel = CLOSE,
+  actions,
   className = '',
 }: DialogProps) {
   const { dialogRef, titleRef } = useModalDialog();
@@ -39,9 +41,12 @@ export default function Dialog({
         {title}
       </h2>
       {children}
-      <Button className={styles.close} variant="soft" onClick={onClose}>
-        {CLOSE}
-      </Button>
+      <div className={styles.actions}>
+        <Button variant="soft" onClick={onClose}>
+          {closeLabel}
+        </Button>
+        {actions}
+      </div>
     </dialog>
   );
 }

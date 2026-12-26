@@ -1,33 +1,36 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { Navigate } from 'react-router';
 import Button from 'common/components/Button';
 import useFieldErrors from 'common/hooks/useFieldErrors';
 import { RETRY } from 'common/locales';
 import ChangeProblem from 'modules/admin/components/ChangeProblem';
+import LeaveGuard from 'modules/admin/components/LeaveGuard';
 import TopicFields from 'modules/admin/components/TopicFields';
 import useDocumentCreation from 'modules/admin/hooks/useDocumentCreation';
-import * as adminLocales from 'modules/admin/locales';
-import { REFUSAL_MESSAGE_MAPPER } from 'modules/admin/mappers';
+import useRevealedButton from 'modules/admin/hooks/useRevealedButton';
+import formStyles from 'modules/admin/styles/form.module.css';
 import type {
   ContentPageState,
   TopicContent,
   TopicField,
 } from 'modules/admin/types';
+import explainProblem from 'modules/admin/utils/explainProblem';
 import findTopicMistakes from 'modules/admin/utils/findTopicMistakes';
+import isSameContent from 'modules/admin/utils/isSameContent';
 import { ContentCollection } from 'modules/api/constants';
 import useRequest from 'modules/api/hooks/useRequest';
 import isOutcomeUnknown from 'modules/api/utils/isOutcomeUnknown';
 import { SitePath } from 'modules/root/paths';
 import * as locales from './locales';
-import styles from './styles.module.css';
 import type { NewTopicFormProps } from './types';
 
 export default function NewTopicForm({ topics }: NewTopicFormProps) {
-  const [content, setContent] = useState<TopicContent>({
+  const [initialContent] = useState<TopicContent>({
     title: '',
     summary: '',
     position: Math.max(0, ...topics.map((topic) => topic.content.position)) + 1,
   });
+  const [content, setContent] = useState(initialContent);
   const [isCreated, setCreated] = useState(false);
   const { create } = useDocumentCreation({
     collection: ContentCollection.Topics,
@@ -35,18 +38,11 @@ export default function NewTopicForm({ topics }: NewTopicFormProps) {
   });
   const { isSending, problem, send } = useRequest();
   const formRef = useRef<HTMLFormElement>(null);
-  const submitRef = useRef<HTMLButtonElement>(null);
+  const submitRef = useRevealedButton(problem);
   const { errorOf, showMistakes } = useFieldErrors<TopicField>({
     formRef,
   });
   const isUnconfirmed = problem !== undefined && isOutcomeUnknown(problem);
-
-  // The message appears above the button and pushes it down.
-  useEffect(() => {
-    if (problem) {
-      submitRef.current?.scrollIntoView({ block: 'nearest' });
-    }
-  }, [problem]);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -64,11 +60,12 @@ export default function NewTopicForm({ topics }: NewTopicFormProps) {
   }
   return (
     <form
-      className={styles.form}
+      className={formStyles.form}
       ref={formRef}
       noValidate
       onSubmit={handleSubmit}
     >
+      <LeaveGuard isActive={!isSameContent(content, initialContent)} />
       <TopicFields
         value={content}
         onChange={setContent}
@@ -77,9 +74,7 @@ export default function NewTopicForm({ topics }: NewTopicFormProps) {
       />
       {problem && (
         <ChangeProblem>
-          {isUnconfirmed
-            ? locales.UNCONFIRMED
-            : (REFUSAL_MESSAGE_MAPPER[problem.code] ?? adminLocales.REFUSED)}
+          {explainProblem({ problem, unconfirmed: locales.UNCONFIRMED })}
         </ChangeProblem>
       )}
       <Button

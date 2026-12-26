@@ -55,6 +55,20 @@ export async function createTopic(admin: APIRequestContext): Promise<string> {
   return (await create(admin, 'topics', topic)).id;
 }
 
+/** Saves a new title over the latest revision, as another admin would. */
+export async function changeTopic(
+  admin: APIRequestContext,
+  topicId: string,
+  title: string,
+): Promise<void> {
+  const path = `/api/admin/topics/${topicId}`;
+  const topic = (await (await admin.get(path)).json()) as Document<Topic>;
+  const response = await admin.put(path, {
+    data: { revision: topic.revision, content: { ...topic.content, title } },
+  });
+  await expect(response).toBeOK();
+}
+
 export const publishLesson = (
   admin: APIRequestContext,
   lesson: Lesson,

@@ -6,6 +6,10 @@ export interface DialogProps {
   children: ReactNode;
   /** The owner answers by no longer rendering the dialog. */
   onClose: () => void;
+  /** Names what closing means when the dialog asks something. */
+  closeLabel?: string;
+  /** Buttons beside the one that closes the dialog. */
+  actions?: ReactNode;
   /** Where the parent places it. */
   className?: string;
 }

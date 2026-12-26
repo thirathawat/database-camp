@@ -3,9 +3,13 @@
 [![CI](https://github.com/thirathawat/database-camp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thirathawat/database-camp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+![Database Camp: read it, draw it, earn the badge. A smiling stack of disks stands by a tent, with two linked tables and a key](docs/assets/cover.jpg)
+
 Database Camp teaches database design in Thai. A learner reads a short lesson, tries it in exercises such as drawing the tables of a hotel, and takes an exam for a badge at the end of each topic. A placement test suggests where to begin.
 
 This is a new version, written from zero, of [DatabaseCampWebApplication](https://github.com/ganinw13120/DatabaseCampWebApplication) and [DATABASECAMP-API](https://github.com/DatabaseCamp-io/DATABASECAMP-API). It keeps their subject, their logo and their main colors. The interface and the content are in Thai; the code and the documentation are in English.
+
+![Three desktop screens: the course with the next lesson, an exercise with its story beside a library's tables, and a passed exam with its badge](docs/assets/screens-desktop.jpg)
 
 ![Three phone screens: the course with the next lesson, a library's tables with their relationships, and a passed exam with its badge](docs/assets/screens.jpg)
 

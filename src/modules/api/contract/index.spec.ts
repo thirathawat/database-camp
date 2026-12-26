@@ -7,7 +7,7 @@ import readSample from 'modules/api/testUtils/readSample';
 
 const SCRIPTS_FOLDERS = ['src/modules/api/services', 'src/modules/api/utils'];
 
-/** Bodies of admin requests, which this client does not make. */
+/** Bodies of admin requests that this client does not make yet. */
 const ADMIN_SAMPLES = [
   'requests/admin-exam.json',
   'requests/admin-lesson-change.json',
@@ -17,7 +17,6 @@ const ADMIN_SAMPLES = [
   'responses/admin-exam.json',
   'responses/admin-lesson.json',
   'responses/admin-topic.json',
-  'responses/admin-topics.json',
 ];
 
 const specs = SCRIPTS_FOLDERS.flatMap((folder) =>
@@ -37,10 +36,11 @@ describe('shared samples', () => {
     expect(specs).toContain(`'${sample}'`);
   });
 
-  it('should list every refusal of a learner that this client knows', () => {
-    expect(readSample('refusal-codes.json')).toHaveProperty(
-      'learner',
-      Object.values(RefusalCode),
-    );
+  it('should list every refusal that this client knows', () => {
+    expect(
+      Object.values(
+        readSample('refusal-codes.json') as Record<string, string[]>,
+      ).flat(),
+    ).toStrictEqual(Object.values(RefusalCode));
   });
 });

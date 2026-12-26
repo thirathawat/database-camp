@@ -1,4 +1,4 @@
-/** One request of the learner API. */
+/** One request of the API. */
 export interface SendRequestParams {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   /** Below `/api`, with every ID in it encoded. */

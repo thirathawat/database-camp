@@ -9,6 +9,7 @@ import {
   vi,
 } from 'vitest';
 import {
+  ContentProblemCode,
   LocalProblemCode,
   RefusalCode,
   SessionChangeKind,
@@ -21,6 +22,9 @@ describe('sendRequest()', async () => {
   const { default: sendRequest } = await import('.');
 
   const schema = v.object({ name: v.string() });
+  const everyContentProblem = Object.values(ContentProblemCode)
+    .filter((code) => code !== ContentProblemCode.Unrecognized)
+    .map((code) => ({ path: 'activities[0].title', code }));
 
   it('should resolve with the decoded reply of a request under /api', async () => {
     const readRequests = stubReply({ body: { name: 'Mint', extra: 1 } });
@@ -92,7 +96,7 @@ describe('sendRequest()', async () => {
     sample                                     | status | problem
     ${'responses/refusal.json'}                | ${409} | ${{ code: RefusalCode.HintUnaffordable }}
     ${'responses/refusal-unfit-question.json'} | ${422} | ${{ code: RefusalCode.AnswerUnfit, questionId: 'entity' }}
-    ${'responses/refusal-incomplete.json'}     | ${422} | ${{ code: RefusalCode.Unexpected }}
+    ${'responses/refusal-incomplete.json'}     | ${422} | ${{ code: RefusalCode.ContentIncomplete, problems: everyContentProblem }}
   `(
     'should reject with the problem of the refusal in $sample',
     async ({ sample, status, problem }) => {
@@ -105,10 +109,26 @@ describe('sendRequest()', async () => {
     },
   );
 
+  it('should mark a problem of the content that this client does not know', async () => {
+    const problems = [{ path: 'title', code: 'NEWER' }];
+    stubReply({
+      body: { error: { code: RefusalCode.ContentIncomplete, problems } },
+      status: 422,
+    });
+
+    await expect(
+      sendRequest({ method: 'GET', path: '/me', schema }),
+    ).rejects.toHaveProperty('problem', {
+      code: RefusalCode.ContentIncomplete,
+      problems: [{ path: 'title', code: ContentProblemCode.Unrecognized }],
+    });
+  });
+
   it.each`
-    case                           | body
-    ${'the body is not a refusal'} | ${'<html>Bad gateway</html>'}
-    ${'there is no body'}          | ${undefined}
+    case                                      | body
+    ${'the body is not a refusal'}            | ${'<html>Bad gateway</html>'}
+    ${'a problem of the content has no path'} | ${{ error: { code: RefusalCode.ContentIncomplete, problems: [{ code: 'MISSING' }] } }}
+    ${'there is no body'}                     | ${undefined}
   `('should reject with UNEXPECTED when $case', async ({ body }) => {
     stubReply({ body, status: 502 });
 

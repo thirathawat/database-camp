@@ -1,6 +1,6 @@
 import * as v from 'valibot';
 
-/** Every reason the server can refuse a request of a learner. */
+/** Every reason the server can refuse a request, the last ones only of an admin. */
 export enum RefusalCode {
   BadRequest = 'BAD_REQUEST',
   SignedOut = 'SIGNED_OUT',
@@ -25,6 +25,45 @@ export enum RefusalCode {
   TooManySignIns = 'TOO_MANY_SIGN_INS',
   TooManyAttempts = 'TOO_MANY_ATTEMPTS',
   Unexpected = 'UNEXPECTED',
+  AdminOnly = 'ADMIN_ONLY',
+  RevisionChanged = 'REVISION_CHANGED',
+  ActivityIdTaken = 'ACTIVITY_ID_TAKEN',
+  OtherExamPublished = 'OTHER_EXAM_PUBLISHED',
+  TopicInUse = 'TOPIC_IN_USE',
+  ExamWasPublished = 'EXAM_WAS_PUBLISHED',
+  ContentIncomplete = 'CONTENT_INCOMPLETE',
+}
+
+/** What is wrong with one part of the content that an admin sent. */
+export enum ContentProblemCode {
+  Missing = 'MISSING',
+  Repeated = 'REPEATED',
+  /** The text starts or ends with a space. */
+  Padded = 'PADDED',
+  /** It refers to something that does not exist. */
+  Unknown = 'UNKNOWN',
+  /** A given column has a key that the solution does not have. */
+  WrongMark = 'WRONG_MARK',
+  /** This kind of exam does not have the part. */
+  Unused = 'UNUSED',
+  /** The part can no longer change. */
+  Locked = 'LOCKED',
+  /** The address is not a full https address. */
+  BadLink = 'BAD_LINK',
+  TooSmall = 'TOO_SMALL',
+  /** The list is too short to leave the learner a choice. */
+  TooFew = 'TOO_FEW',
+  /** The exercise has no right answer. */
+  NoSolution = 'NO_SOLUTION',
+  /** The exercise gives its whole solution. */
+  NothingToDo = 'NOTHING_TO_DO',
+  /** A newer server has a reason that this client does not know. */
+  Unrecognized = 'UNRECOGNIZED',
+}
+
+/** What an admin writes, by its place in the API. */
+export enum ContentCollection {
+  Topics = 'topics',
 }
 
 /** Trouble this app notices without a refusal. */
@@ -353,10 +392,34 @@ export const LEADERBOARD_SCHEMA = v.object({
   viewer: v.optional(RANKED_LEARNER_SCHEMA),
 });
 
+// NOTE: A save replaces the whole content, so what is not known here is kept.
+const TOPIC_CONTENT_SCHEMA = v.looseObject({
+  title: v.string(),
+  summary: v.string(),
+  position: v.number(),
+});
+
+export const TOPIC_DOCUMENT_SCHEMA = v.object({
+  id: v.string(),
+  /** Grows with every change. */
+  revision: COUNT_SCHEMA,
+  isPublished: v.boolean(),
+  content: TOPIC_CONTENT_SCHEMA,
+});
+
+/** One part of the content that has to change. */
+export const CONTENT_PROBLEM_SCHEMA = v.object({
+  /** Leads to the part, such as `activities[0].title`. */
+  path: v.string(),
+  code: v.fallback(v.enum(ContentProblemCode), ContentProblemCode.Unrecognized),
+});
+
 export const REFUSAL_SCHEMA = v.object({
   error: v.object({
     code: v.fallback(v.enum(RefusalCode), RefusalCode.Unexpected),
     /** The question of an exam that the refusal is about. */
     questionId: v.optional(v.string()),
+    /** The parts of the content that an admin has to change. */
+    problems: v.optional(v.array(CONTENT_PROBLEM_SCHEMA)),
   }),
 });

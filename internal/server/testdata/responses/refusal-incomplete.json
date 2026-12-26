@@ -5,6 +5,50 @@
       {
         "path": "activities[0].title",
         "code": "MISSING"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "REPEATED"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "PADDED"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "UNKNOWN"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "WRONG_MARK"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "UNUSED"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "LOCKED"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "BAD_LINK"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "TOO_SMALL"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "TOO_FEW"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "NO_SOLUTION"
+      },
+      {
+        "path": "activities[0].title",
+        "code": "NOTHING_TO_DO"
       }
     ]
   }

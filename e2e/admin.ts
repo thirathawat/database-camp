@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, type APIRequestContext } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import type { Activity, Exam, Lesson, Question, Topic } from 'e2e/content';
 import { register } from 'e2e/learner';
 import runCommand from 'e2e/runCommand';
@@ -163,4 +163,16 @@ export function choiceQuestion(
       ],
     },
   };
+}
+
+/** Writes a question with one right option, the first, on the page of an admin. */
+export async function writeChoiceQuestion(
+  page: Page,
+  { prompt, right, wrong }: { prompt: string; right: string; wrong: string },
+): Promise<void> {
+  await page.getByLabel('คำถามหรือคำสั่ง', { exact: true }).fill(prompt);
+  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('MULTIPLE_CHOICE');
+  await page.getByRole('textbox', { name: 'ตัวเลือกที่ 1' }).fill(right);
+  await page.getByRole('textbox', { name: 'ตัวเลือกที่ 2' }).fill(wrong);
+  await page.getByRole('checkbox', { name: 'คำตอบที่ถูก' }).first().check();
 }

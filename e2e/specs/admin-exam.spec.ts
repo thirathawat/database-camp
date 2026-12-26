@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { becomeAdmin, createExam, createTopic } from 'e2e/admin';
+import {
+  becomeAdmin,
+  createExam,
+  createTopic,
+  writeChoiceQuestion,
+} from 'e2e/admin';
 
 test('should write an exam and lead to what is missing before publishing', async ({
   page,
@@ -19,11 +24,11 @@ test('should write an exam and lead to what is missing before publishing', async
   await page.getByLabel('คำชี้แจง', { exact: true }).fill('ตอบทุกข้อ');
   await page.getByRole('button', { name: 'เพิ่มคำถาม' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('คำถามที่ 1');
-  await page.getByLabel('คำถามหรือคำสั่ง', { exact: true }).fill('ข้อใดถูก');
-  await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption('MULTIPLE_CHOICE');
-  await page.getByRole('textbox', { name: 'ตัวเลือกที่ 1' }).fill('ใช่');
-  await page.getByRole('textbox', { name: 'ตัวเลือกที่ 2' }).fill('ไม่ใช่');
-  await page.getByRole('checkbox', { name: 'คำตอบที่ถูก' }).first().check();
+  await writeChoiceQuestion(page, {
+    prompt: 'ข้อใดถูก',
+    right: 'ใช่',
+    wrong: 'ไม่ใช่',
+  });
   await page.getByRole('button', { name: 'บันทึกแบบทดสอบ' }).click();
   await expect(page.getByText('บันทึกแบบทดสอบแล้ว')).toBeVisible();
 

@@ -284,4 +284,4 @@ The orange and the lighter disks are too light for text on cream and are never u
 | Link to a lesson, signed out                | Register                                               | The lesson opens                                                     |
 | Width 320px, text at 200%                   | Use a diagram with four tables                         | Everything can be read and changed                                   |
 
-The browser tests cover these in Chromium. Real phones, other browsers, screen readers, the Thai wording and real learners still need checks by people.
+The browser tests cover these in Chromium, and the way through the course also in Firefox and in WebKit, the engine of Safari. Real phones, screen readers, the Thai wording and real learners still need checks by people.

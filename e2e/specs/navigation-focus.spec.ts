@@ -2,16 +2,6 @@ import { expect, test } from '@playwright/test';
 import { moveThroughControls } from 'e2e/layout';
 import { register } from 'e2e/learner';
 
-// Firefox also Tabs to links only when it is told to.
-test.use({
-  launchOptions: { firefoxUserPrefs: { 'accessibility.tabfocus': 7 } },
-});
-
-test.skip(
-  ({ browserName }) => browserName === 'webkit',
-  'Safari does not Tab to links',
-);
-
 test('should not leave a control under the navigation for the Tab key', async ({
   page,
 }) => {

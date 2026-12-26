@@ -18,6 +18,8 @@ async function takeExam(page: Page, examId: string) {
 test('should run from a topic exam and its badge to the final exam', async ({
   page,
 }) => {
+  // It goes through many pages, which takes long on a busy machine.
+  test.slow();
   const [firstExamId = '', ...otherExamIds] = topicExamIds;
   const lastExamId = otherExamIds.pop() ?? '';
   const first = readExam(firstExamId);

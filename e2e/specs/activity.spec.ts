@@ -31,7 +31,8 @@ test('should keep the rest of a wrong answer while one part is changed', async (
 
   await solve(page, exercise);
   await list(changed.item).selectOption({ label: wrongGroup.name });
-  await send.click();
+  // Safari gives a button no focus when it is tapped.
+  await send.press('Enter');
 
   await expect(
     page.getByRole('status').filter({ hasText: 'ยังไม่ถูก' }),

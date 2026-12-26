@@ -7,6 +7,8 @@ import { solve } from 'e2e/solve';
 test('should lead a new account from the placement test to its first recommended lesson', async ({
   page,
 }) => {
+  // It goes through many pages, which takes long on a busy machine.
+  test.slow();
   const placement = readExam('placement');
   // Not the first topic, so that the recommendation decides the lesson.
   const weakTopicId = 'er-model';

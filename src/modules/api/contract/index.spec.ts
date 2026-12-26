@@ -13,10 +13,8 @@ const ADMIN_SAMPLES = [
   'requests/admin-lesson-change.json',
   'requests/admin-lesson.json',
   'requests/admin-publication.json',
-  'requests/admin-topic.json',
   'responses/admin-exam.json',
   'responses/admin-lesson.json',
-  'responses/admin-topic.json',
 ];
 
 const specs = SCRIPTS_FOLDERS.flatMap((folder) =>

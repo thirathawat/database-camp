@@ -12,4 +12,5 @@ export enum SitePath {
   Result = '/attempts/:attemptId',
   Leaderboard = '/leaderboard',
   Profile = '/learners/:learnerId',
+  Admin = '/admin',
 }

@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import type { RouteObject } from 'react-router';
 import LeaderboardPage from 'modules/account/pages/LeaderboardPage';
 import ProfilePage from 'modules/account/pages/ProfilePage';
@@ -12,11 +13,14 @@ import ExamsPage from 'modules/exam/pages/ExamsPage';
 import ResultPage from 'modules/exam/pages/ResultPage';
 import GuestOnly from 'modules/root/components/GuestOnly';
 import RequireAccount from 'modules/root/components/RequireAccount';
+import RequireAdmin from 'modules/root/components/RequireAdmin';
 import Shell from 'modules/root/components/Shell';
 import ErrorPage from 'modules/root/pages/ErrorPage';
 import NotFoundPage from 'modules/root/pages/NotFoundPage';
 import WelcomePage from 'modules/root/pages/WelcomePage';
 import { SitePath } from 'modules/root/paths';
+
+const ContentPage = lazy(() => import('modules/admin/pages/ContentPage'));
 
 const routes: RouteObject[] = [
   {
@@ -44,6 +48,10 @@ const routes: RouteObject[] = [
               { path: SitePath.Exams, element: <ExamsPage /> },
               { path: SitePath.Exam, element: <ExamPage /> },
               { path: SitePath.Result, element: <ResultPage /> },
+              {
+                element: <RequireAdmin />,
+                children: [{ path: SitePath.Admin, element: <ContentPage /> }],
+              },
             ],
           },
           // Open to everyone: a link also works for somebody who is signed in.

@@ -19,7 +19,7 @@ describe('<AppHeader />', async () => {
   }));
   const { default: AppHeader } = await import('.');
 
-  const signedIn: Session = {
+  const signedIn = {
     status: SessionStatus.SignedIn,
     account: {
       id: 'learner-1',
@@ -28,7 +28,7 @@ describe('<AppHeader />', async () => {
       role: Role.Learner,
       points: 640,
     },
-  };
+  } satisfies Session;
 
   const renderAt = (path: string, isNavigationHidden = false) =>
     render(<AppHeader isNavigationHidden={isNavigationHidden} />, {
@@ -53,7 +53,7 @@ describe('<AppHeader />', async () => {
         expect(home()).toBe('/course');
         expect(screen.getByText('640 แต้ม')).toBeDefined();
         expect(MainNavigationSpy.mock.calls[0]?.[0]).toEqual({
-          learnerId: 'learner-1',
+          account: signedIn.account,
         });
         expect(signInLink()).toBeNull();
       });

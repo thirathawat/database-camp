@@ -19,6 +19,8 @@ The main colors and the logo come from the first version. The structure, the scr
 
 These situations are assumptions drawn from the old product. No learner has been observed yet.
 
+An admin comes to correct something in content that learners already see, or to write something new. That is an assumption too: no admin has been observed yet.
+
 ## Structure
 
 ```
@@ -33,9 +35,11 @@ Exams                        /exams
   Result                     /attempts/{id}
 Leaderboard                  /leaderboard
 Profile                      /learners/{id}
+Content, for admins          /admin
 ```
 
 - **Main navigation:** คอร์สเรียน, แบบทดสอบ, อันดับ and โปรไฟล์. It sits at the bottom below `60rem` and at the top from there, always with text and an icon. The learner's points stand at the top right.
+- **Admins:** จัดการ is a fifth place in the main navigation, which only admins have. At the bottom, its items are as wide as their labels, so that the five fit beside each other at 360px. For a learner, `/admin` says that the page is for admins, that somebody just appointed has to load it again, and leads to the course.
 - **Lesson and activity:** a list of the lesson's steps, with the reading first, takes the place of a second menu. Completed activities have a check mark. The reading has none, because the site does not record it. A link leads back to the course.
 - **Exam:** the main navigation is hidden while answering, so that the questions have the whole screen. A visible control leaves the exam, and so does the Back button of the browser. The answers stay.
 - **Signed out:** a page that needs an account leads to signing in or registering, and then to that page.
@@ -59,6 +63,7 @@ Profile                      /learners/{id}
 | Exam result      | Passed or not, and the score                                                          | The badge, and the questions that were wrong                                  |
 | Leaderboard      | The learner's own rank                                                                | The first 20                                                                  |
 | Profile          | Name, points and badges                                                               | Progress in each topic; on the own profile, change the name and sign out      |
+| Content          | Every topic, in the order of learners                                                 |                                                                               |
 
 The exercise and the list of topics on the welcome page are part of the client, so they need no account and no request. Whoever changes the topics of the starting content changes that list too.
 
@@ -182,6 +187,8 @@ Dragging boxes on a canvas was considered, as in the first version. It looks clo
 | Leaderboard           | อันดับ             |                                |
 | Database, table       | ฐานข้อมูล, ตาราง   |                                |
 | Column, relationship  | คอลัมน์, ความสัมพันธ์ |                                |
+| Admin                 | ผู้ดูแล             |                                |
+| Content, all of it    | เนื้อหา            |                                |
 | Key                   | คีย์               |                                |
 | Functional dependency | dependency       | การขึ้นต่อกัน                      |
 | Determinant           | ตัวกำหนด          |                                |

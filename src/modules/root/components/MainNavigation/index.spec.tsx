@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
+import { Role } from 'modules/api/constants';
 
 describe('<MainNavigation />', async () => {
   const useHeightSpy = vi.fn();
@@ -15,8 +16,8 @@ describe('<MainNavigation />', async () => {
 
   const { default: MainNavigation } = await import('.');
 
-  const renderAt = (path: string) =>
-    render(<MainNavigation learnerId="learner-1" />, {
+  const renderAt = (path: string, role = Role.Learner) =>
+    render(<MainNavigation account={{ id: 'learner-1', role }} />, {
       wrapper: ({ children }) => (
         <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
       ),
@@ -50,6 +51,24 @@ describe('<MainNavigation />', async () => {
         renderAt('/course');
 
         expect(useRevealSpy.mock.calls[0]?.[0].current).toBe(navigation());
+      });
+    });
+  });
+
+  describe('person is an admin', () => {
+    describe('display', () => {
+      it('should add the pages of admins as the last place', () => {
+        renderAt('/admin', Role.Admin);
+
+        expect(places().map((link) => link.textContent)).toEqual([
+          'คอร์สเรียน',
+          'แบบทดสอบ',
+          'อันดับ',
+          'โปรไฟล์',
+          'จัดการ',
+        ]);
+        expect(places()[4]?.getAttribute('href')).toBe('/admin');
+        expect(places()[4]?.getAttribute('aria-current')).toBe('page');
       });
     });
   });

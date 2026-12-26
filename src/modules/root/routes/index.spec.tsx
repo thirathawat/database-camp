@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { Suspense } from 'react';
 import { createMemoryRouter, Outlet } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,6 +20,16 @@ describe('routes', async () => {
   vi.doMock('modules/root/components/Shell', stubFrame('shell'));
   vi.doMock('modules/root/components/GuestOnly', stubFrame('guest'));
   vi.doMock('modules/root/components/RequireAccount', stubFrame('account'));
+  vi.doMock('modules/root/components/RequireAdmin', () => ({
+    default: () => (
+      <div data-testid="admin">
+        <Suspense>
+          <Outlet />
+        </Suspense>
+      </div>
+    ),
+  }));
+  vi.doMock('modules/admin/pages/ContentPage', stubPage('ContentPage'));
   vi.doMock('modules/root/pages/WelcomePage', stubPage('WelcomePage'));
   vi.doMock('modules/account/pages/SignInPage', stubPage('SignInPage'));
   vi.doMock('modules/account/pages/RegisterPage', stubPage('RegisterPage'));
@@ -73,6 +84,16 @@ describe('routes', async () => {
       const content = screen.getByText(page);
       expect(screen.getByTestId(guard).contains(content)).toBe(true);
       expect(screen.getByTestId('shell').contains(content)).toBe(true);
+    });
+  });
+
+  describe('address is of the admin pages', () => {
+    it('should render the page for admins with an account', async () => {
+      renderAt('/admin');
+
+      const content = await screen.findByText('ContentPage');
+      expect(screen.getByTestId('admin').contains(content)).toBe(true);
+      expect(screen.getByTestId('account').contains(content)).toBe(true);
     });
   });
 

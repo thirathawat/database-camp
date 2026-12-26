@@ -15,6 +15,18 @@
   background: var(--color-white);
 }
 
+/* Five equal columns do not fit 360px, so each is as wide as its label needs. */
+@media (width < 60rem) {
+  .admin {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .admin > * {
+    flex: 1 1 auto;
+  }
+}
+
 @media (min-width: 60rem) {
   .navigation {
     position: static;

@@ -1,4 +1,6 @@
+import type { Account } from 'modules/api/types';
+
 export interface MainNavigationProps {
-  /** Whose profile the last item leads to. */
-  learnerId: string;
+  /** Whose profile and pages it leads to. */
+  account: Pick<Account, 'id' | 'role'>;
 }

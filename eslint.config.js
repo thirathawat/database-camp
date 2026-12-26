@@ -75,7 +75,7 @@ export default defineConfig(
     }),
   },
   ...['api', 'exercise'].map(forbidAnyPage),
-  ...['account', 'course', 'exam'].flatMap(forbidOtherPages),
+  ...['account', 'admin', 'course', 'exam'].flatMap(forbidOtherPages),
   {
     files: ['src/modules/root/**/*.{ts,tsx}'],
     rules: forbidImports(APP),

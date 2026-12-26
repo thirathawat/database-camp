@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { becomeAdmin } from 'e2e/admin';
 import { exams, lessons, readActivity, type Exercise } from 'e2e/content';
 import { register } from 'e2e/learner';
 import {
@@ -128,4 +129,22 @@ test('should read and change a diagram with four tables', async ({ page }) => {
   expect(smallestName).toBeGreaterThanOrEqual(12);
   await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
   await expect(page.getByText(`ถูกต้อง ได้ ${points} แต้ม`)).toBeVisible();
+});
+
+test('should keep the five places of an admin in one row at 360px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await becomeAdmin(page.request);
+  await page.goto('/admin');
+  const places = page
+    .getByRole('navigation', { name: 'เมนูหลัก' })
+    .getByRole('link');
+  await expect(places).toHaveCount(5);
+
+  const tops = await places.evaluateAll((links) =>
+    links.map((link) => link.getBoundingClientRect().top),
+  );
+
+  expect(new Set(tops).size).toBe(1);
 });

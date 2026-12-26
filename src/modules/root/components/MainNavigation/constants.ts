@@ -1,4 +1,4 @@
-import { BookOpen, ChartColumn, FileText, User } from 'lucide-react';
+import { BookOpen, ChartColumn, FileText, SquarePen, User } from 'lucide-react';
 import * as locales from 'modules/root/locales';
 import { SitePath } from 'modules/root/paths';
 
@@ -29,3 +29,11 @@ export const NAVIGATION_ITEMS = [
     childPaths: [],
   },
 ];
+
+/** The place that only admins have, after the others. */
+export const ADMIN_NAVIGATION_ITEM = {
+  label: locales.MANAGE,
+  path: SitePath.Admin,
+  Icon: SquarePen,
+  childPaths: [],
+};

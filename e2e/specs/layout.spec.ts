@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { becomeAdmin } from 'e2e/admin';
 import { readActivity, readExam, readLesson } from 'e2e/content';
 import { startAndAnswer } from 'e2e/exam';
 import {
@@ -237,6 +238,18 @@ const SCREENS: Screen[] = [
         page.getByRole('button', { name: 'ออกจากระบบ' }),
       ).toBeVisible();
     }),
+  },
+  {
+    name: 'page of admins for a learner',
+    open: asLearner(visit('/admin', 'หน้านี้สำหรับผู้ดูแล')),
+  },
+  {
+    name: 'content for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      await visit('/admin', 'จัดการเนื้อหา')(page);
+      await expect(heading(page, 'ER Model')).toBeVisible();
+    },
   },
 ];
 

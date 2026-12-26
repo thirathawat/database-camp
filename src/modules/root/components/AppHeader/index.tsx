@@ -28,9 +28,7 @@ export default function AppHeader({ isNavigationHidden }: AppHeaderProps) {
       >
         <Logo />
       </Link>
-      {account && !isNavigationHidden && (
-        <MainNavigation learnerId={account.id} />
-      )}
+      {account && !isNavigationHidden && <MainNavigation account={account} />}
       {account && (
         <p className={styles.end}>{locales.points(account.points)}</p>
       )}

@@ -39,7 +39,9 @@ const firstRevision = 1
 
 // Store keeps the documents of one type of content.
 type Store[T any] interface {
-	// List returns every document in no particular order.
+	// List returns every document in no particular order. The slice is the
+	// caller's, but the content is shared with other callers and must not be
+	// changed.
 	List(ctx context.Context) ([]Document[T], error)
 	// Find returns ErrNotFound when there is no document with id.
 	Find(ctx context.Context, id string) (Document[T], error)

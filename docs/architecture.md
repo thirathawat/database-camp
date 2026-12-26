@@ -102,6 +102,10 @@ Four effects span documents, and a failure between them is acceptable:
 - **Registering:** the account is saved before its session. If the second step fails, the person signs in.
 - **Resetting a password:** the password is changed before the count of tries is cleared and the session is saved. If either step fails, the link is used and the person signs in with the new password, after the wait when the address had too many tries.
 
+### Reading the course
+
+Most pages of a learner need every topic, lesson and exam, and converting them from the stored form is most of the work. `mongodb` therefore keeps the converted documents in memory. Each time, it asks MongoDB for the revisions and reads only the documents whose revision is new, so a learner sees a change of an admin at once, also when several servers run. This relies on every write adding one to `revision`, on new documents getting new IDs and on MongoDB keeping every write that was read. Where one of these fails, as when a crash loses the last write, a server can show older content until it restarts or the document changes again. The kept documents are shared between requests, so nothing may change them.
+
 ### Why not MySQL
 
 The admin API reads and replaces lessons and exams as whole nested documents in seven shapes. In tables that is about ten more tables or a JSON column beside them. The rules above are the part where a relational database is usually stronger, and they fit in single documents here. Reports that join many learners with many activities would change this choice.

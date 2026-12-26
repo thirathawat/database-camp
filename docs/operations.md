@@ -145,3 +145,5 @@ Release the client and the server together. A learner with the page open may hav
 A server from before password resets keeps accepting the sessions that a reset ended, so empty the `sessions` collection when you go back to one.
 
 All data is in the one database. Back it up with `mongodump`, and before a release that changes how something is stored.
+
+Restart every server after MongoDB crashed or failed over, and after you restore a backup, empty the database, repeat a `seed` that failed or edit content in the database by hand. Otherwise learners can keep seeing older content, as [Architecture](architecture.md#reading-the-course) explains.

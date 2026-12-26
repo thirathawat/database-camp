@@ -5,9 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"sync/atomic"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 
 	"github.com/thirathawat/database-camp/internal/course"
 	"github.com/thirathawat/database-camp/internal/coursejson"
@@ -16,12 +18,9 @@ import (
 // Library returns the storage of topics, lessons and exams.
 func (d *Database) Library() course.Library {
 	return course.Library{
-		Topics:  contentStore[course.Topic]{collection: d.database.Collection(topicsCollection)},
+		Topics:  newContentStore[course.Topic](d.database.Collection(topicsCollection), nil),
 		Lessons: d.Lessons(),
-		Exams: contentStore[course.Exam]{
-			collection:   d.database.Collection(examsCollection),
-			errDuplicate: course.ErrOtherExamPublished,
-		},
+		Exams:   newContentStore[course.Exam](d.database.Collection(examsCollection), course.ErrOtherExamPublished),
 	}
 }
 
@@ -32,10 +31,7 @@ type LessonStore struct {
 
 // Lessons returns the storage of lessons.
 func (d *Database) Lessons() LessonStore {
-	return LessonStore{contentStore[course.Lesson]{
-		collection:   d.database.Collection(lessonsCollection),
-		errDuplicate: course.ErrActivityIDTaken,
-	}}
+	return LessonStore{newContentStore[course.Lesson](d.database.Collection(lessonsCollection), course.ErrActivityIDTaken)}
 }
 
 // FindPublishedByActivity returns the published lesson that has the activity, or
@@ -53,6 +49,17 @@ type contentStore[T coursejson.Content] struct {
 	// errDuplicate is what a conflict with the unique index on the content means.
 	// Topics have no such index.
 	errDuplicate error
+	// listed is what List returned last, by ID. The map is replaced and never
+	// changed, because calls at the same moment share it.
+	listed *atomic.Pointer[map[string]course.Document[T]]
+}
+
+func newContentStore[T coursejson.Content](collection *mongo.Collection, errDuplicate error) contentStore[T] {
+	return contentStore[T]{
+		collection:   collection,
+		errDuplicate: errDuplicate,
+		listed:       &atomic.Pointer[map[string]course.Document[T]]{},
+	}
 }
 
 // contentRecord is a stored course.Document. Its content has the form of
@@ -63,6 +70,12 @@ type contentRecord struct {
 	WasPublished bool     `bson:"wasPublished"`
 	Revision     int      `bson:"revision"`
 	Content      bson.Raw `bson:"content"`
+}
+
+// revisionRecord is the part of a contentRecord that tells whether it changed.
+type revisionRecord struct {
+	ID       string `bson:"_id"`
+	Revision int    `bson:"revision"`
 }
 
 func newContentRecord[T coursejson.Content](document course.Document[T]) (contentRecord, error) {
@@ -116,23 +129,72 @@ func decodeContent[T coursejson.Content](raw bson.Raw) (T, error) {
 	return coursejson.Unmarshal[T](form)
 }
 
-// List returns every document in no particular order.
+// List returns every document in no particular order. Converting them is most of
+// the work of a page, so it reads the revisions and converts again only what has
+// another revision than before.
 func (s contentStore[T]) List(ctx context.Context) ([]course.Document[T], error) {
-	cursor, err := s.collection.Find(ctx, bson.D{})
-	if err != nil {
+	var current []revisionRecord
+	if err := s.findAll(ctx, bson.D{}, &current, options.Find().SetProjection(bson.D{{Key: "revision", Value: 1}})); err != nil {
 		return nil, err
 	}
+	var known map[string]course.Document[T]
+	if last := s.listed.Load(); last != nil {
+		known = *last
+	}
+	listed := make(map[string]course.Document[T], len(current))
+	var changedIDs []string
+	for _, record := range current {
+		if document, ok := known[record.ID]; ok && document.Revision == record.Revision {
+			listed[record.ID] = document
+		} else {
+			changedIDs = append(changedIDs, record.ID)
+		}
+	}
+	if len(changedIDs) > 0 {
+		changed, err := s.findByIDs(ctx, changedIDs)
+		if err != nil {
+			return nil, err
+		}
+		for _, document := range changed {
+			listed[document.ID] = document
+		}
+	}
+	s.listed.Store(&listed)
+
+	documents := make([]course.Document[T], 0, len(listed))
+	for _, record := range current {
+		// One that was deleted since its revision was read is missing.
+		if document, ok := listed[record.ID]; ok {
+			documents = append(documents, document)
+		}
+	}
+	return documents, nil
+}
+
+// findByIDs leaves out an ID that has no document.
+func (s contentStore[T]) findByIDs(ctx context.Context, ids []string) ([]course.Document[T], error) {
 	var records []contentRecord
-	if err := cursor.All(ctx, &records); err != nil {
+	if err := s.findAll(ctx, bson.D{{Key: "_id", Value: bson.D{{Key: "$in", Value: ids}}}}, &records); err != nil {
 		return nil, err
 	}
 	documents := make([]course.Document[T], len(records))
 	for i, record := range records {
-		if documents[i], err = readDocument[T](record); err != nil {
+		document, err := readDocument[T](record)
+		if err != nil {
 			return nil, err
 		}
+		documents[i] = document
 	}
 	return documents, nil
+}
+
+// findAll decodes every document that matches filter into records.
+func (s contentStore[T]) findAll(ctx context.Context, filter bson.D, records any, opts ...options.Lister[options.FindOptions]) error {
+	cursor, err := s.collection.Find(ctx, filter, opts...)
+	if err != nil {
+		return err
+	}
+	return cursor.All(ctx, records)
 }
 
 // Find returns course.ErrNotFound when there is no document with id.

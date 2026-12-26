@@ -40,7 +40,13 @@ type accountJSON struct {
 }
 
 func newAccountJSON(account learner.Learner) accountJSON {
-	return accountJSON{ID: account.ID, Name: account.Name, Email: account.Email, Role: account.Role, Points: account.Points}
+	return accountJSON{
+		ID:     account.ID,
+		Name:   account.Name,
+		Email:  account.Email,
+		Role:   account.Role,
+		Points: account.Points,
+	}
 }
 
 type registerRequest struct {
@@ -160,7 +166,12 @@ func (s sessions) end(w http.ResponseWriter, r *http.Request) error {
 
 func (s sessions) setCookie(w http.ResponseWriter, token string, expiresAt time.Time) {
 	http.SetCookie(w, &http.Cookie{
-		Name: sessionCookieName, Value: token, Path: "/", Expires: expiresAt,
-		HttpOnly: true, Secure: !s.allowsHTTP, SameSite: http.SameSiteLaxMode,
+		Name:     sessionCookieName,
+		Value:    token,
+		Path:     "/",
+		Expires:  expiresAt,
+		HttpOnly: true,
+		Secure:   !s.allowsHTTP,
+		SameSite: http.SameSiteLaxMode,
 	})
 }

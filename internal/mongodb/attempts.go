@@ -53,7 +53,10 @@ type topicResultRecord struct {
 }
 
 func newAttemptRecord(attempt learner.Attempt) attemptRecord {
-	result := examResultRecord{Questions: []questionResultRecord{}, Topics: []topicResultRecord{}}
+	result := examResultRecord{
+		Questions: []questionResultRecord{},
+		Topics:    []topicResultRecord{},
+	}
 	for _, question := range attempt.Result.Questions {
 		result.Questions = append(result.Questions, questionResultRecord(question))
 	}
@@ -61,13 +64,23 @@ func newAttemptRecord(attempt learner.Attempt) attemptRecord {
 		result.Topics = append(result.Topics, topicResultRecord(topic))
 	}
 	return attemptRecord{
-		ID: attempt.ID, LearnerID: attempt.LearnerID, ExamID: attempt.ExamID, Kind: attempt.Kind, TopicID: attempt.TopicID,
-		Title: attempt.Title, Result: result, IsPassed: attempt.IsPassed, SubmittedAt: attempt.SubmittedAt,
+		ID:          attempt.ID,
+		LearnerID:   attempt.LearnerID,
+		ExamID:      attempt.ExamID,
+		Kind:        attempt.Kind,
+		TopicID:     attempt.TopicID,
+		Title:       attempt.Title,
+		Result:      result,
+		IsPassed:    attempt.IsPassed,
+		SubmittedAt: attempt.SubmittedAt,
 	}
 }
 
 func (r attemptRecord) attempt() learner.Attempt {
-	result := course.ExamResult{Questions: []course.QuestionResult{}, Topics: []course.TopicResult{}}
+	result := course.ExamResult{
+		Questions: []course.QuestionResult{},
+		Topics:    []course.TopicResult{},
+	}
 	for _, question := range r.Result.Questions {
 		result.Questions = append(result.Questions, course.QuestionResult(question))
 	}
@@ -75,8 +88,15 @@ func (r attemptRecord) attempt() learner.Attempt {
 		result.Topics = append(result.Topics, course.TopicResult(topic))
 	}
 	return learner.Attempt{
-		ID: r.ID, LearnerID: r.LearnerID, ExamID: r.ExamID, Kind: r.Kind, TopicID: r.TopicID,
-		Title: r.Title, Result: result, IsPassed: r.IsPassed, SubmittedAt: r.SubmittedAt,
+		ID:          r.ID,
+		LearnerID:   r.LearnerID,
+		ExamID:      r.ExamID,
+		Kind:        r.Kind,
+		TopicID:     r.TopicID,
+		Title:       r.Title,
+		Result:      result,
+		IsPassed:    r.IsPassed,
+		SubmittedAt: r.SubmittedAt,
 	}
 }
 
@@ -106,8 +126,13 @@ func (s AttemptStore) Find(ctx context.Context, id string) (learner.Attempt, err
 // gradedAttemptFields are those of an attemptRecord, besides the ID, that make a
 // learner.GradedAttempt.
 var gradedAttemptFields = bson.D{
-	{Key: "examId", Value: 1}, {Key: "kind", Value: 1}, {Key: "title", Value: 1}, {Key: "isPassed", Value: 1}, {Key: "submittedAt", Value: 1},
-	{Key: "result.questions.isCorrect", Value: 1}, {Key: "result.topics", Value: 1},
+	{Key: "examId", Value: 1},
+	{Key: "kind", Value: 1},
+	{Key: "title", Value: 1},
+	{Key: "isPassed", Value: 1},
+	{Key: "submittedAt", Value: 1},
+	{Key: "result.questions.isCorrect", Value: 1},
+	{Key: "result.topics", Value: 1},
 }
 
 // ListByLearner returns every attempt of the learner in no particular order.

@@ -56,11 +56,19 @@ func (l lessonProgress) isFinished() bool {
 }
 
 func (l lessonProgress) step() NextStep {
-	return NextStep{Kind: LessonStep, ID: l.id, Title: l.title}
+	return NextStep{
+		Kind:  LessonStep,
+		ID:    l.id,
+		Title: l.title,
+	}
 }
 
 func (e examProgress) step() NextStep {
-	return NextStep{Kind: ExamStep, ID: e.id, Title: e.title}
+	return NextStep{
+		Kind:  ExamStep,
+		ID:    e.id,
+		Title: e.title,
+	}
 }
 
 // nextStep returns the first step that applies, in the order of the design.
@@ -68,7 +76,11 @@ func nextStep(progress courseProgress) NextStep {
 	lessons := progress.lessons
 	hasStarted := slices.ContainsFunc(lessons, func(l lessonProgress) bool { return l.completedCount > 0 })
 	if test := progress.placementTest; test != nil && test.isOpen && !hasStarted {
-		return NextStep{Kind: PlacementStep, ID: test.id, Title: test.title}
+		return NextStep{
+			Kind:  PlacementStep,
+			ID:    test.id,
+			Title: test.title,
+		}
 	}
 
 	var last *lessonProgress

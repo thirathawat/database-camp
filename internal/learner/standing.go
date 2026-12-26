@@ -39,7 +39,13 @@ type Standing struct {
 // NewStanding returns the standing of learners in the course in topics, lessons
 // and exams.
 func NewStanding(learners RankingStore, attempts AttemptLister, topics TopicLister, lessons LessonLister, exams ExamLister) *Standing {
-	return &Standing{learners: learners, attempts: attempts, topics: topics, lessons: lessons, exams: exams}
+	return &Standing{
+		learners: learners,
+		attempts: attempts,
+		topics:   topics,
+		lessons:  lessons,
+		exams:    exams,
+	}
 }
 
 // Profile is what learners see of one account. It has no email address.
@@ -102,8 +108,12 @@ func (s *Standing) ReadProfile(ctx context.Context, learnerID string) (Profile, 
 	}
 
 	profile := Profile{
-		ID: learner.ID, Name: learner.Name, Points: learner.Points, JoinedAt: learner.CreatedAt,
-		Badges: visible.badges(attempts), Topics: visible.progressOf(learner),
+		ID:       learner.ID,
+		Name:     learner.Name,
+		Points:   learner.Points,
+		JoinedAt: learner.CreatedAt,
+		Badges:   visible.badges(attempts),
+		Topics:   visible.progressOf(learner),
 	}
 	if learner.Role != RoleAdmin {
 		if profile.Rank, err = s.findRank(ctx, learner.Points); err != nil {
@@ -121,7 +131,12 @@ func (s *Standing) ReadLeaderboard(ctx context.Context, viewer Learner) (Leaderb
 	}
 	var board Leaderboard
 	for i, learner := range top {
-		row := RankedLearner{ID: learner.ID, Name: learner.Name, Points: learner.Points, Rank: i + 1}
+		row := RankedLearner{
+			ID:     learner.ID,
+			Name:   learner.Name,
+			Points: learner.Points,
+			Rank:   i + 1,
+		}
 		if i > 0 && learner.Points == board.Learners[i-1].Points {
 			row.Rank = board.Learners[i-1].Rank
 		}
@@ -133,7 +148,12 @@ func (s *Standing) ReadLeaderboard(ctx context.Context, viewer Learner) (Leaderb
 		if err != nil {
 			return Leaderboard{}, err
 		}
-		board.Viewer = &RankedLearner{ID: viewer.ID, Name: viewer.Name, Points: viewer.Points, Rank: rank}
+		board.Viewer = &RankedLearner{
+			ID:     viewer.ID,
+			Name:   viewer.Name,
+			Points: viewer.Points,
+			Rank:   rank,
+		}
 	}
 	return board, nil
 }
@@ -155,7 +175,10 @@ func (s syllabus) badges(attempts []GradedAttempt) []EarnedBadge {
 	for _, attempt := range oldestFirst {
 		isEarned := slices.ContainsFunc(badges, func(b EarnedBadge) bool { return b.ExamID == attempt.ExamID })
 		if attempt.IsPassed && !isEarned {
-			badges = append(badges, EarnedBadge{ExamID: attempt.ExamID, Name: s.exams[attempt.ExamID].Content.Badge.Name})
+			badges = append(badges, EarnedBadge{
+				ExamID: attempt.ExamID,
+				Name:   s.exams[attempt.ExamID].Content.Badge.Name,
+			})
 		}
 	}
 	return badges
@@ -165,7 +188,10 @@ func (s syllabus) badges(attempts []GradedAttempt) []EarnedBadge {
 func (s syllabus) progressOf(learner Learner) []TopicProgress {
 	var progress []TopicProgress
 	for _, topic := range s.topics {
-		entry := TopicProgress{ID: topic.id, Title: topic.content.Title}
+		entry := TopicProgress{
+			ID:    topic.id,
+			Title: topic.content.Title,
+		}
 		for _, lesson := range topic.lessons {
 			entry.ActivityCount += len(lesson.Content.Activities)
 			entry.CompletedCount += learner.completedCount(lesson.Content)

@@ -190,7 +190,14 @@ func NewAccounts(learners AccountStore, sessions SessionStore, tries SignInTrySt
 func newAccounts(learners AccountStore, sessions SessionStore, tries SignInTryStore, now func() time.Time, cost int) *Accounts {
 	// Hashing fails only for a cost or a password that is too high or long.
 	decoyHash, _ := bcrypt.GenerateFromPassword([]byte("password of no account"), cost)
-	return &Accounts{learners: learners, sessions: sessions, tries: tries, now: now, cost: cost, decoyHash: decoyHash}
+	return &Accounts{
+		learners:  learners,
+		sessions:  sessions,
+		tries:     tries,
+		now:       now,
+		cost:      cost,
+		decoyHash: decoyHash,
+	}
 }
 
 // Register creates an account and signs in to it. It returns ErrNameInvalid,
@@ -208,7 +215,14 @@ func (a *Accounts) Register(ctx context.Context, registration Registration) (Sig
 	if err != nil {
 		return SignedIn{}, err
 	}
-	learner := Learner{ID: rand.Text(), Name: name, Email: email, PasswordHash: hash, Role: RoleLearner, CreatedAt: a.now()}
+	learner := Learner{
+		ID:           rand.Text(),
+		Name:         name,
+		Email:        email,
+		PasswordHash: hash,
+		Role:         RoleLearner,
+		CreatedAt:    a.now(),
+	}
 	if err := a.learners.Create(ctx, learner); err != nil {
 		return SignedIn{}, err
 	}
@@ -223,7 +237,11 @@ func (a *Accounts) SignIn(ctx context.Context, credentials Credentials) (SignedI
 	addressHash := hexSHA256(email)
 	// The try is counted before the password is compared, so that tries at the
 	// same moment cannot pass the limit.
-	count, err := a.tries.Add(ctx, SignInTry{AddressHash: addressHash, At: a.now(), Window: signInWindow})
+	count, err := a.tries.Add(ctx, SignInTry{
+		AddressHash: addressHash,
+		At:          a.now(),
+		Window:      signInWindow,
+	})
 	if err != nil {
 		return SignedIn{}, err
 	}
@@ -308,7 +326,10 @@ func (a *Accounts) AppointAdmin(ctx context.Context, email string) error {
 // ErrNotFound. It is for someone with access to the server.
 func (a *Accounts) IssuePasswordReset(ctx context.Context, email string) (token string, err error) {
 	token = rand.Text()
-	reset := PasswordReset{TokenHash: hexSHA256(token), ExpiresAt: a.now().Add(passwordResetLifetime)}
+	reset := PasswordReset{
+		TokenHash: hexSHA256(token),
+		ExpiresAt: a.now().Add(passwordResetLifetime),
+	}
 	if err := a.learners.SetPasswordReset(ctx, normalizedEmail(email), reset); err != nil {
 		return "", err
 	}
@@ -323,7 +344,11 @@ func (a *Accounts) ResetPassword(ctx context.Context, chosenPassword ChosenPassw
 	if err != nil {
 		return SignedIn{}, err
 	}
-	learner, err := a.learners.ResetPassword(ctx, PasswordChange{TokenHash: hexSHA256(chosenPassword.Token), PasswordHash: hash, At: a.now()})
+	learner, err := a.learners.ResetPassword(ctx, PasswordChange{
+		TokenHash:    hexSHA256(chosenPassword.Token),
+		PasswordHash: hash,
+		At:           a.now(),
+	})
 	if errors.Is(err, ErrNotFound) {
 		return SignedIn{}, ErrResetLinkInvalid
 	}
@@ -337,9 +362,16 @@ func (a *Accounts) ResetPassword(ctx context.Context, chosenPassword ChosenPassw
 }
 
 func (a *Accounts) startSession(ctx context.Context, learner Learner) (SignedIn, error) {
-	signedIn := SignedIn{Learner: learner, Token: rand.Text(), ExpiresAt: a.now().Add(sessionLifetime)}
+	signedIn := SignedIn{
+		Learner:   learner,
+		Token:     rand.Text(),
+		ExpiresAt: a.now().Add(sessionLifetime),
+	}
 	session := Session{
-		TokenHash: hexSHA256(signedIn.Token), LearnerID: learner.ID, ExpiresAt: signedIn.ExpiresAt, PasswordVersion: learner.PasswordVersion,
+		TokenHash:       hexSHA256(signedIn.Token),
+		LearnerID:       learner.ID,
+		ExpiresAt:       signedIn.ExpiresAt,
+		PasswordVersion: learner.PasswordVersion,
 	}
 	if err := a.sessions.Create(ctx, session); err != nil {
 		return SignedIn{}, err

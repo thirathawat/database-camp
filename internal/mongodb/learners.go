@@ -62,10 +62,17 @@ func newLearnerRecord(account learner.Learner) learnerRecord {
 		hints = append(hints, hintRecord(hint))
 	}
 	return learnerRecord{
-		ID: account.ID, Name: account.Name, Email: account.Email, PasswordHash: account.PasswordHash, PasswordVersion: account.PasswordVersion,
-		Role: account.Role, Points: account.Points,
-		CompletedActivityIDs: append([]string{}, account.CompletedActivityIDs...), OpenedHints: hints,
-		LastLessonID: account.LastLessonID, CreatedAt: account.CreatedAt,
+		ID:                   account.ID,
+		Name:                 account.Name,
+		Email:                account.Email,
+		PasswordHash:         account.PasswordHash,
+		PasswordVersion:      account.PasswordVersion,
+		Role:                 account.Role,
+		Points:               account.Points,
+		CompletedActivityIDs: append([]string{}, account.CompletedActivityIDs...),
+		OpenedHints:          hints,
+		LastLessonID:         account.LastLessonID,
+		CreatedAt:            account.CreatedAt,
 	}
 }
 
@@ -75,8 +82,17 @@ func (r learnerRecord) learner() learner.Learner {
 		hints[i] = learner.HintKey(hint)
 	}
 	return learner.Learner{
-		ID: r.ID, Name: r.Name, Email: r.Email, PasswordHash: r.PasswordHash, PasswordVersion: r.PasswordVersion, Role: r.Role, Points: r.Points,
-		CompletedActivityIDs: r.CompletedActivityIDs, OpenedHints: hints, LastLessonID: r.LastLessonID, CreatedAt: r.CreatedAt,
+		ID:                   r.ID,
+		Name:                 r.Name,
+		Email:                r.Email,
+		PasswordHash:         r.PasswordHash,
+		PasswordVersion:      r.PasswordVersion,
+		Role:                 r.Role,
+		Points:               r.Points,
+		CompletedActivityIDs: r.CompletedActivityIDs,
+		OpenedHints:          hints,
+		LastLessonID:         r.LastLessonID,
+		CreatedAt:            r.CreatedAt,
 	}
 }
 
@@ -198,9 +214,17 @@ func (s LearnerStore) OpenHint(ctx context.Context, purchase learner.HintPurchas
 // ListTop returns the learners with the most points, and among equals those who
 // registered first. Admins are left out.
 func (s LearnerStore) ListTop(ctx context.Context, limit int) ([]learner.ScoredLearner, error) {
-	order := bson.D{{Key: "points", Value: -1}, {Key: "createdAt", Value: 1}}
+	order := bson.D{
+		{Key: "points", Value: -1},
+		{Key: "createdAt", Value: 1},
+	}
 	cursor, err := s.collection.Find(ctx, bson.D{{Key: "role", Value: learner.RoleLearner}}, options.Find().
-		SetProjection(bson.D{{Key: "name", Value: 1}, {Key: "points", Value: 1}}).SetSort(order).SetLimit(int64(limit)))
+		SetProjection(bson.D{
+			{Key: "name", Value: 1},
+			{Key: "points", Value: 1},
+		}).
+		SetSort(order).
+		SetLimit(int64(limit)))
 	if err != nil {
 		return nil, err
 	}
@@ -218,7 +242,8 @@ func (s LearnerStore) ListTop(ctx context.Context, limit int) ([]learner.ScoredL
 // CountAbove returns how many learners have more points. Admins are left out.
 func (s LearnerStore) CountAbove(ctx context.Context, points int) (int, error) {
 	count, err := s.collection.CountDocuments(ctx, bson.D{
-		{Key: "role", Value: learner.RoleLearner}, {Key: "points", Value: bson.D{{Key: "$gt", Value: points}}},
+		{Key: "role", Value: learner.RoleLearner},
+		{Key: "points", Value: bson.D{{Key: "$gt", Value: points}}},
 	})
 	return int(count), err
 }

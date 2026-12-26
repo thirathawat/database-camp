@@ -34,7 +34,10 @@ func Open(ctx context.Context, uri, name string) (*Database, error) {
 	if err != nil {
 		return nil, fmt.Errorf("connect to MongoDB: %w", err)
 	}
-	database := &Database{client: client, database: client.Database(name)}
+	database := &Database{
+		client:   client,
+		database: client.Database(name),
+	}
 	if err := database.createIndexes(ctx); err != nil {
 		return nil, fmt.Errorf("prepare the database: %w", errors.Join(err, client.Disconnect(ctx)))
 	}
@@ -72,22 +75,50 @@ func (d *Database) createIndexes(ctx context.Context) error {
 			Options: uniqueWhere(bson.D{{Key: "content.activities.id", Value: bson.D{{Key: "$exists", Value: true}}}}),
 		}},
 		examsCollection: {{
-			Keys:    bson.D{{Key: "content.kind", Value: 1}, {Key: "content.topicId", Value: 1}},
+			Keys: bson.D{
+				{Key: "content.kind", Value: 1},
+				{Key: "content.topicId", Value: 1},
+			},
 			Options: uniqueWhere(bson.D{{Key: "published", Value: true}}),
 		}},
 		learnersCollection: {
-			{Keys: bson.D{{Key: "email", Value: 1}}, Options: options.Index().SetUnique(true)},
-			{Keys: bson.D{{Key: "role", Value: 1}, {Key: "points", Value: -1}, {Key: "createdAt", Value: 1}}},
-			{Keys: bson.D{{Key: "passwordReset.tokenHash", Value: 1}}, Options: options.Index().SetSparse(true)},
+			{
+				Keys:    bson.D{{Key: "email", Value: 1}},
+				Options: options.Index().SetUnique(true),
+			},
+			{Keys: bson.D{
+				{Key: "role", Value: 1},
+				{Key: "points", Value: -1},
+				{Key: "createdAt", Value: 1},
+			}},
+			{
+				Keys:    bson.D{{Key: "passwordReset.tokenHash", Value: 1}},
+				Options: options.Index().SetSparse(true),
+			},
 		},
 		attemptsCollection: {
 			{Keys: bson.D{{Key: "learnerId", Value: 1}}},
-			{Keys: bson.D{{Key: "learnerId", Value: 1}, {Key: "kind", Value: 1}}, Options: uniqueWhere(bson.D{{Key: "kind", Value: course.PlacementTest}})},
+			{
+				Keys: bson.D{
+					{Key: "learnerId", Value: 1},
+					{Key: "kind", Value: 1},
+				},
+				Options: uniqueWhere(bson.D{{Key: "kind", Value: course.PlacementTest}}),
+			},
 		},
-		sessionsCollection:    {{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
-		signInTriesCollection: {{Keys: bson.D{{Key: "expiresAt", Value: 1}}, Options: options.Index().SetExpireAfterSeconds(0)}},
+		sessionsCollection: {{
+			Keys:    bson.D{{Key: "expiresAt", Value: 1}},
+			Options: options.Index().SetExpireAfterSeconds(0),
+		}},
+		signInTriesCollection: {{
+			Keys:    bson.D{{Key: "expiresAt", Value: 1}},
+			Options: options.Index().SetExpireAfterSeconds(0),
+		}},
 		submissionsCollection: {{
-			Keys:    bson.D{{Key: "activityId", Value: 1}, {Key: "learnerId", Value: 1}},
+			Keys: bson.D{
+				{Key: "activityId", Value: 1},
+				{Key: "learnerId", Value: 1},
+			},
 			Options: options.Index().SetUnique(true),
 		}},
 	}

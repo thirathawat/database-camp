@@ -10,10 +10,15 @@ import (
 )
 
 func submission(id, activityID, learnerID string) learner.Submission {
-	return learner.Submission{ID: id, ActivityID: activityID, LearnerID: learnerID, Diagram: course.Diagram{
-		Tables:        []course.Table{{Name: "แขก", Columns: []course.Column{{Name: "guest_id", IsPrimaryKey: true}}}},
-		Relationships: []course.Relationship{},
-	}}
+	return learner.Submission{
+		ID:         id,
+		ActivityID: activityID,
+		LearnerID:  learnerID,
+		Diagram: course.Diagram{
+			Tables:        []course.Table{{Name: "แขก", Columns: []course.Column{{Name: "guest_id", IsPrimaryKey: true}}}},
+			Relationships: []course.Relationship{},
+		},
+	}
 }
 
 func storeWithSubmissions(t *testing.T, submissions ...learner.Submission) SubmissionStore {

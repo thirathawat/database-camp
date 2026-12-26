@@ -12,7 +12,10 @@ func TestSessionStore(t *testing.T) {
 	t.Parallel()
 	store := openTestDatabase(t).Sessions()
 	session := learner.Session{
-		TokenHash: "hash", LearnerID: "mint", ExpiresAt: time.Now().Add(time.Hour).UTC().Truncate(time.Millisecond), PasswordVersion: 3,
+		TokenHash:       "hash",
+		LearnerID:       "mint",
+		ExpiresAt:       time.Now().Add(time.Hour).UTC().Truncate(time.Millisecond),
+		PasswordVersion: 3,
 	}
 	if err := store.Create(t.Context(), session); err != nil {
 		t.Fatalf("Create() returned error: %v", err)

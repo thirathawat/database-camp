@@ -49,7 +49,10 @@ func (s *Study) OpenHint(ctx context.Context, learner Learner, request HintReque
 	hint := activity.Hints[i]
 	isOpen := func(h course.Hint) bool { return learner.hasOpened(HintKey{ActivityID: activity.ID, HintID: h.ID}) }
 	if isOpen(hint) {
-		return RevealedHint{Text: hint.Text, Points: learner.Points}, nil
+		return RevealedHint{
+			Text:   hint.Text,
+			Points: learner.Points,
+		}, nil
 	}
 	if hint.Cost != request.Cost {
 		return RevealedHint{}, ErrHintChanged
@@ -58,10 +61,18 @@ func (s *Study) OpenHint(ctx context.Context, learner Learner, request HintReque
 		return RevealedHint{}, ErrHintOutOfOrder
 	}
 	points, err := s.progress.OpenHint(ctx, HintPurchase{
-		LearnerID: learner.ID, Hint: HintKey{ActivityID: activity.ID, HintID: hint.ID}, Cost: hint.Cost,
+		LearnerID: learner.ID,
+		Hint: HintKey{
+			ActivityID: activity.ID,
+			HintID:     hint.ID,
+		},
+		Cost: hint.Cost,
 	})
 	if err != nil {
 		return RevealedHint{}, err
 	}
-	return RevealedHint{Text: hint.Text, Points: points}, nil
+	return RevealedHint{
+		Text:   hint.Text,
+		Points: points,
+	}, nil
 }

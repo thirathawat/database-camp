@@ -14,8 +14,12 @@ func yesNo() MultipleChoice {
 
 func topicExam() Exam {
 	return Exam{
-		Kind: TopicExam, TopicID: "design", Title: "Design", Instruction: "Answer everything.", Badge: Badge{Name: "Designer"},
-		Questions: []Question{{ID: "one", Prompt: "Is a guest an entity?", Exercise: yesNo()}},
+		Kind:        TopicExam,
+		TopicID:     "design",
+		Title:       "Design",
+		Instruction: "Answer everything.",
+		Badge:       Badge{Name: "Designer"},
+		Questions:   []Question{{ID: "one", Prompt: "Is a guest an entity?", Exercise: yesNo()}},
 	}
 }
 
@@ -76,11 +80,14 @@ func TestExamProblems(t *testing.T) {
 }
 
 func TestExamGrade(t *testing.T) {
-	exam := Exam{Kind: PlacementTest, Questions: []Question{
-		{ID: "one", TopicID: "design", Story: "A hotel.", Prompt: "One?", Exercise: yesNo()},
-		{ID: "two", TopicID: "keys", Prompt: "Two?", Exercise: yesNo()},
-		{ID: "three", TopicID: "design", Prompt: "Three?", Exercise: yesNo()},
-	}}
+	exam := Exam{
+		Kind: PlacementTest,
+		Questions: []Question{
+			{ID: "one", TopicID: "design", Story: "A hotel.", Prompt: "One?", Exercise: yesNo()},
+			{ID: "two", TopicID: "keys", Prompt: "Two?", Exercise: yesNo()},
+			{ID: "three", TopicID: "design", Prompt: "Three?", Exercise: yesNo()},
+		},
+	}
 
 	got, err := exam.Grade(map[string]Answer{"one": ChosenOptions{"yes"}, "two": ChosenOptions{"no"}})
 	want := ExamResult{

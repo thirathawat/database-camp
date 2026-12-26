@@ -27,46 +27,76 @@ func choice() course.MultipleChoice {
 // hotelLesson has the activities "choice", "draw" and "review".
 func hotelLesson() course.Lesson {
 	return course.Lesson{
-		TopicID: "design", Title: "Designing a hotel", Text: "A hotel has guests.", VideoURL: "https://example.com/hotel", Position: 1,
+		TopicID:  "design",
+		Title:    "Designing a hotel",
+		Text:     "A hotel has guests.",
+		VideoURL: "https://example.com/hotel",
+		Position: 1,
 		Activities: []course.Activity{
-			{ID: "choice", Title: "Choice", Story: "A small hotel.", Prompt: "What fits?", Points: 10, Exercise: choice(), Hints: []course.Hint{
-				{ID: "choice-1", Text: "Look for a noun.", Cost: 0},
-				{ID: "choice-2", Text: "A person.", Cost: 20},
-				{ID: "choice-3", Text: "It is a.", Cost: 5},
-			}},
+			{
+				ID:       "choice",
+				Title:    "Choice",
+				Story:    "A small hotel.",
+				Prompt:   "What fits?",
+				Points:   10,
+				Exercise: choice(),
+				Hints: []course.Hint{
+					{ID: "choice-1", Text: "Look for a noun.", Cost: 0},
+					{ID: "choice-2", Text: "A person.", Cost: 20},
+					{ID: "choice-3", Text: "It is a.", Cost: 5},
+				},
+			},
 			{ID: "draw", Title: "Draw", Prompt: "Draw it.", Points: 30, Exercise: course.DiagramDesign{Solution: hotel()}},
-			{ID: "review", Title: "Review", Prompt: "Find the flaws.", Points: 15, Exercise: course.PeerReview{
-				DiagramActivityID: "draw",
-				Samples:           []course.SampleDiagram{{ID: "sample", Diagram: guestWithoutKey()}},
-			}},
+			{
+				ID:     "review",
+				Title:  "Review",
+				Prompt: "Find the flaws.",
+				Points: 15,
+				Exercise: course.PeerReview{
+					DiagramActivityID: "draw",
+					Samples:           []course.SampleDiagram{{ID: "sample", Diagram: guestWithoutKey()}},
+				},
+			},
 		},
 	}
 }
 
 func shortLesson(topicID, title string, position int, activityID string) course.Lesson {
 	return course.Lesson{
-		TopicID: topicID, Title: title, Text: "Text.", Position: position,
+		TopicID:    topicID,
+		Title:      title,
+		Text:       "Text.",
+		Position:   position,
 		Activities: []course.Activity{{ID: activityID, Title: "Only", Prompt: "What fits?", Points: 10, Exercise: choice()}},
 	}
 }
 
 func topicExam(topicID, badge string) course.Exam {
 	return course.Exam{
-		Kind: course.TopicExam, TopicID: topicID, Title: badge + " exam", Instruction: "Answer all.", Badge: course.Badge{Name: badge},
-		Questions: []course.Question{{ID: "q1", Prompt: "Which one?", Exercise: choice()}, {ID: "q2", Story: "A hotel.", Prompt: "Which one now?", Exercise: choice()}},
+		Kind:        course.TopicExam,
+		TopicID:     topicID,
+		Title:       badge + " exam",
+		Instruction: "Answer all.",
+		Badge:       course.Badge{Name: badge},
+		Questions:   []course.Question{{ID: "q1", Prompt: "Which one?", Exercise: choice()}, {ID: "q2", Story: "A hotel.", Prompt: "Which one now?", Exercise: choice()}},
 	}
 }
 
 func finalExam() course.Exam {
 	return course.Exam{
-		Kind: course.FinalExam, Title: "Final exam", Instruction: "Answer all.", Badge: course.Badge{Name: "Graduate"},
-		Questions: []course.Question{{ID: "q1", Prompt: "Which one?", Exercise: choice()}},
+		Kind:        course.FinalExam,
+		Title:       "Final exam",
+		Instruction: "Answer all.",
+		Badge:       course.Badge{Name: "Graduate"},
+		Questions:   []course.Question{{ID: "q1", Prompt: "Which one?", Exercise: choice()}},
 	}
 }
 
 func placementTest() course.Exam {
 	return course.Exam{
-		Kind: course.PlacementTest, Title: "Where to begin", Instruction: "Answer all.",
+		Kind:        course.PlacementTest,
+		Title:       "Where to begin",
+		Instruction: "Answer all.",
 		Questions: []course.Question{
 			{ID: "p1", TopicID: "keys", Prompt: "Which key?", Exercise: choice()},
 			{ID: "p2", TopicID: "design", Prompt: "Which one?", Exercise: choice()},

@@ -225,7 +225,10 @@ type tablePair struct {
 }
 
 func (r Relationship) pair() tablePair {
-	return tablePair{first: min(r.From, r.To), second: max(r.From, r.To)}
+	return tablePair{
+		first:  min(r.From, r.To),
+		second: max(r.From, r.To),
+	}
 }
 
 // normalized returns the relationship with the tables of a symmetric one in

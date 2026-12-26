@@ -16,10 +16,18 @@ func TestDraftLessonForm(t *testing.T) {
 		}]
 	}`)
 	checkForm(t, data, course.Lesson{
-		TopicID: "design", Title: "Designing a hotel", Text: "A hotel.", VideoURL: "https://example.com/hotel", Position: 2,
+		TopicID:  "design",
+		Title:    "Designing a hotel",
+		Text:     "A hotel.",
+		VideoURL: "https://example.com/hotel",
+		Position: 2,
 		Activities: []course.Activity{{
-			ID: "draw", Title: "Draw", Story: "By the sea.", Prompt: "Draw it.", Points: 10,
-			Hints: []course.Hint{{ID: "draw-1", Text: "Start with the guest.", Cost: 20}},
+			ID:     "draw",
+			Title:  "Draw",
+			Story:  "By the sea.",
+			Prompt: "Draw it.",
+			Points: 10,
+			Hints:  []course.Hint{{ID: "draw-1", Text: "Start with the guest.", Cost: 20}},
 		}},
 	})
 }

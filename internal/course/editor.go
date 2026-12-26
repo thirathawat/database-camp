@@ -30,7 +30,8 @@ type Editor[T any] struct {
 // TopicEditor returns the editor of topics, which are never published.
 func (l Library) TopicEditor() *Editor[Topic] {
 	return &Editor[Topic]{
-		store: l.Topics, library: l,
+		store:       l.Topics,
+		library:     l,
 		problems:    func(next Topic, _ Document[Topic], _ textSet) []Problem { return next.problems() },
 		checkDelete: l.checkTopicUnused,
 	}
@@ -39,7 +40,8 @@ func (l Library) TopicEditor() *Editor[Topic] {
 // LessonEditor returns the editor of lessons.
 func (l Library) LessonEditor() *Editor[Lesson] {
 	return &Editor[Lesson]{
-		store: l.Lessons, library: l,
+		store:   l.Lessons,
+		library: l,
 		problems: func(next Lesson, saved Document[Lesson], topicIDs textSet) []Problem {
 			if saved.Published {
 				return next.problems(topicIDs)
@@ -53,7 +55,8 @@ func (l Library) LessonEditor() *Editor[Lesson] {
 // ExamEditor returns the editor of exams.
 func (l Library) ExamEditor() *Editor[Exam] {
 	return &Editor[Exam]{
-		store: l.Exams, library: l,
+		store:    l.Exams,
+		library:  l,
 		problems: Exam.replacementProblems,
 		checkDelete: func(_ context.Context, exam Document[Exam]) error {
 			if exam.WasPublished {
@@ -101,7 +104,11 @@ func (e *Editor[T]) Create(ctx context.Context, content T) (Document[T], error) 
 	if err := e.check(ctx, content, Document[T]{}); err != nil {
 		return Document[T]{}, err
 	}
-	document := Document[T]{ID: rand.Text(), Content: content, Revision: firstRevision}
+	document := Document[T]{
+		ID:       rand.Text(),
+		Content:  content,
+		Revision: firstRevision,
+	}
 	if err := e.store.Create(ctx, document); err != nil {
 		return Document[T]{}, err
 	}

@@ -16,7 +16,10 @@ func newGroupingJSON(exercise course.Grouping) groupingJSON {
 	return groupingJSON{
 		Kind: GroupingKind,
 		Groups: convertAll(exercise.Groups, func(group course.Group) groupJSON {
-			return groupJSON{Name: group.Name, Items: copyTexts(group.Items)}
+			return groupJSON{
+				Name:  group.Name,
+				Items: copyTexts(group.Items),
+			}
 		}),
 	}
 }
@@ -24,7 +27,10 @@ func newGroupingJSON(exercise course.Grouping) groupingJSON {
 func (g groupingJSON) exercise() course.Exercise {
 	return course.Grouping{
 		Groups: convertAll(g.Groups, func(group groupJSON) course.Group {
-			return course.Group{Name: group.Name, Items: copyTexts(group.Items)}
+			return course.Group{
+				Name:  group.Name,
+				Items: copyTexts(group.Items),
+			}
 		}),
 	}
 }

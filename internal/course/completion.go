@@ -76,9 +76,16 @@ func (c Completion) Grade(answer Answer) (bool, error) {
 func (c Completion) View() View {
 	blanks := make([]BlankView, len(c.Blanks))
 	for i, blank := range c.Blanks {
-		blanks[i] = BlankView{ID: blank.ID, Before: blank.Before, After: blank.After}
+		blanks[i] = BlankView{
+			ID:     blank.ID,
+			Before: blank.Before,
+			After:  blank.After,
+		}
 	}
-	return CompletionView{Blanks: blanks, WordBank: c.wordBank().sorted()}
+	return CompletionView{
+		Blanks:   blanks,
+		WordBank: c.wordBank().sorted(),
+	}
 }
 
 func (c Completion) wordBank() textSet {

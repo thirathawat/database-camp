@@ -93,12 +93,18 @@ func explain(err error) (int, refusalJSON) {
 	case errors.As(err, &tooLarge):
 		return http.StatusRequestEntityTooLarge, refusalJSON{Code: "TOO_LARGE"}
 	case errors.As(err, &unfit):
-		return http.StatusUnprocessableEntity, refusalJSON{Code: "ANSWER_UNFIT", QuestionID: unfit.QuestionID}
+		return http.StatusUnprocessableEntity, refusalJSON{
+			Code:       "ANSWER_UNFIT",
+			QuestionID: unfit.QuestionID,
+		}
 	case errors.Is(err, course.ErrUnfitAnswer):
 		return http.StatusUnprocessableEntity, refusalJSON{Code: "ANSWER_UNFIT"}
 	case errors.As(err, &incomplete):
 		problems := convertAll(incomplete.Problems, func(p course.Problem) problemJSON { return problemJSON(p) })
-		return http.StatusUnprocessableEntity, refusalJSON{Code: "CONTENT_INCOMPLETE", Problems: problems}
+		return http.StatusUnprocessableEntity, refusalJSON{
+			Code:     "CONTENT_INCOMPLETE",
+			Problems: problems,
+		}
 	}
 	for _, refusal := range refusals {
 		if errors.Is(err, refusal.err) {

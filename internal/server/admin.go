@@ -51,7 +51,12 @@ func newDocumentJSON[T coursejson.Content](document course.Document[T]) (documen
 	if err != nil {
 		return documentJSON{}, err
 	}
-	return documentJSON{ID: document.ID, Revision: document.Revision, IsPublished: document.Published, Content: content}, nil
+	return documentJSON{
+		ID:          document.ID,
+		Revision:    document.Revision,
+		IsPublished: document.Published,
+		Content:     content,
+	}, nil
 }
 
 // addEditorRoutes adds the routes that list, read, create, replace and delete

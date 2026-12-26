@@ -121,7 +121,12 @@ func (e Exam) Grade(answers map[string]Answer) (ExamResult, error) {
 				return ExamResult{}, &UnfitQuestionError{QuestionID: question.ID}
 			}
 		}
-		result.Questions = append(result.Questions, QuestionResult{ID: question.ID, Story: question.Story, Prompt: question.Prompt, IsCorrect: isCorrect})
+		result.Questions = append(result.Questions, QuestionResult{
+			ID:        question.ID,
+			Story:     question.Story,
+			Prompt:    question.Prompt,
+			IsCorrect: isCorrect,
+		})
 		if question.TopicID != "" {
 			result.countTopic(question.TopicID, isCorrect)
 		}

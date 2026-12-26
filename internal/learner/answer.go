@@ -48,7 +48,12 @@ func (s *Study) Answer(ctx context.Context, learner Learner, answer ActivityAnsw
 	// The diagram is kept first: a learner who has the points can then always
 	// review.
 	if diagram, ok := answer.Answer.(course.Diagram); ok && diagram.IsFilled() {
-		submission := Submission{ID: rand.Text(), ActivityID: activity.ID, LearnerID: learner.ID, Diagram: diagram}
+		submission := Submission{
+			ID:         rand.Text(),
+			ActivityID: activity.ID,
+			LearnerID:  learner.ID,
+			Diagram:    diagram,
+		}
 		if err := s.submissions.Keep(ctx, submission); err != nil {
 			return AnswerResult{}, err
 		}
@@ -57,11 +62,18 @@ func (s *Study) Answer(ctx context.Context, learner Learner, answer ActivityAnsw
 	if !isCorrect {
 		return AnswerResult{Points: learner.Points}, nil
 	}
-	total, isFirst, err := s.progress.CompleteActivity(ctx, Completion{LearnerID: learner.ID, ActivityID: activity.ID, Points: activity.Points})
+	total, isFirst, err := s.progress.CompleteActivity(ctx, Completion{
+		LearnerID:  learner.ID,
+		ActivityID: activity.ID,
+		Points:     activity.Points,
+	})
 	if err != nil {
 		return AnswerResult{}, err
 	}
-	result := AnswerResult{IsCorrect: true, Points: total}
+	result := AnswerResult{
+		IsCorrect: true,
+		Points:    total,
+	}
 	if isFirst {
 		result.PointsEarned = activity.Points
 	}

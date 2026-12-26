@@ -59,7 +59,10 @@ func (g Grouping) Grade(answer Answer) (bool, error) {
 
 // View returns the names of the groups and the items, each sorted by text.
 func (g Grouping) View() View {
-	return GroupingView{Groups: g.names().sorted(), Items: slices.Sorted(maps.Keys(g.solution()))}
+	return GroupingView{
+		Groups: g.names().sorted(),
+		Items:  slices.Sorted(maps.Keys(g.solution())),
+	}
 }
 
 func (g Grouping) solution() map[string]string {

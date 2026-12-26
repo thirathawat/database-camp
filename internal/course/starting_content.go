@@ -99,7 +99,11 @@ func createAll[T any](ctx context.Context, store Store[T], contents map[string]T
 		return errors.Join(errs...)
 	}
 	for _, id := range slices.Sorted(maps.Keys(contents)) {
-		err := store.Create(ctx, Document[T]{ID: id, Content: contents[id], Revision: firstRevision})
+		err := store.Create(ctx, Document[T]{
+			ID:       id,
+			Content:  contents[id],
+			Revision: firstRevision,
+		})
 		// Another failed call can still have stored the document.
 		if isRefused := errors.Is(err, ErrIDTaken) || errors.Is(err, ErrActivityIDTaken); !isRefused {
 			created = append(created, id)

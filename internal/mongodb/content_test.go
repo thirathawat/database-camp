@@ -20,8 +20,12 @@ func lessonWith(activityIDs ...string) course.Lesson {
 	lesson := course.Lesson{TopicID: "design", Title: "Hotel", Text: "ข้อความ", Position: 2, Activities: []course.Activity{}}
 	for _, id := range activityIDs {
 		lesson.Activities = append(lesson.Activities, course.Activity{
-			ID: id, Title: "Pick", Prompt: "Which?", Points: 10, Exercise: choice(),
-			Hints: []course.Hint{{ID: id + "-hint", Text: "Look.", Cost: 5}},
+			ID:       id,
+			Title:    "Pick",
+			Prompt:   "Which?",
+			Points:   10,
+			Exercise: choice(),
+			Hints:    []course.Hint{{ID: id + "-hint", Text: "Look.", Cost: 5}},
 		})
 	}
 	return lesson

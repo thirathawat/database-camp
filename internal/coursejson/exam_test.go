@@ -9,15 +9,28 @@ import (
 
 func TestExamForm(t *testing.T) {
 	checkForm(t, readTestdata(t, "exam.json"), course.Exam{
-		Kind: course.TopicExam, TopicID: "design", Title: "Design exam", Instruction: "Answer *every* question.",
-		Badge: course.Badge{Name: "Designer"},
+		Kind:        course.TopicExam,
+		TopicID:     "design",
+		Title:       "Design exam",
+		Instruction: "Answer *every* question.",
+		Badge:       course.Badge{Name: "Designer"},
 		Questions: []course.Question{
-			{ID: "entity", Prompt: "Which one is an entity?", Exercise: course.MultipleChoice{
-				Options: []course.Option{{ID: "a", Text: "Guest", Correct: true}, {ID: "b", Text: "Room number"}},
-			}},
-			{ID: "terms", Story: "A hotel.", Prompt: "Pair the words.", Exercise: course.Matching{
-				Pairs: []course.Pair{{Left: "Relation", Right: "Table"}, {Left: "Attribute", Right: "Column"}}, Decoys: []string{"Row"},
-			}},
+			{
+				ID:     "entity",
+				Prompt: "Which one is an entity?",
+				Exercise: course.MultipleChoice{
+					Options: []course.Option{{ID: "a", Text: "Guest", Correct: true}, {ID: "b", Text: "Room number"}},
+				},
+			},
+			{
+				ID:     "terms",
+				Story:  "A hotel.",
+				Prompt: "Pair the words.",
+				Exercise: course.Matching{
+					Pairs:  []course.Pair{{Left: "Relation", Right: "Table"}, {Left: "Attribute", Right: "Column"}},
+					Decoys: []string{"Row"},
+				},
+			},
 		},
 	})
 }

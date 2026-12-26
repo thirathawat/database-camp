@@ -50,7 +50,10 @@ func New(config Config) http.Handler {
 	unknown := handlerFunc(func(http.ResponseWriter, *http.Request) error { return course.ErrNotFound })
 	mux.Handle("/api", unknown)
 	mux.Handle("/api/", unknown)
-	sessions := sessions{accounts: config.Accounts, allowsHTTP: config.AllowsHTTP}
+	sessions := sessions{
+		accounts:   config.Accounts,
+		allowsHTTP: config.AllowsHTTP,
+	}
 	sessions.addRoutes(mux)
 	addStudyRoutes(mux, sessions, config.Study)
 	addExamRoutes(mux, sessions, config.Exams)

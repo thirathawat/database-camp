@@ -34,7 +34,9 @@ func testEnvironment(t *testing.T) func(string) string {
 		t.Skip("needs MongoDB")
 	}
 	variables := map[string]string{
-		"PORT": "0", "MONGODB_URI": cmp.Or(os.Getenv("TEST_MONGODB_URI"), "mongodb://127.0.0.1:27017"), "MONGODB_DATABASE": "test_" + rand.Text(),
+		"PORT":             "0",
+		"MONGODB_URI":      cmp.Or(os.Getenv("TEST_MONGODB_URI"), "mongodb://127.0.0.1:27017"),
+		"MONGODB_DATABASE": "test_" + rand.Text(),
 	}
 	t.Cleanup(func() {
 		ctx := context.WithoutCancel(t.Context())

@@ -64,7 +64,10 @@ type problemList struct {
 }
 
 func (l *problemList) add(code ProblemCode, path string, args ...any) {
-	l.problems = append(l.problems, Problem{Path: fmt.Sprintf(path, args...), Code: code})
+	l.problems = append(l.problems, Problem{
+		Path: fmt.Sprintf(path, args...),
+		Code: code,
+	})
 }
 
 // addAll adds the problems of a part of the content that is at path.

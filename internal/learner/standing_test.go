@@ -111,8 +111,12 @@ func TestProfile(t *testing.T) {
 	got, err := f.standing.ReadProfile(context.Background(), "mint")
 
 	want := Profile{
-		ID: "mint", Name: "Name of mint", Points: 30, Rank: 2, JoinedAt: startTime,
-		Badges: []EarnedBadge{{ExamID: "design-exam", Name: "Designer"}, {ExamID: "final", Name: "Graduate"}},
+		ID:       "mint",
+		Name:     "Name of mint",
+		Points:   30,
+		Rank:     2,
+		JoinedAt: startTime,
+		Badges:   []EarnedBadge{{ExamID: "design-exam", Name: "Designer"}, {ExamID: "final", Name: "Graduate"}},
 		Topics: []TopicProgress{
 			{ID: "design", Title: "Design", CompletedCount: 2, ActivityCount: 4},
 			{ID: "keys", Title: "Keys", ActivityCount: 1},

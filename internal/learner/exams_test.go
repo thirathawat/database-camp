@@ -137,7 +137,12 @@ func TestReadExam(t *testing.T) {
 	got, err := f.exams.ReadExam(context.Background(), newLearner(), "design-exam")
 
 	want := OpenExam{
-		ID: "design-exam", Kind: course.TopicExam, Title: "Designer exam", Instruction: "Answer all.", BadgeName: "Designer", Revision: 2,
+		ID:          "design-exam",
+		Kind:        course.TopicExam,
+		Title:       "Designer exam",
+		Instruction: "Answer all.",
+		BadgeName:   "Designer",
+		Revision:    2,
 		Questions: []OpenQuestion{
 			{ID: "q1", Prompt: "Which one?", Exercise: choice().View()},
 			{ID: "q2", Story: "A hotel.", Prompt: "Which one now?", Exercise: choice().View()},

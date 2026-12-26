@@ -88,7 +88,11 @@ func loadSyllabus(ctx context.Context, topics TopicLister, lessons LessonLister,
 		}
 	}
 	for _, topic := range allTopics {
-		entry := syllabusTopic{id: topic.ID, content: topic.Content, exam: topicExams[topic.ID]}
+		entry := syllabusTopic{
+			id:      topic.ID,
+			content: topic.Content,
+			exam:    topicExams[topic.ID],
+		}
 		for _, lesson := range allLessons {
 			if lesson.Published && lesson.Content.TopicID == topic.ID {
 				entry.lessons = append(entry.lessons, lesson)
@@ -169,7 +173,9 @@ func (s syllabus) hasPassedEveryTopicExam(past history) bool {
 func (s syllabus) result(attempt Attempt) AttemptResult {
 	graded := attempt.Graded()
 	result := AttemptResult{
-		AttemptSummary: graded.summary(), TopicID: attempt.TopicID, Questions: attempt.Result.Questions,
+		AttemptSummary: graded.summary(),
+		TopicID:        attempt.TopicID,
+		Questions:      attempt.Result.Questions,
 	}
 	// A withdrawn placement test can be saved with a badge.
 	if attempt.Kind != course.PlacementTest {
@@ -177,7 +183,10 @@ func (s syllabus) result(attempt Attempt) AttemptResult {
 	}
 	for _, topic := range s.topics {
 		if graded.recommends(topic.id) {
-			result.RecommendedTopics = append(result.RecommendedTopics, TopicRef{ID: topic.id, Title: topic.content.Title})
+			result.RecommendedTopics = append(result.RecommendedTopics, TopicRef{
+				ID:    topic.id,
+				Title: topic.content.Title,
+			})
 		}
 	}
 	return result

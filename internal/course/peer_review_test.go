@@ -59,12 +59,15 @@ func TestPeerReviewProblems(t *testing.T) {
 	}{
 		{"complete", PeerReview{DiagramActivityID: "design", Samples: []SampleDiagram{{"one", hotel()}}}, nil},
 		{"empty", PeerReview{}, []Problem{{"diagramActivityId", Missing}, {"samples", TooFew}}},
-		{"samples", PeerReview{DiagramActivityID: "design", Samples: []SampleDiagram{
-			{"one", hotel()},
-			{"one", Diagram{}},
-			{"", changedHotel(func(d *Diagram) { d.Tables[0].Columns = append(d.Tables[0].Columns, Column{Name: "guest_id"}) })},
-			{"four", changedHotel(func(d *Diagram) { d.Tables[2].Columns = nil })},
-		}}, []Problem{
+		{"samples", PeerReview{
+			DiagramActivityID: "design",
+			Samples: []SampleDiagram{
+				{"one", hotel()},
+				{"one", Diagram{}},
+				{"", changedHotel(func(d *Diagram) { d.Tables[0].Columns = append(d.Tables[0].Columns, Column{Name: "guest_id"}) })},
+				{"four", changedHotel(func(d *Diagram) { d.Tables[2].Columns = nil })},
+			},
+		}, []Problem{
 			{"samples[1].id", Repeated}, {"samples[1].diagram.tables", TooFew},
 			{"samples[2].id", Missing}, {"samples[2].diagram.tables[0].columns[2].name", Repeated},
 		}},

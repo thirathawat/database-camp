@@ -19,12 +19,15 @@ func sampleExercises() []course.Exercise {
 		course.Grouping{Groups: []course.Group{{Name: "Entity", Items: []string{"Guest"}}, {Name: "Relationship", Items: []string{"Books"}}}},
 		course.FunctionalDependencies{
 			Dependencies: []course.Dependency{{Determinants: []course.Term{{Text: "guest_id", Given: true}, {Text: "stay_date"}}, Dependent: course.Term{Text: "room_id"}}},
-			Decoys:       []string{"first_name"}, ShowsGaps: true,
+			Decoys:       []string{"first_name"},
+			ShowsGaps:    true,
 		},
 		course.DiagramDesign{
-			Solution:    course.Diagram{Tables: []course.Table{guest, stay}, Relationships: []course.Relationship{{From: "guest", To: "stay", Cardinality: course.OneToMany}}},
-			Given:       course.Diagram{Tables: []course.Table{{Name: "guest", Columns: []course.Column{{Name: "guest_id"}}}}},
-			DecoyTables: []string{"invoice"}, DecoyColumns: []string{"phone"}, ShowsGaps: true,
+			Solution:     course.Diagram{Tables: []course.Table{guest, stay}, Relationships: []course.Relationship{{From: "guest", To: "stay", Cardinality: course.OneToMany}}},
+			Given:        course.Diagram{Tables: []course.Table{{Name: "guest", Columns: []course.Column{{Name: "guest_id"}}}}},
+			DecoyTables:  []string{"invoice"},
+			DecoyColumns: []string{"phone"},
+			ShowsGaps:    true,
 		},
 		course.PeerReview{DiagramActivityID: "draw", Samples: []course.SampleDiagram{{ID: "without-keys"}}},
 	}

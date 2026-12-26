@@ -18,7 +18,10 @@ func (d *Database) Library() course.Library {
 	return course.Library{
 		Topics:  contentStore[course.Topic]{collection: d.database.Collection(topicsCollection)},
 		Lessons: d.Lessons(),
-		Exams:   contentStore[course.Exam]{collection: d.database.Collection(examsCollection), errDuplicate: course.ErrOtherExamPublished},
+		Exams: contentStore[course.Exam]{
+			collection:   d.database.Collection(examsCollection),
+			errDuplicate: course.ErrOtherExamPublished,
+		},
 	}
 }
 
@@ -29,13 +32,19 @@ type LessonStore struct {
 
 // Lessons returns the storage of lessons.
 func (d *Database) Lessons() LessonStore {
-	return LessonStore{contentStore[course.Lesson]{collection: d.database.Collection(lessonsCollection), errDuplicate: course.ErrActivityIDTaken}}
+	return LessonStore{contentStore[course.Lesson]{
+		collection:   d.database.Collection(lessonsCollection),
+		errDuplicate: course.ErrActivityIDTaken,
+	}}
 }
 
 // FindPublishedByActivity returns the published lesson that has the activity, or
 // course.ErrNotFound.
 func (s LessonStore) FindPublishedByActivity(ctx context.Context, activityID string) (course.Document[course.Lesson], error) {
-	return s.findOne(ctx, bson.D{{Key: "content.activities.id", Value: activityID}, {Key: "published", Value: true}})
+	return s.findOne(ctx, bson.D{
+		{Key: "content.activities.id", Value: activityID},
+		{Key: "published", Value: true},
+	})
 }
 
 // contentStore is the course.Store of one collection.
@@ -62,7 +71,11 @@ func newContentRecord[T coursejson.Content](document course.Document[T]) (conten
 		return contentRecord{}, err
 	}
 	return contentRecord{
-		ID: document.ID, Published: document.Published, WasPublished: document.WasPublished, Revision: document.Revision, Content: content,
+		ID:           document.ID,
+		Published:    document.Published,
+		WasPublished: document.WasPublished,
+		Revision:     document.Revision,
+		Content:      content,
 	}, nil
 }
 
@@ -72,7 +85,11 @@ func readDocument[T coursejson.Content](record contentRecord) (course.Document[T
 		return course.Document[T]{}, fmt.Errorf("read %s: %w", record.ID, err)
 	}
 	return course.Document[T]{
-		ID: record.ID, Content: content, Published: record.Published, WasPublished: record.WasPublished, Revision: record.Revision,
+		ID:           record.ID,
+		Content:      content,
+		Published:    record.Published,
+		WasPublished: record.WasPublished,
+		Revision:     record.Revision,
 	}, nil
 }
 
@@ -208,5 +225,8 @@ func byID(id string) bson.D {
 }
 
 func byRevision(id string, revision int) bson.D {
-	return bson.D{{Key: "_id", Value: id}, {Key: "revision", Value: revision}}
+	return bson.D{
+		{Key: "_id", Value: id},
+		{Key: "revision", Value: revision},
+	}
 }

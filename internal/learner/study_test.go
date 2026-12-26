@@ -43,12 +43,16 @@ func TestCoursePageOfANewLearner(t *testing.T) {
 
 	want := CoursePage{
 		Topics: []CourseTopic{
-			{ID: "design", Title: "Design", Summary: "About design",
+			{
+				ID:      "design",
+				Title:   "Design",
+				Summary: "About design",
 				Lessons: []LessonSummary{
 					{ID: "hotel", Title: "Designing a hotel", ActivityCount: 3, HasVideo: true},
 					{ID: "school", Title: "Designing a school", ActivityCount: 1},
 				},
-				Exam: &TopicExamStatus{ID: "design-exam"}},
+				Exam: &TopicExamStatus{ID: "design-exam"},
+			},
 			{ID: "keys", Title: "Keys", Summary: "About keys", Lessons: []LessonSummary{{ID: "table", Title: "Tables", ActivityCount: 1}}},
 		},
 		NextStep: NextStep{Kind: PlacementStep, ID: "placement", Title: "Where to begin"},
@@ -72,9 +76,15 @@ func TestCoursePageAfterThePlacementTest(t *testing.T) {
 func TestCoursePageShowsProgress(t *testing.T) {
 	f := newStudyFixture()
 	f.attempts = newMemoryAttempts(
-		Attempt{ID: "1", LearnerID: "mint", ExamID: "placement", Kind: course.PlacementTest, Result: course.ExamResult{Topics: []course.TopicResult{
-			{TopicID: "keys", Correct: 0, Total: 1}, {TopicID: "design", Correct: 1, Total: 1},
-		}}},
+		Attempt{
+			ID:        "1",
+			LearnerID: "mint",
+			ExamID:    "placement",
+			Kind:      course.PlacementTest,
+			Result: course.ExamResult{Topics: []course.TopicResult{
+				{TopicID: "keys", Correct: 0, Total: 1}, {TopicID: "design", Correct: 1, Total: 1},
+			}},
+		},
 		Attempt{ID: "2", LearnerID: "mint", ExamID: "design-exam", Kind: course.TopicExam, IsPassed: true},
 		Attempt{ID: "3", LearnerID: "fah", ExamID: "final", Kind: course.FinalExam, IsPassed: true},
 	)
@@ -193,14 +203,26 @@ func TestLesson(t *testing.T) {
 	}
 
 	want := LessonPage{
-		ID: "hotel", TopicID: "design", TopicTitle: "Design", Title: "Designing a hotel",
-		Text: "A hotel has guests.", VideoURL: "https://example.com/hotel",
+		ID:         "hotel",
+		TopicID:    "design",
+		TopicTitle: "Design",
+		Title:      "Designing a hotel",
+		Text:       "A hotel has guests.",
+		VideoURL:   "https://example.com/hotel",
 		Activities: []LessonActivity{
-			{ID: "choice", Title: "Choice", Story: "A small hotel.", Prompt: "What fits?", Points: 10, Exercise: choice().View(), Hints: []LessonHint{
-				{ID: "choice-1", Cost: 0, Text: "Look for a noun."},
-				{ID: "choice-2", Cost: 20},
-				{ID: "choice-3", Cost: 5},
-			}},
+			{
+				ID:       "choice",
+				Title:    "Choice",
+				Story:    "A small hotel.",
+				Prompt:   "What fits?",
+				Points:   10,
+				Exercise: choice().View(),
+				Hints: []LessonHint{
+					{ID: "choice-1", Cost: 0, Text: "Look for a noun."},
+					{ID: "choice-2", Cost: 20},
+					{ID: "choice-3", Cost: 5},
+				},
+			},
 			{ID: "draw", Title: "Draw", Prompt: "Draw it.", Points: 30, IsCompleted: true, Exercise: course.DiagramDesign{Solution: hotel()}.View()},
 			{ID: "review", Title: "Review", Prompt: "Find the flaws.", Points: 15, Exercise: course.PeerReviewView{DiagramActivityID: "draw"}},
 		},

@@ -27,7 +27,10 @@ type relationshipJSON struct {
 func newDiagramJSON(diagram course.Diagram) diagramJSON {
 	return diagramJSON{
 		Tables: convertAll(diagram.Tables, func(table course.Table) tableJSON {
-			return tableJSON{Name: table.Name, Columns: convertAll(table.Columns, func(column course.Column) columnJSON { return columnJSON(column) })}
+			return tableJSON{
+				Name:    table.Name,
+				Columns: convertAll(table.Columns, func(column course.Column) columnJSON { return columnJSON(column) }),
+			}
 		}),
 		Relationships: convertAll(diagram.Relationships, func(r course.Relationship) relationshipJSON { return relationshipJSON(r) }),
 	}
@@ -36,7 +39,10 @@ func newDiagramJSON(diagram course.Diagram) diagramJSON {
 func (d diagramJSON) diagram() course.Diagram {
 	return course.Diagram{
 		Tables: convertAll(d.Tables, func(table tableJSON) course.Table {
-			return course.Table{Name: table.Name, Columns: convertAll(table.Columns, func(column columnJSON) course.Column { return course.Column(column) })}
+			return course.Table{
+				Name:    table.Name,
+				Columns: convertAll(table.Columns, func(column columnJSON) course.Column { return course.Column(column) }),
+			}
 		}),
 		Relationships: convertAll(d.Relationships, func(r relationshipJSON) course.Relationship { return course.Relationship(r) }),
 	}

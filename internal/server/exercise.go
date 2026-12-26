@@ -68,7 +68,10 @@ func (e exerciseJSON) MarshalJSON() ([]byte, error) {
 			WordBank     []string         `json:"wordBank"`
 			ShowsGaps    bool             `json:"showsGaps"`
 		}{coursejson.FunctionalDependenciesKind, convertAll(view.Dependencies, func(d course.DependencyView) dependencyJSON {
-			return dependencyJSON{Determinants: textList(d.Determinants), Dependent: d.Dependent}
+			return dependencyJSON{
+				Determinants: textList(d.Determinants),
+				Dependent:    d.Dependent,
+			}
 		}), textList(view.WordBank), view.ShowsGaps})
 	case course.DiagramDesignView:
 		return json.Marshal(struct {

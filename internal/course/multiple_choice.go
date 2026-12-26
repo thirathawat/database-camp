@@ -81,10 +81,16 @@ func (m MultipleChoice) Grade(answer Answer) (bool, error) {
 func (m MultipleChoice) View() View {
 	options := make([]OptionView, len(m.Options))
 	for i, option := range m.Options {
-		options[i] = OptionView{ID: option.ID, Text: option.Text}
+		options[i] = OptionView{
+			ID:   option.ID,
+			Text: option.Text,
+		}
 	}
 	slices.SortFunc(options, func(a, b OptionView) int { return cmp.Compare(a.Text, b.Text) })
-	return MultipleChoiceView{Options: options, ChoosesSeveral: len(m.correctIDs()) > 1}
+	return MultipleChoiceView{
+		Options:        options,
+		ChoosesSeveral: len(m.correctIDs()) > 1,
+	}
 }
 
 func (m MultipleChoice) correctIDs() []string {

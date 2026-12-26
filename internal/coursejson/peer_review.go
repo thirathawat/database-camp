@@ -18,7 +18,10 @@ func newPeerReviewJSON(exercise course.PeerReview) peerReviewJSON {
 		Kind:              PeerReviewKind,
 		DiagramActivityID: exercise.DiagramActivityID,
 		Samples: convertAll(exercise.Samples, func(sample course.SampleDiagram) sampleJSON {
-			return sampleJSON{ID: sample.ID, Diagram: newDiagramJSON(sample.Diagram)}
+			return sampleJSON{
+				ID:      sample.ID,
+				Diagram: newDiagramJSON(sample.Diagram),
+			}
 		}),
 	}
 }
@@ -27,7 +30,10 @@ func (p peerReviewJSON) exercise() course.Exercise {
 	return course.PeerReview{
 		DiagramActivityID: p.DiagramActivityID,
 		Samples: convertAll(p.Samples, func(sample sampleJSON) course.SampleDiagram {
-			return course.SampleDiagram{ID: sample.ID, Diagram: sample.Diagram.diagram()}
+			return course.SampleDiagram{
+				ID:      sample.ID,
+				Diagram: sample.Diagram.diagram(),
+			}
 		}),
 	}
 }

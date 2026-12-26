@@ -48,17 +48,32 @@ func TestSubmitSavesTheResult(t *testing.T) {
 	}
 	want := AttemptResult{
 		AttemptSummary: AttemptSummary{
-			ID: "1", ExamID: "design-exam", Kind: course.TopicExam, Title: "Designer exam",
-			SubmittedAt: startTime.Add(time.Minute), CorrectCount: 1, QuestionCount: 2, IsPassed: &isPassed,
+			ID:            "1",
+			ExamID:        "design-exam",
+			Kind:          course.TopicExam,
+			Title:         "Designer exam",
+			SubmittedAt:   startTime.Add(time.Minute),
+			CorrectCount:  1,
+			QuestionCount: 2,
+			IsPassed:      &isPassed,
 		},
-		TopicID: "design", BadgeName: "Designer", Questions: questions,
+		TopicID:   "design",
+		BadgeName: "Designer",
+		Questions: questions,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("Submit = %+v, want %+v", got, want)
 	}
 	wantSaved := Attempt{
-		ID: "1", LearnerID: "mint", ExamID: "design-exam", Kind: course.TopicExam, TopicID: "design", Title: "Designer exam",
-		Result: course.ExamResult{Questions: questions}, IsPassed: true, SubmittedAt: startTime.Add(time.Minute),
+		ID:          "1",
+		LearnerID:   "mint",
+		ExamID:      "design-exam",
+		Kind:        course.TopicExam,
+		TopicID:     "design",
+		Title:       "Designer exam",
+		Result:      course.ExamResult{Questions: questions},
+		IsPassed:    true,
+		SubmittedAt: startTime.Add(time.Minute),
 	}
 	if saved := f.attempts.attempts["1"]; !reflect.DeepEqual(saved, wantSaved) {
 		t.Errorf("saved = %+v, want %+v", saved, wantSaved)

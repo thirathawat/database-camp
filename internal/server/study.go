@@ -55,9 +55,12 @@ func newCourseJSON(page learner.CoursePage) courseJSON {
 	return courseJSON{
 		Topics: convertAll(page.Topics, func(topic learner.CourseTopic) courseTopicJSON {
 			return courseTopicJSON{
-				ID: topic.ID, Title: topic.Title, Summary: topic.Summary, IsRecommended: topic.IsRecommended,
-				Lessons: convertAll(topic.Lessons, func(l learner.LessonSummary) lessonSummaryJSON { return lessonSummaryJSON(l) }),
-				Exam:    (*topicExamStatusJSON)(topic.Exam),
+				ID:            topic.ID,
+				Title:         topic.Title,
+				Summary:       topic.Summary,
+				IsRecommended: topic.IsRecommended,
+				Lessons:       convertAll(topic.Lessons, func(l learner.LessonSummary) lessonSummaryJSON { return lessonSummaryJSON(l) }),
+				Exam:          (*topicExamStatusJSON)(topic.Exam),
 			}
 		}),
 		NextStep: nextStepJSON(page.NextStep),
@@ -94,12 +97,22 @@ type hintJSON struct {
 
 func newLessonJSON(page learner.LessonPage) lessonJSON {
 	return lessonJSON{
-		ID: page.ID, TopicID: page.TopicID, TopicTitle: page.TopicTitle, Title: page.Title, Text: page.Text, VideoURL: page.VideoURL,
+		ID:         page.ID,
+		TopicID:    page.TopicID,
+		TopicTitle: page.TopicTitle,
+		Title:      page.Title,
+		Text:       page.Text,
+		VideoURL:   page.VideoURL,
 		Activities: convertAll(page.Activities, func(activity learner.LessonActivity) activityJSON {
 			return activityJSON{
-				ID: activity.ID, Title: activity.Title, Story: activity.Story, Prompt: activity.Prompt, Points: activity.Points,
-				IsCompleted: activity.IsCompleted, Exercise: newExerciseJSON(activity.Exercise),
-				Hints: convertAll(activity.Hints, func(h learner.LessonHint) hintJSON { return hintJSON(h) }),
+				ID:          activity.ID,
+				Title:       activity.Title,
+				Story:       activity.Story,
+				Prompt:      activity.Prompt,
+				Points:      activity.Points,
+				IsCompleted: activity.IsCompleted,
+				Exercise:    newExerciseJSON(activity.Exercise),
+				Hints:       convertAll(activity.Hints, func(h learner.LessonHint) hintJSON { return hintJSON(h) }),
 			}
 		}),
 	}
@@ -170,7 +183,9 @@ func addStudyRoutes(mux *http.ServeMux, sessions sessions, study study) {
 			return fmt.Errorf("%w: no answer", errBadRequest)
 		}
 		result, err := study.Answer(r.Context(), viewer, learner.ActivityAnswer{
-			ActivityID: r.PathValue("id"), Answer: body.Answer.Answer, ReviewedID: body.Answer.SubmissionID,
+			ActivityID: r.PathValue("id"),
+			Answer:     body.Answer.Answer,
+			ReviewedID: body.Answer.SubmissionID,
 		})
 		if err != nil {
 			return err
@@ -182,7 +197,11 @@ func addStudyRoutes(mux *http.ServeMux, sessions sessions, study study) {
 		if err != nil {
 			return err
 		}
-		hint, err := study.OpenHint(r.Context(), viewer, learner.HintRequest{ActivityID: r.PathValue("id"), HintID: r.PathValue("hintId"), Cost: body.Cost})
+		hint, err := study.OpenHint(r.Context(), viewer, learner.HintRequest{
+			ActivityID: r.PathValue("id"),
+			HintID:     r.PathValue("hintId"),
+			Cost:       body.Cost,
+		})
 		if err != nil {
 			return err
 		}
@@ -193,6 +212,9 @@ func addStudyRoutes(mux *http.ServeMux, sessions sessions, study study) {
 		if err != nil {
 			return err
 		}
-		return writeJSON(w, http.StatusOK, submissionJSON{ID: picked.ID, Diagram: diagramJSON(picked.Diagram)})
+		return writeJSON(w, http.StatusOK, submissionJSON{
+			ID:      picked.ID,
+			Diagram: diagramJSON(picked.Diagram),
+		})
 	}))
 }

@@ -17,9 +17,17 @@ import (
 
 func mint() learner.Learner {
 	return learner.Learner{
-		ID: "mint", Name: "มิ้นท์", Email: "mint@example.com", PasswordHash: []byte("hash"), PasswordVersion: 2, Role: learner.RoleLearner, Points: 30,
-		CompletedActivityIDs: []string{"one"}, OpenedHints: []learner.HintKey{{ActivityID: "one", HintID: "h1"}}, LastLessonID: "hotel",
-		CreatedAt: time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC),
+		ID:                   "mint",
+		Name:                 "มิ้นท์",
+		Email:                "mint@example.com",
+		PasswordHash:         []byte("hash"),
+		PasswordVersion:      2,
+		Role:                 learner.RoleLearner,
+		Points:               30,
+		CompletedActivityIDs: []string{"one"},
+		OpenedHints:          []learner.HintKey{{ActivityID: "one", HintID: "h1"}},
+		LastLessonID:         "hotel",
+		CreatedAt:            time.Date(2026, 12, 1, 3, 0, 0, 0, time.UTC),
 	}
 }
 
@@ -152,7 +160,10 @@ func TestLearnerStoreRefusesAResetThatDoesNotWork(t *testing.T) {
 	expired := useReset("second")
 	expired.At = resetExpiry
 	for name, change := range map[string]learner.PasswordChange{
-		"unknown": useReset("another"), "replaced": useReset("first"), "expired": expired, "empty": useReset(""),
+		"unknown":  useReset("another"),
+		"replaced": useReset("first"),
+		"expired":  expired,
+		"empty":    useReset(""),
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -200,8 +211,11 @@ func TestDocumentsWithoutAPasswordVersion(t *testing.T) {
 		}
 	}
 	insert(learnersCollection, bson.D{
-		{Key: "_id", Value: "mint"}, {Key: "name", Value: "Mint"}, {Key: "email", Value: "mint@example.com"},
-		{Key: "passwordHash", Value: []byte("hash")}, {Key: "role", Value: learner.RoleLearner},
+		{Key: "_id", Value: "mint"},
+		{Key: "name", Value: "Mint"},
+		{Key: "email", Value: "mint@example.com"},
+		{Key: "passwordHash", Value: []byte("hash")},
+		{Key: "role", Value: learner.RoleLearner},
 	})
 	insert(sessionsCollection, bson.D{{Key: "_id", Value: sessionHash}, {Key: "learnerId", Value: "mint"}, {Key: "expiresAt", Value: expiresAt}})
 	store := database.Learners()

@@ -52,18 +52,21 @@ func (s *stubStudy) OpenHint(_ context.Context, _ learner.Learner, request learn
 }
 
 func (s *stubStudy) PickDiagramToReview(_ context.Context, _ learner.Learner, id string) (learner.DiagramForReview, error) {
-	return learner.DiagramForReview{ID: "submission-1", Diagram: course.Diagram{
-		Tables: []course.Table{
-			{Name: "guest", Columns: []course.Column{{Name: "guest_id"}, {Name: "first_name"}}},
-			{Name: "stay", Columns: []course.Column{{Name: "stay_id", IsPrimaryKey: true}, {Name: "guest_id", IsForeignKey: true}}},
-			{Name: "room", Columns: []course.Column{{Name: "room_id", IsPrimaryKey: true}}},
+	return learner.DiagramForReview{
+		ID: "submission-1",
+		Diagram: course.Diagram{
+			Tables: []course.Table{
+				{Name: "guest", Columns: []course.Column{{Name: "guest_id"}, {Name: "first_name"}}},
+				{Name: "stay", Columns: []course.Column{{Name: "stay_id", IsPrimaryKey: true}, {Name: "guest_id", IsForeignKey: true}}},
+				{Name: "room", Columns: []course.Column{{Name: "room_id", IsPrimaryKey: true}}},
+			},
+			Relationships: []course.Relationship{
+				{From: "guest", To: "stay", Cardinality: course.OneToMany},
+				{From: "guest", To: "room", Cardinality: course.ManyToMany},
+				{From: "stay", To: "room", Cardinality: course.OneToOne},
+			},
 		},
-		Relationships: []course.Relationship{
-			{From: "guest", To: "stay", Cardinality: course.OneToMany},
-			{From: "guest", To: "room", Cardinality: course.ManyToMany},
-			{From: "stay", To: "room", Cardinality: course.OneToOne},
-		},
-	}}, s.record(id)
+	}, s.record(id)
 }
 
 type stubExams struct {
@@ -87,7 +90,12 @@ func (s *stubExams) ReadOverview(_ context.Context, viewer learner.Learner) (lea
 func (s *stubExams) ReadExam(_ context.Context, _ learner.Learner, id string) (learner.OpenExam, error) {
 	exercises := sampleExercises()
 	return learner.OpenExam{
-		ID: "design-exam", Kind: course.TopicExam, Title: "Design exam", Instruction: "Answer *every* question.", BadgeName: "Designer", Revision: 3,
+		ID:          "design-exam",
+		Kind:        course.TopicExam,
+		Title:       "Design exam",
+		Instruction: "Answer *every* question.",
+		BadgeName:   "Designer",
+		Revision:    3,
 		Questions: []learner.OpenQuestion{
 			{ID: "entity", Prompt: "Which one is an entity?", Exercise: exercises[0].View()},
 			{ID: "terms", Story: "A hotel.", Prompt: "Pair the words.", Exercise: exercises[1].View()},
@@ -107,10 +115,17 @@ func topicAttempt() learner.AttemptResult {
 	isPassed := true
 	return learner.AttemptResult{
 		AttemptSummary: learner.AttemptSummary{
-			ID: "attempt-1", ExamID: "design-exam", Kind: course.TopicExam, Title: "Design exam",
-			SubmittedAt: time.Date(2026, 12, 26, 3, 0, 0, 0, time.UTC), CorrectCount: 1, QuestionCount: 2, IsPassed: &isPassed,
+			ID:            "attempt-1",
+			ExamID:        "design-exam",
+			Kind:          course.TopicExam,
+			Title:         "Design exam",
+			SubmittedAt:   time.Date(2026, 12, 26, 3, 0, 0, 0, time.UTC),
+			CorrectCount:  1,
+			QuestionCount: 2,
+			IsPassed:      &isPassed,
 		},
-		TopicID: "design", BadgeName: "Designer",
+		TopicID:   "design",
+		BadgeName: "Designer",
 		Questions: []course.QuestionResult{
 			{ID: "entity", Prompt: "Which one is an entity?", IsCorrect: true}, {ID: "terms", Story: "A hotel.", Prompt: "Pair the words."},
 		},
@@ -120,8 +135,12 @@ func topicAttempt() learner.AttemptResult {
 func placementAttempt() learner.AttemptResult {
 	return learner.AttemptResult{
 		AttemptSummary: learner.AttemptSummary{
-			ID: "attempt-2", ExamID: "placement", Kind: course.PlacementTest, Title: "Where to begin",
-			SubmittedAt: time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC), QuestionCount: 1,
+			ID:            "attempt-2",
+			ExamID:        "placement",
+			Kind:          course.PlacementTest,
+			Title:         "Where to begin",
+			SubmittedAt:   time.Date(2026, 12, 25, 3, 0, 0, 0, time.UTC),
+			QuestionCount: 1,
 		},
 		Questions:         []course.QuestionResult{{ID: "q1", Prompt: "What is a table?"}},
 		RecommendedTopics: []learner.TopicRef{{ID: "design", Title: "Design"}},
@@ -180,9 +199,12 @@ func TestCourse(t *testing.T) {
 		"responses/course": {
 			Topics: []learner.CourseTopic{
 				{
-					ID: "design", Title: "Design", Summary: "From needs to tables", IsRecommended: true,
-					Lessons: []learner.LessonSummary{hotel, {ID: "school", Title: "Designing a school", ActivityCount: 1}},
-					Exam:    &learner.TopicExamStatus{ID: "design-exam"},
+					ID:            "design",
+					Title:         "Design",
+					Summary:       "From needs to tables",
+					IsRecommended: true,
+					Lessons:       []learner.LessonSummary{hotel, {ID: "school", Title: "Designing a school", ActivityCount: 1}},
+					Exam:          &learner.TopicExamStatus{ID: "design-exam"},
 				},
 				{ID: "keys", Title: "Keys"},
 			},
@@ -190,8 +212,11 @@ func TestCourse(t *testing.T) {
 		},
 		"responses/course-new": {
 			Topics: []learner.CourseTopic{{
-				ID: "design", Title: "Design", Summary: "From needs to tables",
-				Lessons: []learner.LessonSummary{fresh}, Exam: &learner.TopicExamStatus{ID: "design-exam"},
+				ID:      "design",
+				Title:   "Design",
+				Summary: "From needs to tables",
+				Lessons: []learner.LessonSummary{fresh},
+				Exam:    &learner.TopicExamStatus{ID: "design-exam"},
 			}},
 			NextStep: learner.NextStep{Kind: learner.PlacementStep, ID: "placement", Title: "Where to begin"},
 		},
@@ -208,14 +233,24 @@ func TestCourse(t *testing.T) {
 
 func sampleLesson() learner.LessonPage {
 	page := learner.LessonPage{
-		ID: "hotel", TopicID: "design", TopicTitle: "Design", Title: "Designing a hotel", Text: "A **hotel** has guests.", VideoURL: "https://example.com/hotel",
+		ID:         "hotel",
+		TopicID:    "design",
+		TopicTitle: "Design",
+		Title:      "Designing a hotel",
+		Text:       "A **hotel** has guests.",
+		VideoURL:   "https://example.com/hotel",
 	}
 	exercises := sampleExercises()
 	for i, name := range [][2]string{
 		{"choice", "Choice"}, {"match", "Match"}, {"blanks", "Blanks"}, {"sort", "Sort"}, {"depend", "Depend"}, {"draw", "Draw"}, {"review", "Review"},
 	} {
 		page.Activities = append(page.Activities, learner.LessonActivity{
-			ID: name[0], Title: name[1], Prompt: "What fits?", Points: 10, IsCompleted: i < 2, Exercise: exercises[i].View(),
+			ID:          name[0],
+			Title:       name[1],
+			Prompt:      "What fits?",
+			Points:      10,
+			IsCompleted: i < 2,
+			Exercise:    exercises[i].View(),
 		})
 	}
 	page.Activities[0].Story = "A small hotel by the sea."
@@ -242,7 +277,9 @@ func TestAnswerActivity(t *testing.T) {
 		server := New(Config{Accounts: newStubAccounts(), Study: study})
 		checkSample(t, server, "POST", "/api/activities/review/answers", "requests/answer-peer-review", 200, sample)
 		checkRequest(t, study.recorder, learner.ActivityAnswer{
-			ActivityID: "review", Answer: everyFlaw(), ReviewedID: "submission-1",
+			ActivityID: "review",
+			Answer:     everyFlaw(),
+			ReviewedID: "submission-1",
 		})
 	}
 }
@@ -276,7 +313,10 @@ func TestExams(t *testing.T) {
 	checkRequest(t, exams.recorder, "design-exam")
 	checkSample(t, server, "PUT", "/api/exams/design-exam/attempts/attempt-1", "requests/submit-attempt", 200, "responses/attempt")
 	checkRequest(t, exams.recorder, learner.ExamAnswers{
-		AttemptID: "attempt-1", ExamID: "design-exam", Revision: 3, Answers: map[string]course.Answer{"entity": course.ChosenOptions{"a"}},
+		AttemptID: "attempt-1",
+		ExamID:    "design-exam",
+		Revision:  3,
+		Answers:   map[string]course.Answer{"entity": course.ChosenOptions{"a"}},
 	})
 	exams.attempt = placementAttempt()
 	checkSample(t, server, "GET", "/api/attempts/attempt-2", "", 200, "responses/attempt-placement")
@@ -312,9 +352,13 @@ func TestStanding(t *testing.T) {
 
 	standing := &stubStanding{
 		profile: learner.Profile{
-			ID: "learner-1", Name: "Mint", Points: 30, Rank: 1, JoinedAt: joined,
-			Badges: []learner.EarnedBadge{{ExamID: "design-exam", Name: "Designer"}},
-			Topics: []learner.TopicProgress{{ID: "design", Title: "Design", CompletedCount: 2, ActivityCount: 8}},
+			ID:       "learner-1",
+			Name:     "Mint",
+			Points:   30,
+			Rank:     1,
+			JoinedAt: joined,
+			Badges:   []learner.EarnedBadge{{ExamID: "design-exam", Name: "Designer"}},
+			Topics:   []learner.TopicProgress{{ID: "design", Title: "Design", CompletedCount: 2, ActivityCount: 8}},
 		},
 		leaderboard: learner.Leaderboard{Learners: learners, Viewer: &mint},
 	}
@@ -361,7 +405,10 @@ func TestLearnerRefusals(t *testing.T) {
 			accounts := newStubAccounts()
 			accounts.err = tt.err
 			server := New(Config{
-				Accounts: accounts, Study: &stubStudy{recorder: refusing}, Exams: &stubExams{recorder: refusing}, Standing: &stubStanding{recorder: refusing},
+				Accounts: accounts,
+				Study:    &stubStudy{recorder: refusing},
+				Exams:    &stubExams{recorder: refusing},
+				Standing: &stubStanding{recorder: refusing},
 			})
 			for _, request := range [][3]string{
 				{"PATCH", "/api/me", "rename"}, {"PUT", "/api/me/lesson", "remember-lesson"}, {"GET", "/api/course", ""}, {"GET", "/api/lessons/a", ""},

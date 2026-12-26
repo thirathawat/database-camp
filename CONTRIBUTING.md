@@ -40,5 +40,6 @@ Two TypeScript versions are installed on purpose. `tsc` is TypeScript 7, from th
 
 - Read [Architecture](docs/architecture.md) for where code belongs, and [Design](docs/design.md) before changing the interface.
 - Cover a changed behavior with a test that fails without the change.
+- In Go, put each field of a keyed literal or `bson.D` on its own line when there are two or more; `gofmt` accepts both forms. A literal in the condition of an `if`, in a function written on one line or in a test may stay on one line. A `{Key: …, Value: …}` pair of BSON counts as one field.
 - When the JSON between client and server changes, change both sides together with the samples in `internal/server/testdata`.
 - Update the document that owns a fact when the fact changes, instead of repeating it elsewhere.

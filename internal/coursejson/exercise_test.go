@@ -28,29 +28,41 @@ func exampleLesson() course.Lesson {
 		{"sort", "Sort", "", course.Grouping{Groups: []course.Group{{Name: "Entity", Items: []string{"Guest"}}, {Name: "Relationship", Items: []string{"Books"}}}}},
 		{"depend", "Depend", "", course.FunctionalDependencies{
 			Dependencies: []course.Dependency{{Determinants: []course.Term{{Text: "guest_id", Given: true}, {Text: "stay_date"}}, Dependent: course.Term{Text: "room_id"}}},
-			Decoys:       []string{"first_name"}, ShowsGaps: true,
+			Decoys:       []string{"first_name"},
+			ShowsGaps:    true,
 		}},
 		{"draw", "Draw", "", course.DiagramDesign{
 			Solution: course.Diagram{
 				Tables:        []course.Table{{Name: "guest", Columns: []course.Column{column("guest_id", "primary"), column("first_name")}}, stay},
 				Relationships: []course.Relationship{{From: "guest", To: "stay", Cardinality: course.OneToMany}},
 			},
-			Given:       course.Diagram{Tables: []course.Table{{Name: "guest", Columns: []course.Column{column("guest_id")}}}, Relationships: []course.Relationship{}},
-			DecoyTables: []string{"invoice"}, DecoyColumns: []string{"phone"}, ShowsGaps: true,
+			Given:        course.Diagram{Tables: []course.Table{{Name: "guest", Columns: []course.Column{column("guest_id")}}}, Relationships: []course.Relationship{}},
+			DecoyTables:  []string{"invoice"},
+			DecoyColumns: []string{"phone"},
+			ShowsGaps:    true,
 		}},
-		{"review", "Review", "", course.PeerReview{DiagramActivityID: "draw", Samples: []course.SampleDiagram{{
-			ID: "without-keys",
-			Diagram: course.Diagram{
-				Tables:        []course.Table{{Name: "guest", Columns: []course.Column{column("guest_id"), column("first_name")}}, stay},
-				Relationships: []course.Relationship{},
-			},
-		}}}},
+		{"review", "Review", "", course.PeerReview{
+			DiagramActivityID: "draw",
+			Samples: []course.SampleDiagram{{
+				ID: "without-keys",
+				Diagram: course.Diagram{
+					Tables:        []course.Table{{Name: "guest", Columns: []course.Column{column("guest_id"), column("first_name")}}, stay},
+					Relationships: []course.Relationship{},
+				},
+			}},
+		}},
 	}
 
 	lesson := course.Lesson{TopicID: "design", Title: "Designing a hotel", Text: "A **hotel** has guests.", VideoURL: "https://example.com/hotel", Position: 1}
 	for _, e := range exercises {
 		lesson.Activities = append(lesson.Activities, course.Activity{
-			ID: e.id, Title: e.title, Story: e.story, Prompt: "What fits?", Points: 10, Exercise: e.exercise, Hints: []course.Hint{},
+			ID:       e.id,
+			Title:    e.title,
+			Story:    e.story,
+			Prompt:   "What fits?",
+			Points:   10,
+			Exercise: e.exercise,
+			Hints:    []course.Hint{},
 		})
 	}
 	lesson.Activities[0].Hints = []course.Hint{{ID: "choice-1", Text: "Look for a noun."}, {ID: "choice-2", Text: "A guest has a name.", Cost: 20}}

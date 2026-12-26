@@ -44,8 +44,15 @@ type GradedAttempt struct {
 // Graded returns a without its questions.
 func (a Attempt) Graded() GradedAttempt {
 	return GradedAttempt{
-		ID: a.ID, ExamID: a.ExamID, Kind: a.Kind, Title: a.Title, CorrectCount: a.Result.Correct(), QuestionCount: len(a.Result.Questions),
-		Topics: a.Result.Topics, IsPassed: a.IsPassed, SubmittedAt: a.SubmittedAt,
+		ID:            a.ID,
+		ExamID:        a.ExamID,
+		Kind:          a.Kind,
+		Title:         a.Title,
+		CorrectCount:  a.Result.Correct(),
+		QuestionCount: len(a.Result.Questions),
+		Topics:        a.Result.Topics,
+		IsPassed:      a.IsPassed,
+		SubmittedAt:   a.SubmittedAt,
 	}
 }
 
@@ -122,8 +129,13 @@ func (a GradedAttempt) recommends(topicID string) bool {
 
 func (a GradedAttempt) summary() AttemptSummary {
 	summary := AttemptSummary{
-		ID: a.ID, ExamID: a.ExamID, Kind: a.Kind, Title: a.Title, SubmittedAt: a.SubmittedAt,
-		CorrectCount: a.CorrectCount, QuestionCount: a.QuestionCount,
+		ID:            a.ID,
+		ExamID:        a.ExamID,
+		Kind:          a.Kind,
+		Title:         a.Title,
+		SubmittedAt:   a.SubmittedAt,
+		CorrectCount:  a.CorrectCount,
+		QuestionCount: a.QuestionCount,
 	}
 	if a.Kind != course.PlacementTest {
 		summary.IsPassed = &a.IsPassed

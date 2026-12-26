@@ -29,15 +29,23 @@ type questionJSON struct {
 
 func newExamJSON(exam course.Exam) examJSON {
 	return examJSON{
-		Kind: exam.Kind, TopicID: exam.TopicID, Title: exam.Title, Instruction: exam.Instruction, Badge: badgeJSON(exam.Badge),
-		Questions: convertAll(exam.Questions, newQuestionJSON),
+		Kind:        exam.Kind,
+		TopicID:     exam.TopicID,
+		Title:       exam.Title,
+		Instruction: exam.Instruction,
+		Badge:       badgeJSON(exam.Badge),
+		Questions:   convertAll(exam.Questions, newQuestionJSON),
 	}
 }
 
 func (e examJSON) exam() (course.Exam, error) {
 	exam := course.Exam{
-		Kind: e.Kind, TopicID: e.TopicID, Title: e.Title, Instruction: e.Instruction, Badge: course.Badge(e.Badge),
-		Questions: make([]course.Question, len(e.Questions)),
+		Kind:        e.Kind,
+		TopicID:     e.TopicID,
+		Title:       e.Title,
+		Instruction: e.Instruction,
+		Badge:       course.Badge(e.Badge),
+		Questions:   make([]course.Question, len(e.Questions)),
 	}
 	for i, form := range e.Questions {
 		question, err := form.question()
@@ -51,13 +59,21 @@ func (e examJSON) exam() (course.Exam, error) {
 
 func newQuestionJSON(question course.Question) questionJSON {
 	return questionJSON{
-		ID: question.ID, TopicID: question.TopicID, Story: question.Story, Prompt: question.Prompt,
+		ID:       question.ID,
+		TopicID:  question.TopicID,
+		Story:    question.Story,
+		Prompt:   question.Prompt,
 		Exercise: exerciseJSON{exercise: question.Exercise},
 	}
 }
 
 func (q questionJSON) question() (course.Question, error) {
-	question := course.Question{ID: q.ID, TopicID: q.TopicID, Story: q.Story, Prompt: q.Prompt}
+	question := course.Question{
+		ID:      q.ID,
+		TopicID: q.TopicID,
+		Story:   q.Story,
+		Prompt:  q.Prompt,
+	}
 	if q.Exercise.exercise == nil {
 		return question, nil
 	}

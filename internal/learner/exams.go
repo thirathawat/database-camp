@@ -54,7 +54,13 @@ type Exams struct {
 
 // NewExams returns the exams of the course in topics, lessons and exams.
 func NewExams(topics TopicLister, lessons LessonLister, exams ExamLister, attempts AttemptStore, now func() time.Time) *Exams {
-	return &Exams{topics: topics, lessons: lessons, exams: exams, attempts: attempts, now: now}
+	return &Exams{
+		topics:   topics,
+		lessons:  lessons,
+		exams:    exams,
+		attempts: attempts,
+		now:      now,
+	}
 }
 
 // ExamOverview is the exams of the course and the attempts of one learner.
@@ -124,8 +130,14 @@ func (e *Exams) ReadOverview(ctx context.Context, learner Learner) (ExamOverview
 	for _, exam := range visible.publishedExams() {
 		content := exam.Content
 		overview.Exams = append(overview.Exams, ExamStatus{
-			ID: exam.ID, Kind: content.Kind, TopicID: content.TopicID, Title: content.Title, BadgeName: content.Badge.Name,
-			QuestionCount: len(content.Questions), IsOpen: visible.isOpen(content.Kind, past), IsPassed: past.hasPassed(exam.ID),
+			ID:            exam.ID,
+			Kind:          content.Kind,
+			TopicID:       content.TopicID,
+			Title:         content.Title,
+			BadgeName:     content.Badge.Name,
+			QuestionCount: len(content.Questions),
+			IsOpen:        visible.isOpen(content.Kind, past),
+			IsPassed:      past.hasPassed(exam.ID),
 		})
 	}
 	slices.SortFunc(past, func(a, b GradedAttempt) int { return b.SubmittedAt.Compare(a.SubmittedAt) })
@@ -149,12 +161,19 @@ func (e *Exams) ReadExam(ctx context.Context, learner Learner, examID string) (O
 
 	content := exam.Content
 	open := OpenExam{
-		ID: exam.ID, Kind: content.Kind, Title: content.Title, Instruction: content.Instruction,
-		BadgeName: content.Badge.Name, Revision: exam.Revision,
+		ID:          exam.ID,
+		Kind:        content.Kind,
+		Title:       content.Title,
+		Instruction: content.Instruction,
+		BadgeName:   content.Badge.Name,
+		Revision:    exam.Revision,
 	}
 	for _, question := range content.Questions {
 		open.Questions = append(open.Questions, OpenQuestion{
-			ID: question.ID, Story: question.Story, Prompt: question.Prompt, Exercise: question.Exercise.View(),
+			ID:       question.ID,
+			Story:    question.Story,
+			Prompt:   question.Prompt,
+			Exercise: question.Exercise.View(),
 		})
 	}
 	return open, nil
@@ -231,8 +250,15 @@ func (e *Exams) record(ctx context.Context, learner Learner, visible syllabus, p
 	}
 
 	attempt := Attempt{
-		ID: answers.AttemptID, LearnerID: learner.ID, ExamID: exam.ID, Kind: content.Kind, TopicID: content.TopicID,
-		Title: content.Title, Result: result, IsPassed: content.Kind != course.PlacementTest && result.Passed(), SubmittedAt: now,
+		ID:          answers.AttemptID,
+		LearnerID:   learner.ID,
+		ExamID:      exam.ID,
+		Kind:        content.Kind,
+		TopicID:     content.TopicID,
+		Title:       content.Title,
+		Result:      result,
+		IsPassed:    content.Kind != course.PlacementTest && result.Passed(),
+		SubmittedAt: now,
 	}
 	err = e.attempts.Create(ctx, attempt)
 	if errors.Is(err, ErrAttemptIDTaken) || errors.Is(err, ErrPlacementTaken) {

@@ -34,7 +34,12 @@ func (r submissionRecord) submission() (learner.Submission, error) {
 	if err != nil {
 		return learner.Submission{}, fmt.Errorf("read submission %s: %w", r.ID, err)
 	}
-	return learner.Submission{ID: r.ID, ActivityID: r.ActivityID, LearnerID: r.LearnerID, Diagram: diagram}, nil
+	return learner.Submission{
+		ID:         r.ID,
+		ActivityID: r.ActivityID,
+		LearnerID:  r.LearnerID,
+		Diagram:    diagram,
+	}, nil
 }
 
 // Keep adds submission unless the learner has one for the activity.
@@ -43,7 +48,12 @@ func (s SubmissionStore) Keep(ctx context.Context, submission learner.Submission
 	if err != nil {
 		return err
 	}
-	record := submissionRecord{ID: submission.ID, ActivityID: submission.ActivityID, LearnerID: submission.LearnerID, Diagram: diagram}
+	record := submissionRecord{
+		ID:         submission.ID,
+		ActivityID: submission.ActivityID,
+		LearnerID:  submission.LearnerID,
+		Diagram:    diagram,
+	}
 	_, err = s.collection.InsertOne(ctx, record)
 	if mongo.IsDuplicateKeyError(err) && !isIDTaken(err) {
 		return nil
@@ -53,7 +63,10 @@ func (s SubmissionStore) Keep(ctx context.Context, submission learner.Submission
 
 // Has reports whether the learner has a submission for the activity.
 func (s SubmissionStore) Has(ctx context.Context, authorship learner.Authorship) (bool, error) {
-	count, err := s.collection.CountDocuments(ctx, bson.D{{Key: "activityId", Value: authorship.ActivityID}, {Key: "learnerId", Value: authorship.LearnerID}})
+	count, err := s.collection.CountDocuments(ctx, bson.D{
+		{Key: "activityId", Value: authorship.ActivityID},
+		{Key: "learnerId", Value: authorship.LearnerID},
+	})
 	return count > 0, err
 }
 
@@ -87,5 +100,8 @@ func (s SubmissionStore) FindRandomOfAnother(ctx context.Context, scope learner.
 }
 
 func ofAnother(scope learner.ReviewScope) bson.D {
-	return bson.D{{Key: "activityId", Value: scope.ActivityID}, {Key: "learnerId", Value: bson.D{{Key: "$ne", Value: scope.ReviewerID}}}}
+	return bson.D{
+		{Key: "activityId", Value: scope.ActivityID},
+		{Key: "learnerId", Value: bson.D{{Key: "$ne", Value: scope.ReviewerID}}},
+	}
 }

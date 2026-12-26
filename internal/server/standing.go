@@ -58,9 +58,13 @@ func addStandingRoutes(mux *http.ServeMux, sessions sessions, standing standing)
 			return err
 		}
 		return writeJSON(w, http.StatusOK, profileJSON{
-			ID: profile.ID, Name: profile.Name, Points: profile.Points, Rank: profile.Rank, JoinedAt: profile.JoinedAt,
-			Badges: convertAll(profile.Badges, func(b learner.EarnedBadge) badgeJSON { return badgeJSON(b) }),
-			Topics: convertAll(profile.Topics, func(t learner.TopicProgress) topicProgressJSON { return topicProgressJSON(t) }),
+			ID:       profile.ID,
+			Name:     profile.Name,
+			Points:   profile.Points,
+			Rank:     profile.Rank,
+			JoinedAt: profile.JoinedAt,
+			Badges:   convertAll(profile.Badges, func(b learner.EarnedBadge) badgeJSON { return badgeJSON(b) }),
+			Topics:   convertAll(profile.Topics, func(t learner.TopicProgress) topicProgressJSON { return topicProgressJSON(t) }),
 		})
 	}))
 	mux.Handle("GET /api/leaderboard", sessions.requireLearner(func(w http.ResponseWriter, r *http.Request, viewer learner.Learner) error {

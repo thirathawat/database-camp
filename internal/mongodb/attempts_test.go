@@ -16,7 +16,13 @@ import (
 
 func topicAttempt(id, learnerID string) learner.Attempt {
 	return learner.Attempt{
-		ID: id, LearnerID: learnerID, ExamID: "design-exam", Kind: course.TopicExam, TopicID: "design", Title: "ออกแบบ", IsPassed: true,
+		ID:        id,
+		LearnerID: learnerID,
+		ExamID:    "design-exam",
+		Kind:      course.TopicExam,
+		TopicID:   "design",
+		Title:     "ออกแบบ",
+		IsPassed:  true,
 		Result: course.ExamResult{
 			Questions: []course.QuestionResult{{ID: "one", Story: "$story", Prompt: "Which?", IsCorrect: true}, {ID: "two", Prompt: "Why?"}},
 			Topics:    []course.TopicResult{},
@@ -27,7 +33,11 @@ func topicAttempt(id, learnerID string) learner.Attempt {
 
 func placementAttempt(id, learnerID string) learner.Attempt {
 	return learner.Attempt{
-		ID: id, LearnerID: learnerID, ExamID: "placement", Kind: course.PlacementTest, Title: "Start",
+		ID:        id,
+		LearnerID: learnerID,
+		ExamID:    "placement",
+		Kind:      course.PlacementTest,
+		Title:     "Start",
 		Result: course.ExamResult{
 			Questions: []course.QuestionResult{{ID: "one", Prompt: "Which?"}},
 			Topics:    []course.TopicResult{{TopicID: "design", Correct: 1, Total: 4}},
@@ -70,8 +80,10 @@ func TestAttemptStoreListsOnlyWhatIsRead(t *testing.T) {
 	// A number where a text belongs cannot be decoded, so the list fails if it
 	// fetches any of these.
 	unlisted := bson.D{
-		{Key: "topicId", Value: 0}, {Key: "result.questions.$[].id", Value: 0},
-		{Key: "result.questions.$[].story", Value: 0}, {Key: "result.questions.$[].prompt", Value: 0},
+		{Key: "topicId", Value: 0},
+		{Key: "result.questions.$[].id", Value: 0},
+		{Key: "result.questions.$[].story", Value: 0},
+		{Key: "result.questions.$[].prompt", Value: 0},
 	}
 	if _, err := database.database.Collection(attemptsCollection).UpdateMany(t.Context(), bson.D{}, bson.D{{Key: "$set", Value: unlisted}}); err != nil {
 		t.Fatalf("UpdateMany() returned error: %v", err)

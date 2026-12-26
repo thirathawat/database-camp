@@ -71,9 +71,11 @@ type topicRefJSON struct {
 
 func newAttemptJSON(attempt learner.AttemptResult) attemptJSON {
 	return attemptJSON{
-		attemptSummaryJSON: attemptSummaryJSON(attempt.AttemptSummary), TopicID: attempt.TopicID, BadgeName: attempt.BadgeName,
-		Questions:         convertAll(attempt.Questions, func(q course.QuestionResult) questionResultJSON { return questionResultJSON(q) }),
-		RecommendedTopics: convertAll(attempt.RecommendedTopics, func(t learner.TopicRef) topicRefJSON { return topicRefJSON(t) }),
+		attemptSummaryJSON: attemptSummaryJSON(attempt.AttemptSummary),
+		TopicID:            attempt.TopicID,
+		BadgeName:          attempt.BadgeName,
+		Questions:          convertAll(attempt.Questions, func(q course.QuestionResult) questionResultJSON { return questionResultJSON(q) }),
+		RecommendedTopics:  convertAll(attempt.RecommendedTopics, func(t learner.TopicRef) topicRefJSON { return topicRefJSON(t) }),
 	}
 }
 
@@ -96,9 +98,19 @@ type questionJSON struct {
 
 func newExamJSON(exam learner.OpenExam) examJSON {
 	return examJSON{
-		ID: exam.ID, Kind: exam.Kind, Title: exam.Title, Instruction: exam.Instruction, BadgeName: exam.BadgeName, Revision: exam.Revision,
+		ID:          exam.ID,
+		Kind:        exam.Kind,
+		Title:       exam.Title,
+		Instruction: exam.Instruction,
+		BadgeName:   exam.BadgeName,
+		Revision:    exam.Revision,
 		Questions: convertAll(exam.Questions, func(q learner.OpenQuestion) questionJSON {
-			return questionJSON{ID: q.ID, Story: q.Story, Prompt: q.Prompt, Exercise: newExerciseJSON(q.Exercise)}
+			return questionJSON{
+				ID:       q.ID,
+				Story:    q.Story,
+				Prompt:   q.Prompt,
+				Exercise: newExerciseJSON(q.Exercise),
+			}
 		}),
 	}
 }
@@ -160,7 +172,10 @@ func addExamRoutes(mux *http.ServeMux, sessions sessions, exams exams) {
 			return err
 		}
 		attempt, err := exams.Submit(r.Context(), viewer, learner.ExamAnswers{
-			AttemptID: r.PathValue("attemptId"), ExamID: r.PathValue("id"), Revision: body.Revision, Answers: answers,
+			AttemptID: r.PathValue("attemptId"),
+			ExamID:    r.PathValue("id"),
+			Revision:  body.Revision,
+			Answers:   answers,
 		})
 		return writeAttempt(w, attempt, err)
 	}))

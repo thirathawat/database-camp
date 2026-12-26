@@ -29,21 +29,33 @@ type hintJSON struct {
 
 func newLessonJSON(lesson course.Lesson) lessonJSON {
 	return lessonJSON{
-		TopicID: lesson.TopicID, Title: lesson.Title, Text: lesson.Text, VideoURL: lesson.VideoURL, Position: lesson.Position,
+		TopicID:    lesson.TopicID,
+		Title:      lesson.Title,
+		Text:       lesson.Text,
+		VideoURL:   lesson.VideoURL,
+		Position:   lesson.Position,
 		Activities: convertAll(lesson.Activities, newActivityJSON),
 	}
 }
 
 func (l lessonJSON) lesson() course.Lesson {
 	return course.Lesson{
-		TopicID: l.TopicID, Title: l.Title, Text: l.Text, VideoURL: l.VideoURL, Position: l.Position,
+		TopicID:    l.TopicID,
+		Title:      l.Title,
+		Text:       l.Text,
+		VideoURL:   l.VideoURL,
+		Position:   l.Position,
 		Activities: convertAll(l.Activities, activityJSON.activity),
 	}
 }
 
 func newActivityJSON(activity course.Activity) activityJSON {
 	return activityJSON{
-		ID: activity.ID, Title: activity.Title, Story: activity.Story, Prompt: activity.Prompt, Points: activity.Points,
+		ID:       activity.ID,
+		Title:    activity.Title,
+		Story:    activity.Story,
+		Prompt:   activity.Prompt,
+		Points:   activity.Points,
 		Exercise: exerciseJSON{exercise: activity.Exercise},
 		Hints:    convertAll(activity.Hints, func(hint course.Hint) hintJSON { return hintJSON(hint) }),
 	}
@@ -51,7 +63,11 @@ func newActivityJSON(activity course.Activity) activityJSON {
 
 func (a activityJSON) activity() course.Activity {
 	return course.Activity{
-		ID: a.ID, Title: a.Title, Story: a.Story, Prompt: a.Prompt, Points: a.Points,
+		ID:       a.ID,
+		Title:    a.Title,
+		Story:    a.Story,
+		Prompt:   a.Prompt,
+		Points:   a.Points,
 		Exercise: a.Exercise.exercise,
 		Hints:    convertAll(a.Hints, func(hint hintJSON) course.Hint { return course.Hint(hint) }),
 	}

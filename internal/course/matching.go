@@ -70,7 +70,10 @@ func (m Matching) Grade(answer Answer) (bool, error) {
 
 // View returns both sides, each sorted by text.
 func (m Matching) View() View {
-	return MatchingView{Lefts: slices.Sorted(maps.Keys(m.solution())), Rights: m.rights().sorted()}
+	return MatchingView{
+		Lefts:  slices.Sorted(maps.Keys(m.solution())),
+		Rights: m.rights().sorted(),
+	}
 }
 
 func (m Matching) solution() map[string]string {

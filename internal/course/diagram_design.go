@@ -145,7 +145,12 @@ func (d DiagramDesign) View() View {
 	if d.ShowsGaps {
 		start = d.givenWithGaps()
 	}
-	return DiagramDesignView{Start: start, Tables: tables.sorted(), Columns: columns.sorted(), ShowsGaps: d.ShowsGaps}
+	return DiagramDesignView{
+		Start:     start,
+		Tables:    tables.sorted(),
+		Columns:   columns.sorted(),
+		ShowsGaps: d.ShowsGaps,
+	}
 }
 
 // givenWithGaps returns the given parts followed by one empty part for each
@@ -156,7 +161,10 @@ func (d DiagramDesign) givenWithGaps() Diagram {
 	var start Diagram
 	for _, table := range d.Given.Tables {
 		gaps := len(solution[table.Name].Columns) - len(table.Columns)
-		start.Tables = append(start.Tables, Table{Name: table.Name, Columns: slices.Concat(table.Columns, make([]Column, gaps))})
+		start.Tables = append(start.Tables, Table{
+			Name:    table.Name,
+			Columns: slices.Concat(table.Columns, make([]Column, gaps)),
+		})
 	}
 
 	var empty []Table

@@ -36,7 +36,11 @@ func readStartingContent(files fs.FS) (course.StartingContent, error) {
 	topics, topicErr := readFolder[course.Topic](files, "topics")
 	lessons, lessonErr := readFolder[course.Lesson](files, "lessons")
 	exams, examErr := readFolder[course.Exam](files, "exams")
-	return course.StartingContent{Topics: topics, Lessons: lessons, Exams: exams}, errors.Join(topicErr, lessonErr, examErr)
+	return course.StartingContent{
+		Topics:  topics,
+		Lessons: lessons,
+		Exams:   exams,
+	}, errors.Join(topicErr, lessonErr, examErr)
 }
 
 // readFolder reads one document from each file. The name of the file is its ID.

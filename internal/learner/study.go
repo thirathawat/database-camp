@@ -67,7 +67,14 @@ type Study struct {
 
 // NewStudy returns the study of the course in topics, lessons and exams.
 func NewStudy(topics TopicLister, lessons LessonReader, exams ExamLister, attempts AttemptLister, progress ProgressStore, submissions SubmissionStore) *Study {
-	return &Study{topics: topics, lessons: lessons, exams: exams, attempts: attempts, progress: progress, submissions: submissions}
+	return &Study{
+		topics:      topics,
+		lessons:     lessons,
+		exams:       exams,
+		attempts:    attempts,
+		progress:    progress,
+		submissions: submissions,
+	}
 }
 
 // CoursePage is the course as one learner sees it.
@@ -120,28 +127,46 @@ func (s *Study) ReadCoursePage(ctx context.Context, learner Learner) (CoursePage
 
 	var page CoursePage
 	for _, topic := range visible.topics {
-		entry := CourseTopic{ID: topic.id, Title: topic.content.Title, Summary: topic.content.Summary, IsRecommended: placement.recommends(topic.id)}
+		entry := CourseTopic{
+			ID:            topic.id,
+			Title:         topic.content.Title,
+			Summary:       topic.content.Summary,
+			IsRecommended: placement.recommends(topic.id),
+		}
 		for _, lesson := range topic.lessons {
 			summary := LessonSummary{
-				ID: lesson.ID, Title: lesson.Content.Title, HasVideo: lesson.Content.VideoURL != "",
-				ActivityCount: len(lesson.Content.Activities), CompletedCount: learner.completedCount(lesson.Content),
+				ID:             lesson.ID,
+				Title:          lesson.Content.Title,
+				HasVideo:       lesson.Content.VideoURL != "",
+				ActivityCount:  len(lesson.Content.Activities),
+				CompletedCount: learner.completedCount(lesson.Content),
 			}
 			entry.Lessons = append(entry.Lessons, summary)
 			progress.lessons = append(progress.lessons, lessonProgress{
-				id: summary.ID, title: summary.Title, topicID: topic.id, isRecommended: entry.IsRecommended,
-				completedCount: summary.CompletedCount, activityCount: summary.ActivityCount,
+				id:             summary.ID,
+				title:          summary.Title,
+				topicID:        topic.id,
+				isRecommended:  entry.IsRecommended,
+				completedCount: summary.CompletedCount,
+				activityCount:  summary.ActivityCount,
 			})
 		}
 		if topic.exam != nil {
-			entry.Exam = &TopicExamStatus{ID: topic.exam.ID, IsPassed: past.hasPassed(topic.exam.ID)}
+			entry.Exam = &TopicExamStatus{
+				ID:       topic.exam.ID,
+				IsPassed: past.hasPassed(topic.exam.ID),
+			}
 		}
 		page.Topics = append(page.Topics, entry)
 	}
 
 	for _, exam := range visible.publishedExams() {
 		status := examProgress{
-			id: exam.ID, title: exam.Content.Title, topicID: exam.Content.TopicID,
-			isOpen: visible.isOpen(exam.Content.Kind, past), isPassed: past.hasPassed(exam.ID),
+			id:       exam.ID,
+			title:    exam.Content.Title,
+			topicID:  exam.Content.TopicID,
+			isOpen:   visible.isOpen(exam.Content.Kind, past),
+			isPassed: past.hasPassed(exam.ID),
 		}
 		if exam.Content.Kind == course.PlacementTest {
 			progress.placementTest = &status
@@ -194,16 +219,28 @@ func (s *Study) ReadLesson(ctx context.Context, learner Learner, lessonID string
 
 	content := lesson.Content
 	page := LessonPage{
-		ID: lesson.ID, TopicID: content.TopicID, TopicTitle: topic.Title,
-		Title: content.Title, Text: content.Text, VideoURL: content.VideoURL,
+		ID:         lesson.ID,
+		TopicID:    content.TopicID,
+		TopicTitle: topic.Title,
+		Title:      content.Title,
+		Text:       content.Text,
+		VideoURL:   content.VideoURL,
 	}
 	for _, activity := range content.Activities {
 		entry := LessonActivity{
-			ID: activity.ID, Title: activity.Title, Story: activity.Story, Prompt: activity.Prompt, Points: activity.Points,
-			IsCompleted: learner.hasCompleted(activity.ID), Exercise: activity.Exercise.View(),
+			ID:          activity.ID,
+			Title:       activity.Title,
+			Story:       activity.Story,
+			Prompt:      activity.Prompt,
+			Points:      activity.Points,
+			IsCompleted: learner.hasCompleted(activity.ID),
+			Exercise:    activity.Exercise.View(),
 		}
 		for _, hint := range activity.Hints {
-			shown := LessonHint{ID: hint.ID, Cost: hint.Cost}
+			shown := LessonHint{
+				ID:   hint.ID,
+				Cost: hint.Cost,
+			}
 			if learner.hasOpened(HintKey{ActivityID: activity.ID, HintID: hint.ID}) {
 				shown.Text = hint.Text
 			}
@@ -220,7 +257,10 @@ func (s *Study) RememberLesson(ctx context.Context, learner Learner, lessonID st
 	if _, _, err := s.findPublishedLesson(ctx, lessonID); err != nil {
 		return err
 	}
-	return s.progress.SetLastLesson(ctx, LastLesson{LearnerID: learner.ID, LessonID: lessonID})
+	return s.progress.SetLastLesson(ctx, LastLesson{
+		LearnerID: learner.ID,
+		LessonID:  lessonID,
+	})
 }
 
 // findPublishedLesson returns the lesson and its topic, or course.ErrNotFound when

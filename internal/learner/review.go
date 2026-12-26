@@ -84,17 +84,26 @@ func (s *Study) PickDiagramToReview(ctx context.Context, learner Learner, activi
 		return DiagramForReview{}, err
 	}
 
-	submission, err := s.submissions.FindRandomOfAnother(ctx, ReviewScope{ActivityID: review.DiagramActivityID, ReviewerID: learner.ID})
+	submission, err := s.submissions.FindRandomOfAnother(ctx, ReviewScope{
+		ActivityID: review.DiagramActivityID,
+		ReviewerID: learner.ID,
+	})
 	if errors.Is(err, ErrNotFound) {
 		// A published peer review has a sample, which course.PeerReview.Problems
 		// checks.
 		sample := review.Samples[rand.IntN(len(review.Samples))]
-		return DiagramForReview{ID: sample.ID, Diagram: sample.Diagram}, nil
+		return DiagramForReview{
+			ID:      sample.ID,
+			Diagram: sample.Diagram,
+		}, nil
 	}
 	if err != nil {
 		return DiagramForReview{}, err
 	}
-	return DiagramForReview{ID: submission.ID, Diagram: submission.Diagram}, nil
+	return DiagramForReview{
+		ID:      submission.ID,
+		Diagram: submission.Diagram,
+	}, nil
 }
 
 // gradeReview grades the flaws that the learner named in the diagram that
@@ -109,8 +118,11 @@ func (s *Study) gradeReview(ctx context.Context, learner Learner, lesson course.
 		return false, err
 	}
 	reviewed, err := s.findReviewedDiagram(ctx, review, SoughtSubmission{
-		ID:          answer.ReviewedID,
-		ReviewScope: ReviewScope{ActivityID: review.DiagramActivityID, ReviewerID: learner.ID},
+		ID: answer.ReviewedID,
+		ReviewScope: ReviewScope{
+			ActivityID: review.DiagramActivityID,
+			ReviewerID: learner.ID,
+		},
 	})
 	if err != nil {
 		return false, err
@@ -121,7 +133,10 @@ func (s *Study) gradeReview(ctx context.Context, learner Learner, lesson course.
 // checkReviewOpen returns ErrReviewClosed until the learner has submitted a
 // diagram to the activity that is reviewed.
 func (s *Study) checkReviewOpen(ctx context.Context, learner Learner, review course.PeerReview) error {
-	hasSubmitted, err := s.submissions.Has(ctx, Authorship{ActivityID: review.DiagramActivityID, LearnerID: learner.ID})
+	hasSubmitted, err := s.submissions.Has(ctx, Authorship{
+		ActivityID: review.DiagramActivityID,
+		LearnerID:  learner.ID,
+	})
 	if err != nil {
 		return err
 	}

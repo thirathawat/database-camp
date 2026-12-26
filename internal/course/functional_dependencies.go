@@ -130,7 +130,11 @@ func (f FunctionalDependencies) View() View {
 			dependencies = append(dependencies, dependency.view(f.ShowsGaps))
 		}
 	}
-	return FunctionalDependenciesView{Dependencies: dependencies, WordBank: f.wordBank().sorted(), ShowsGaps: f.ShowsGaps}
+	return FunctionalDependenciesView{
+		Dependencies: dependencies,
+		WordBank:     f.wordBank().sorted(),
+		ShowsGaps:    f.ShowsGaps,
+	}
 }
 
 // wordBank returns the texts of the gaps and the decoys.
@@ -175,7 +179,10 @@ func (d Dependency) answer() AnsweredDependency {
 	for i, determinant := range d.Determinants {
 		determinants[i] = determinant.Text
 	}
-	return AnsweredDependency{Determinants: determinants, Dependent: d.Dependent.Text}
+	return AnsweredDependency{
+		Determinants: determinants,
+		Dependent:    d.Dependent.Text,
+	}
 }
 
 // view lists the given determinants before the gaps, so that the place of a gap

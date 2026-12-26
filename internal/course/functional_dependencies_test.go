@@ -48,12 +48,15 @@ var functionalDependenciesTests = kindTests{
 		{"missing parts", FunctionalDependencies{Dependencies: []Dependency{{Dependent: Term{Text: "b"}}, {Determinants: []Term{{}}}}, Decoys: []string{"c", ""}}, []Problem{
 			{"dependencies[0].determinants", TooFew}, {"dependencies[1].determinants[0].text", Missing}, {"dependencies[1].dependent.text", Missing}, {"decoys[1]", Missing},
 		}},
-		{"repeated parts", FunctionalDependencies{Dependencies: []Dependency{
-			{Determinants: []Term{{Text: "a"}, {Text: "a"}}, Dependent: Term{Text: "b"}},
-			{Determinants: []Term{{Text: "a"}}, Dependent: Term{Text: "a"}},
-			{Determinants: []Term{{Text: "a"}, {Text: "b"}}, Dependent: Term{Text: "c"}},
-			{Determinants: []Term{{Text: "b"}, {Text: "a"}}, Dependent: Term{Text: "c", Given: true}},
-		}, Decoys: []string{"c", "a"}}, []Problem{
+		{"repeated parts", FunctionalDependencies{
+			Dependencies: []Dependency{
+				{Determinants: []Term{{Text: "a"}, {Text: "a"}}, Dependent: Term{Text: "b"}},
+				{Determinants: []Term{{Text: "a"}}, Dependent: Term{Text: "a"}},
+				{Determinants: []Term{{Text: "a"}, {Text: "b"}}, Dependent: Term{Text: "c"}},
+				{Determinants: []Term{{Text: "b"}, {Text: "a"}}, Dependent: Term{Text: "c", Given: true}},
+			},
+			Decoys: []string{"c", "a"},
+		}, []Problem{
 			{"dependencies[0].determinants[1].text", Repeated}, {"dependencies[1].dependent.text", Repeated}, {"dependencies[3]", Repeated}, {"decoys[0]", Repeated}, {"decoys[1]", Repeated},
 		}},
 	},

@@ -189,9 +189,12 @@ func TestProblemPathsNameFieldsOfAnExercise(t *testing.T) {
 		{"peer review without samples", course.PeerReview{}, []string{"diagramActivityId", "samples"}},
 		{
 			"peer review",
-			course.PeerReview{DiagramActivityID: "gone", Samples: []course.SampleDiagram{
-				{}, {ID: "one", Diagram: course.Diagram{Tables: []course.Table{{Columns: []course.Column{{}}}}, Relationships: []course.Relationship{{}}}},
-			}},
+			course.PeerReview{
+				DiagramActivityID: "gone",
+				Samples: []course.SampleDiagram{
+					{}, {ID: "one", Diagram: course.Diagram{Tables: []course.Table{{Columns: []course.Column{{}}}}, Relationships: []course.Relationship{{}}}},
+				},
+			},
 			[]string{
 				"samples[0].id", "samples[0].diagram.tables",
 				"samples[1].diagram.tables[0].name", "samples[1].diagram.tables[0].columns[0].name",
@@ -203,7 +206,9 @@ func TestProblemPathsNameFieldsOfAnExercise(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			lesson := course.Lesson{
-				TopicID: "design", Title: "Design", Text: "Text",
+				TopicID:    "design",
+				Title:      "Design",
+				Text:       "Text",
 				Activities: []course.Activity{{ID: "one", Title: "One", Prompt: "Which?", Points: 1, Exercise: tt.exercise}},
 			}
 			want := make([]string, len(tt.want))
@@ -230,8 +235,12 @@ func TestProblemPathsNameFieldsOfAnExam(t *testing.T) {
 		{
 			"placement test",
 			course.Exam{
-				Kind: course.PlacementTest, TopicID: "design", Badge: course.Badge{Name: "Starter"}, Title: "Start", Instruction: "Answer.",
-				Questions: []course.Question{{ID: "one", Prompt: "Which?", Exercise: course.Matching{}}},
+				Kind:        course.PlacementTest,
+				TopicID:     "design",
+				Badge:       course.Badge{Name: "Starter"},
+				Title:       "Start",
+				Instruction: "Answer.",
+				Questions:   []course.Question{{ID: "one", Prompt: "Which?", Exercise: course.Matching{}}},
 			},
 			[]string{"topicId", "badge.name", "questions[0].topicId", "questions[0].exercise.pairs"},
 		},

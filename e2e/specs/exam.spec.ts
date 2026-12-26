@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readExam } from 'e2e/content';
 import { recordSentAttempts, startAndAnswer } from 'e2e/exam';
-import { register } from 'e2e/learner';
+import { register, sendExam } from 'e2e/learner';
 import { readAnswer, solve } from 'e2e/solve';
 
 const EXAM_ID = 'relational-database-exam';
@@ -100,4 +100,18 @@ test('should keep the number of each next question on screen', async ({
     await expect(heading(number)).toBeFocused();
     await expect(heading(number)).toBeInViewport({ ratio: 1 });
   }
+});
+
+test('should show the result without freezing when every answer of the placement test is wrong', async ({
+  page,
+}) => {
+  await register(page.request);
+  const { id } = await sendExam(page.request, 'placement', []);
+
+  await page.goto(`/attempts/${id}`);
+
+  await expect(
+    page.getByRole('heading', { name: `ข้อที่ ${placement.questions.length}` }),
+  ).toBeVisible();
+  await expect(page.getByRole('link', { name: 'เริ่มบทเรียน' })).toBeVisible();
 });

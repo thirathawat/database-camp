@@ -1,7 +1,11 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { LocalProblemCode, ResourceStatus } from 'modules/api/constants';
+import {
+  LocalProblemCode,
+  RefusalCode,
+  ResourceStatus,
+} from 'modules/api/constants';
 import type { Resource } from 'modules/api/hooks/useResource/types';
 
 describe('<ResourceNotice />', async () => {
@@ -46,6 +50,24 @@ describe('<ResourceNotice />', async () => {
         renderNotice({ status: ResourceStatus.NotFound });
 
         expect(screen.getByText('โหลดรายการไม่สำเร็จ')).toBeDefined();
+      });
+    });
+  });
+
+  describe('account is no longer an admin', () => {
+    describe('display', () => {
+      it('should say so and not offer a try that cannot work', () => {
+        renderNotice({
+          status: ResourceStatus.Failed,
+          problem: { code: RefusalCode.AdminOnly },
+          reload: reloadSpy,
+          isReloading: false,
+        });
+
+        expect(screen.getByRole('alert').textContent).toBe(
+          'บัญชีนี้ไม่ได้เป็นผู้ดูแลแล้ว',
+        );
+        expect(screen.queryByRole('button')).toBeNull();
       });
     });
   });

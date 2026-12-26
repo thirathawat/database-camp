@@ -112,7 +112,7 @@ A peer review activity belongs to a diagram activity earlier in the same lesson,
 - Publishing needs a [complete](#complete-content) document. A refusal lists every problem.
 - Saving a published document changes it for learners at once, so it must be complete too.
 - When two admins edit the same document, the second one to save is refused and has to load it again.
-- An admin gives each activity, question and hint an ID. Two in one document cannot share an ID, not even in a draft, and no two lessons share the ID of an activity. An ID is never used again for something else, because the progress of learners refers to it.
+- Each activity, question and hint has an ID. The site makes it, and a client of the API gives its own. Two in one document cannot share an ID, not even in a draft, and no two lessons share the ID of an activity. An ID is never used again for something else, because the progress of learners refers to it.
 - Topics, and the lessons of a topic, are in the order of their position. Those with the same position are in the order of their titles, and then of their IDs.
 - Topics have no draft state, so a topic is always complete. Learners see one once it has a published lesson or exam.
 - A topic cannot be deleted while a lesson, an exam or a question of the placement test refers to it. If its deletion and a new reference happen at the same moment, learners do not see what refers to the missing topic.

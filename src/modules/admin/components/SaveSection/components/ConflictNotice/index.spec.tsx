@@ -109,8 +109,9 @@ describe('<ConflictNotice />', async () => {
     describe('event', () => {
       it.each([
         [LocalProblemCode.NoReply, 'เปิดฉบับล่าสุดไม่สำเร็จ สิ่งที่คุณแก้ยังอยู่ในหน้านี้'],
+        [RefusalCode.AdminOnly, 'บัญชีนี้ไม่ได้เป็นผู้ดูแลแล้ว'],
         [RefusalCode.NotFound, 'เนื้อหานี้ถูกลบไปแล้ว สิ่งที่กรอกยังอยู่ในหน้านี้'],
-      ])('should explain %s and that nothing is lost', async (code, text) => {
+      ])('should explain %s', async (code, text) => {
         onDiscardSpy.mockRejectedValue(new ApiError({ code }));
         renderForm();
 

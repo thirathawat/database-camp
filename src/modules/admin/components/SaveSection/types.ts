@@ -10,7 +10,7 @@ export interface SaveSectionProps {
     | 'hasConflict'
     | 'notice'
     | 'openLatest'
-  >;
+  > & { saved: { isPublished: boolean } };
   /** Whether it stays in view while something is not saved. */
   isSticky?: boolean;
 }

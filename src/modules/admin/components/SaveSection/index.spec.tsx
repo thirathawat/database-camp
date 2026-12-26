@@ -8,6 +8,7 @@ import {
   LocalProblemCode,
   RefusalCode,
 } from 'modules/api/constants';
+import styles from './styles.module.css';
 import type { SaveSectionProps } from './types';
 
 describe('<SaveSection />', async () => {
@@ -17,18 +18,28 @@ describe('<SaveSection />', async () => {
 
   const defaultEditor: SaveSectionProps['editor'] = {
     collection: ContentCollection.Topics,
+    saved: { isPublished: false },
     hasChanges: false,
     isSaving: false,
     hasConflict: false,
     openLatest: openLatestSpy,
   };
-  const form = (editor: Partial<SaveSectionProps['editor']>) => (
+  const form = (
+    editor: Partial<SaveSectionProps['editor']>,
+    isSticky?: boolean,
+  ) => (
     <form aria-label="หัวข้อ">
-      <SaveSection editor={{ ...defaultEditor, ...editor }} />
+      <SaveSection
+        editor={{ ...defaultEditor, ...editor }}
+        isSticky={isSticky}
+      />
     </form>
   );
-  const renderSection = (editor: Partial<SaveSectionProps['editor']> = {}) => {
-    const { rerender } = render(form(editor), {
+  const renderSection = (
+    editor: Partial<SaveSectionProps['editor']> = {},
+    isSticky?: boolean,
+  ) => {
+    const { rerender } = render(form(editor, isSticky), {
       wrapper: ({ children }) => (
         <MemoryRouter initialEntries={['/admin/topics/design']}>
           {children}
@@ -57,6 +68,55 @@ describe('<SaveSection />', async () => {
 
         expect(screen.getByText('ยังไม่ได้บันทึก')).toBeDefined();
         expect(screen.getByRole('status').textContent).toBe('');
+      });
+    });
+  });
+
+  describe('something is not saved in a published document', () => {
+    describe('display', () => {
+      it('should also tell when learners see it', () => {
+        renderSection({ hasChanges: true, saved: { isPublished: true } });
+
+        expect(screen.getByText('ยังไม่ได้บันทึก ผู้เรียนเห็นทันทีที่บันทึก')).toBeDefined();
+      });
+    });
+  });
+
+  describe.each([
+    {
+      name: 'something is not saved',
+      editor: { hasChanges: true },
+      isSticky: true,
+      isInView: true,
+    },
+    {
+      name: 'everything is saved',
+      editor: {},
+      isSticky: true,
+      isInView: false,
+    },
+    {
+      name: 'somebody else changed it',
+      editor: { hasChanges: true, hasConflict: true },
+      isSticky: true,
+      isInView: false,
+    },
+    {
+      name: 'something is not saved',
+      editor: { hasChanges: true },
+      isSticky: undefined,
+      isInView: false,
+    },
+  ])('$name, isSticky = $isSticky', ({ editor, isSticky, isInView }) => {
+    describe('display', () => {
+      it(`should ${isInView ? '' : 'not '}stay in view`, () => {
+        renderSection(editor, isSticky);
+
+        expect(
+          screen
+            .getByRole('status')
+            .parentElement?.classList.contains(styles.sticky ?? ''),
+        ).toBe(isInView);
       });
     });
   });

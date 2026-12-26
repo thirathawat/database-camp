@@ -7,6 +7,7 @@ import type { StubLessonEditingParams } from './types';
 export default function stubLessonEditing({
   draft = {},
   saved = {},
+  isPublished = true,
   ...others
 }: StubLessonEditingParams = {}): LessonEditing {
   const content = {
@@ -21,7 +22,7 @@ export default function stubLessonEditing({
   return {
     editor: {
       collection: ContentCollection.Lessons,
-      saved: { id: 'keys', revision: 1, isPublished: true, content },
+      saved: { id: 'keys', revision: 1, isPublished, content },
       draft: { ...content, ...draft },
       setDraft: vi.fn(),
       hasChanges: Object.keys(draft).length > 0,

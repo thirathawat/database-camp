@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { becomeAdmin, publishExam, type Document } from 'e2e/admin';
+import {
+  becomeAdmin,
+  createTopic,
+  publishExam,
+  withdrawExams,
+  writeChoiceQuestion,
+} from 'e2e/admin';
 import type { Exam } from 'e2e/content';
 import { recordSentAttempts } from 'e2e/exam';
 import { register } from 'e2e/learner';
@@ -63,19 +69,7 @@ let examId: string;
 test.beforeAll(async ({ playwright, baseURL }) => {
   const admin = await playwright.request.newContext({ baseURL });
   await becomeAdmin(admin);
-  const listed = await admin.get('/api/admin/exams');
-  await expect(listed).toBeOK();
-  const { documents } = (await listed.json()) as {
-    documents: Document<Exam>[];
-  };
-  for (const { id, revision, isPublished, content } of documents) {
-    if (isPublished && content.kind === 'PLACEMENT') {
-      const withdrawn = await admin.delete(
-        `/api/admin/exams/${id}/publication?revision=${revision}`,
-      );
-      await expect(withdrawn).toBeOK();
-    }
-  }
+  await withdrawExams(admin, 'PLACEMENT');
   examId = (await publishExam(admin, PLACEMENT)).id;
   await admin.dispose();
 });
@@ -130,4 +124,34 @@ test('should ask to correct a table chosen twice and send nothing', async ({
   ).toBeFocused();
   await expect(page.getByRole('dialog')).toBeHidden();
   expect(sent).toEqual([]);
+});
+
+// The last one, because the exam it publishes takes the place of the other.
+test('should let an admin write another placement test in its place', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  const topicId = await createTopic(page.request);
+  await page.goto('/admin/exams/new');
+  await page.getByLabel('ชนิดของแบบทดสอบ').selectOption('PLACEMENT');
+  await page.getByLabel('ชื่อแบบทดสอบ').fill('แบบทดสอบก่อนเรียนชุดใหม่');
+  await page.getByRole('button', { name: 'สร้างแบบร่าง' }).click();
+  await page.getByLabel('คำชี้แจง', { exact: true }).fill('ตอบทุกข้อ');
+  await page.getByRole('button', { name: 'เพิ่มคำถาม' }).click();
+  await page.getByLabel('หัวข้อ', { exact: true }).selectOption(topicId);
+  await writeChoiceQuestion(page, {
+    prompt: 'ข้อใดถูก',
+    right: 'ใช่',
+    wrong: 'ไม่ใช่',
+  });
+  await page.getByRole('button', { name: 'บันทึกแบบทดสอบ' }).click();
+  await expect(page.getByText('บันทึกแบบทดสอบแล้ว')).toBeVisible();
+  await page.getByRole('link', { name: 'กลับไปแบบทดสอบ' }).click();
+  await page.getByRole('button', { name: 'เผยแพร่แบบทดสอบ' }).click();
+  await expect(page.getByText('มีแบบทดสอบชนิดเดียวกันเผยแพร่อยู่แล้ว')).toBeVisible();
+
+  await withdrawExams(page.request, 'PLACEMENT');
+  await page.getByRole('button', { name: 'เผยแพร่แบบทดสอบ' }).click();
+
+  await expect(page.getByText('เผยแพร่แบบทดสอบแล้ว ผู้เรียนเห็นแล้ว')).toBeVisible();
 });

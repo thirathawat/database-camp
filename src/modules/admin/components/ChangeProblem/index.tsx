@@ -2,7 +2,7 @@ import { CircleAlert } from 'lucide-react';
 import styles from './styles.module.css';
 import type { ChangeProblemProps } from './types';
 
-/** Says why a change of the content failed, or may have failed. */
+/** Says why something failed, or may have failed, without offering to try again. */
 export default function ChangeProblem({ children }: ChangeProblemProps) {
   return (
     <p className={styles.problem} role="alert">

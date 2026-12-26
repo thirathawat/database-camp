@@ -24,7 +24,7 @@ export default function LessonActivityPage() {
   const { activityId } = useParams<'activityId'>();
   const { editor, errorOf } = useLessonEditing();
   const navigate = useNavigate();
-  // The page of the lesson may still have to load.
+  // This page stays until the router has left it.
   const [isDeleted, setDeleted] = useState(false);
   useLinkedField();
   const { saved, draft, setDraft } = editor;

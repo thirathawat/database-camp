@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   becomeAdmin,
   createLesson,
@@ -9,6 +9,7 @@ import {
 } from 'e2e/admin';
 import type { Activity, Lesson } from 'e2e/content';
 import { answerActivity } from 'e2e/learner';
+import { solve } from 'e2e/solve';
 
 test('should start a lesson and write its text', async ({ page }) => {
   await becomeAdmin(page.request);
@@ -37,31 +38,38 @@ test('should start a lesson and write its text', async ({ page }) => {
   );
 });
 
-test('should lead to a number that cannot be saved', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 667 });
-  await becomeAdmin(page.request);
-  await page.goto(`/admin/lessons/${await createLesson(page.request)}`);
-  const position = page.getByLabel('ลำดับในหัวข้อ');
-  await position.fill('สาม');
-  await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'แก้ 1 จุดนี้ก่อน' }),
-  ).toBeFocused();
+for (const { name, create } of [
+  { name: 'a draft', create: createLesson },
+  { name: 'a published lesson', create: createPublishedLesson },
+]) {
+  test(`should lead to a number that cannot be saved in ${name}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 667 });
+    await becomeAdmin(page.request);
+    await page.goto(`/admin/lessons/${await create(page.request)}`);
+    const position = page.getByLabel('ลำดับในหัวข้อ');
+    await position.fill('สาม');
+    await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'แก้ 1 จุดนี้ก่อน' }),
+    ).toBeFocused();
 
-  await page.getByRole('link', { name: 'กรอกลำดับเป็นจำนวนเต็ม' }).click();
+    await page.getByRole('link', { name: 'กรอกลำดับเป็นจำนวนเต็ม' }).click();
 
-  await expect(position).toBeFocused();
-  const save = page.getByRole('button', { name: 'บันทึกบทเรียน' });
-  await expect
-    .poll(async () => {
-      const [field, button] = await Promise.all([
-        position.boundingBox(),
-        save.boundingBox(),
-      ]);
-      return field && button && field.y + field.height <= button.y;
-    })
-    .toBe(true);
-});
+    await expect(position).toBeFocused();
+    const save = page.getByRole('button', { name: 'บันทึกบทเรียน' });
+    await expect
+      .poll(async () => {
+        const [field, button] = await Promise.all([
+          position.boundingBox(),
+          save.boundingBox(),
+        ]);
+        return field && button && field.y + field.height <= button.y;
+      })
+      .toBe(true);
+  });
+}
 
 test('should withdraw a lesson, change its activities and publish it again', async ({
   page,
@@ -134,6 +142,69 @@ test('should give an activity another kind of exercise that learners can answer'
   await expect(choice.getByRole('option')).toContainText(['Relation', 'Tuple']);
 });
 
+const addDecoy = async (page: Page, text: string) => {
+  await page.getByRole('button', { name: 'เพิ่มตัวหลอก' }).click();
+  await page.keyboard.type(text);
+};
+
+for (const { kind, write } of [
+  {
+    kind: 'COMPLETION',
+    write: async (page: Page) => {
+      await page.getByLabel('ข้อความก่อนช่องว่าง').fill('แต่ละแถวเรียกว่า');
+      await page.getByLabel('คำตอบ', { exact: true }).fill('Tuple');
+      await addDecoy(page, 'Relation');
+    },
+  },
+  {
+    kind: 'GROUPING',
+    write: async (page: Page) => {
+      for (const [index, [name, item]] of (
+        [
+          ['ตาราง', 'Relation'],
+          ['แถว', 'Tuple'],
+        ] as const
+      ).entries()) {
+        const group = page.getByRole('group', { name: `กลุ่มที่ ${index + 1}` });
+        await group.getByLabel(`ชื่อกลุ่มที่ ${index + 1}`).fill(name);
+        await group.getByRole('textbox', { name: 'รายการที่ 1' }).fill(item);
+      }
+    },
+  },
+  {
+    kind: 'FUNCTIONAL_DEPENDENCIES',
+    write: async (page: Page) => {
+      await page.getByRole('textbox', { name: 'ตัวกำหนดที่ 1' }).fill('room_id');
+      await page.getByRole('textbox', { name: 'คอลัมน์ที่ถูกกำหนด' }).fill('price');
+      await addDecoy(page, 'guest_id');
+    },
+  },
+]) {
+  test(`should write an exercise that learners can answer: ${kind}`, async ({
+    page,
+  }) => {
+    await becomeAdmin(page.request);
+    const lessonId = await createPublishedLesson(page.request);
+    await page.goto(`/admin/lessons/${lessonId}`);
+    await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+    await page.getByLabel('ชนิดของแบบฝึกหัด').selectOption(kind);
+    await page.getByRole('button', { name: 'เปลี่ยนชนิด' }).click();
+    await write(page);
+    await page.getByRole('button', { name: 'บันทึกบทเรียน' }).click();
+    await expect(page.getByText('บันทึกบทเรียนแล้ว')).toBeVisible();
+
+    const lesson = await page.request.get(`/api/admin/lessons/${lessonId}`);
+    const { content } = (await lesson.json()) as Document<Lesson>;
+    const [activity] = content.activities as [Activity];
+    await page.goto(`/lessons/${lessonId}`);
+    await page.getByRole('link', { name: activity.title }).click();
+    await solve(page, activity.exercise);
+    await page.getByRole('button', { name: 'ส่งคำตอบ' }).click();
+
+    await expect(page.getByText('ถูกต้อง ได้ 10 แต้ม')).toBeVisible();
+  });
+}
+
 test('should react only on the words of a link back and of a checkbox', async ({
   page,
 }) => {
@@ -176,6 +247,22 @@ test('should keep the button of an item beside its box when something is wrong w
     .boundingBox();
 
   expect(Math.abs((item?.y ?? 0) - (remove?.y ?? 0))).toBeLessThan(4);
+});
+
+test('should keep what is not saved when no more of the site can be loaded', async ({
+  page,
+}) => {
+  await becomeAdmin(page.request);
+  await page.goto(`/admin/lessons/${await createLesson(page.request)}`);
+  const title = page.getByLabel('ชื่อบทเรียน');
+  await title.fill('ชื่อที่ยังไม่บันทึก');
+  await page.route('**/assets/**', (route) => route.abort());
+
+  await page.getByRole('button', { name: 'เพิ่มกิจกรรม' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('กิจกรรมใหม่');
+  await page.getByRole('link', { name: 'กลับไปบทเรียน' }).click();
+
+  await expect(title).toHaveValue('ชื่อที่ยังไม่บันทึก');
 });
 
 test('should add and delete an activity and then the lesson', async ({

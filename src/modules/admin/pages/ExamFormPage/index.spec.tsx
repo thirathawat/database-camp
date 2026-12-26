@@ -91,6 +91,7 @@ describe('<ExamFormPage />', async () => {
       it('should say what a change does to learners and why it has to stay', () => {
         renderPage();
 
+        expect(screen.getByText('เผยแพร่แล้ว')).toBeDefined();
         expect(screen.getByText(/คำตอบชุดนั้นจะไม่ถูกนับ/)).toBeDefined();
         expect(
           screen.getByText(/^ลบไม่ได้ เพราะแบบทดสอบนี้เคยเผยแพร่แล้ว/),
@@ -105,17 +106,15 @@ describe('<ExamFormPage />', async () => {
       it.each([
         [
           ExamKind.Topic,
-          'เผยแพร่แล้วจะลบแบบทดสอบนี้หรือเปลี่ยนหัวข้อไม่ได้อีก แม้เลิกเผยแพร่',
+          'เผยแพร่แล้วจะลบแบบทดสอบนี้หรือเปลี่ยนหัวข้อไม่ได้อีก แม้เลิกเผยแพร่ ผู้เรียนที่ยังไม่ผ่านแบบทดสอบนี้จะทำแบบทดสอบท้ายคอร์สไม่ได้จนกว่าจะผ่าน',
         ],
         [ExamKind.Final, 'เผยแพร่แล้วจะลบแบบทดสอบนี้ไม่ได้อีก แม้เลิกเผยแพร่'],
-      ])(
-        'should say what cannot be undone once a %s exam is published',
-        (kind, text) => {
-          renderPage(stubExamEditing({ isPublished: false, saved: { kind } }));
+      ])('should say what publishing a %s exam brings', (kind, text) => {
+        renderPage(stubExamEditing({ isPublished: false, saved: { kind } }));
 
-          expect(screen.getByText(text)).toBeDefined();
-        },
-      );
+        expect(screen.getByText(text)).toBeDefined();
+        expect(screen.getByText('แบบร่าง')).toBeDefined();
+      });
     });
 
     describe('event', () => {
@@ -139,12 +138,33 @@ describe('<ExamFormPage />', async () => {
 
   describe('exam was withdrawn', () => {
     describe('display', () => {
-      it('should have to stay without a warning before it is published again', () => {
-        renderPage(stubExamEditing({ isPublished: false, wasPublished: true }));
+      it.each([
+        [
+          ExamKind.Topic,
+          ['ผู้เรียนที่ยังไม่ผ่านแบบทดสอบนี้จะทำแบบทดสอบท้ายคอร์สไม่ได้จนกว่าจะผ่าน'],
+        ],
+        [ExamKind.Final, []],
+      ])(
+        'should have to stay, and only say what publishing a %s exam again brings',
+        (kind, notes) => {
+          renderPage(
+            stubExamEditing({
+              isPublished: false,
+              wasPublished: true,
+              saved: { kind },
+            }),
+          );
 
-        expect(screen.queryByText(/^เผยแพร่แล้วจะ/)).toBeNull();
-        expect(screen.queryByRole('button', { name: 'ลบแบบทดสอบ' })).toBeNull();
-      });
+          expect(
+            screen
+              .queryAllByText(/จนกว่าจะผ่าน|^เผยแพร่แล้วจะ/)
+              .map(({ textContent }) => textContent),
+          ).toEqual(notes);
+          expect(
+            screen.queryByRole('button', { name: 'ลบแบบทดสอบ' }),
+          ).toBeNull();
+        },
+      );
     });
   });
 

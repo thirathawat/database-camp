@@ -116,6 +116,19 @@ describe('<LessonFormPage />', async () => {
     });
   });
 
+  describe.each([
+    [true, 'ผู้เรียนจะไม่เห็นบทเรียนนี้ทันที และกู้คืนไม่ได้'],
+    [false, 'ลบแล้วกู้คืนไม่ได้'],
+  ])('lesson is published = %s', (isPublished, text) => {
+    describe('display', () => {
+      it('should say what deleting it does', () => {
+        renderPage(stubLessonEditing({ isPublished }));
+
+        expect(screen.getByText(text)).toBeDefined();
+      });
+    });
+  });
+
   describe('address names a part', () => {
     describe('display', () => {
       it.each([

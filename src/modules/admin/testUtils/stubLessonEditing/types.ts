@@ -6,4 +6,5 @@ export interface StubLessonEditingParams extends Partial<
 > {
   draft?: Partial<LessonContent>;
   saved?: Partial<LessonContent>;
+  isPublished?: boolean;
 }

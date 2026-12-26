@@ -143,6 +143,19 @@ describe('<ExamQuestionPage />', async () => {
     });
   });
 
+  describe.each([
+    [true, 1],
+    [false, 0],
+  ])('exam is published = %s', (isPublished, notes) => {
+    describe('display', () => {
+      it('should say what a save does to learners only if there are any', () => {
+        renderPage('terms', { isPublished });
+
+        expect(screen.queryAllByText(/คำตอบชุดนั้นจะไม่ถูกนับ/)).toHaveLength(notes);
+      });
+    });
+  });
+
   describe('it is in a placement test', () => {
     describe('event', () => {
       it('should set the topic that it is about', async () => {

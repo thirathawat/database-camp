@@ -12,4 +12,11 @@ describe('stubLessonEditing()', async () => {
     expect(editor.draft.title).toBe('New');
     expect(editor.saved.content.title).toBe('Keys');
   });
+
+  it('should be published unless that is said', () => {
+    expect(stubLessonEditing().editor.saved.isPublished).toBe(true);
+    expect(
+      stubLessonEditing({ isPublished: false }).editor.saved.isPublished,
+    ).toBe(false);
+  });
 });

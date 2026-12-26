@@ -145,6 +145,26 @@ export const publishExam = (
   exam: Exam,
 ): Promise<Document<Exam>> => publish(admin, 'exams', exam);
 
+/** Withdraws every exam of a kind, so that another one can take its place. */
+export async function withdrawExams(
+  admin: APIRequestContext,
+  kind: Exam['kind'],
+): Promise<void> {
+  const listed = await admin.get('/api/admin/exams');
+  await expect(listed).toBeOK();
+  const { documents } = (await listed.json()) as {
+    documents: Document<Exam>[];
+  };
+  for (const { id, revision, isPublished, content } of documents) {
+    if (isPublished && content.kind === kind) {
+      const withdrawn = await admin.delete(
+        `/api/admin/exams/${id}/publication?revision=${revision}`,
+      );
+      await expect(withdrawn).toBeOK();
+    }
+  }
+}
+
 /** A question with one right option among two. */
 export function choiceQuestion(
   id: string,

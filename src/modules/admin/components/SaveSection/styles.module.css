@@ -27,9 +27,12 @@
     var(--shadow-panel);
 }
 
-/* It covers neither the focus nor what a link leads to. */
+/*
+ * It covers neither the focus nor what a link leads to, also when its text
+ * wraps below the button.
+ */
 :global(html):has(.sticky) {
-  scroll-padding-block-end: 7rem;
+  scroll-padding-block-end: 9rem;
 }
 
 @media (width < 60rem) {
@@ -38,7 +41,7 @@
   }
 
   :global(html):has(.sticky) {
-    scroll-padding-block-end: calc(var(--navigation-height, 0px) + 7rem);
+    scroll-padding-block-end: calc(var(--navigation-height, 0px) + 9rem);
   }
 }
 

@@ -21,22 +21,32 @@ import WelcomePage from 'modules/root/pages/WelcomePage';
 import { SitePath } from 'modules/root/paths';
 
 const ContentPage = lazy(() => import('modules/admin/pages/ContentPage'));
-const ExamEditorPage = lazy(() => import('modules/admin/pages/ExamEditorPage'));
-const ExamFormPage = lazy(() => import('modules/admin/pages/ExamFormPage'));
-const ExamQuestionPage = lazy(
-  () => import('modules/admin/pages/ExamQuestionPage'),
-);
-const LessonActivityPage = lazy(
-  () => import('modules/admin/pages/LessonActivityPage'),
-);
-const LessonEditorPage = lazy(
-  () => import('modules/admin/pages/LessonEditorPage'),
-);
-const LessonFormPage = lazy(() => import('modules/admin/pages/LessonFormPage'));
 const NewExamPage = lazy(() => import('modules/admin/pages/NewExamPage'));
 const NewLessonPage = lazy(() => import('modules/admin/pages/NewLessonPage'));
 const NewTopicPage = lazy(() => import('modules/admin/pages/NewTopicPage'));
 const TopicPage = lazy(() => import('modules/admin/pages/TopicPage'));
+
+// The pages of an editor share a draft, which is lost if one of them fails to
+// load later, so an editor opens only once all of them are there.
+const loadLessonPages = () =>
+  Promise.all([
+    import('modules/admin/pages/LessonEditorPage'),
+    import('modules/admin/pages/LessonFormPage'),
+    import('modules/admin/pages/LessonActivityPage'),
+  ]);
+const LessonEditorPage = lazy(async () => (await loadLessonPages())[0]);
+const LessonFormPage = lazy(async () => (await loadLessonPages())[1]);
+const LessonActivityPage = lazy(async () => (await loadLessonPages())[2]);
+
+const loadExamPages = () =>
+  Promise.all([
+    import('modules/admin/pages/ExamEditorPage'),
+    import('modules/admin/pages/ExamFormPage'),
+    import('modules/admin/pages/ExamQuestionPage'),
+  ]);
+const ExamEditorPage = lazy(async () => (await loadExamPages())[0]);
+const ExamFormPage = lazy(async () => (await loadExamPages())[1]);
+const ExamQuestionPage = lazy(async () => (await loadExamPages())[2]);
 
 const routes: RouteObject[] = [
   {

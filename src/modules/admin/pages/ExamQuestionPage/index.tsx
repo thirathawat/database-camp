@@ -20,7 +20,7 @@ export default function ExamQuestionPage() {
   const { questionId } = useParams<'questionId'>();
   const { editor, topics, errorOf } = useExamEditing();
   const navigate = useNavigate();
-  // The page of the exam may still have to load.
+  // This page stays until the router has left it.
   const [isDeleted, setDeleted] = useState(false);
   useLinkedField();
   const { saved, draft, setDraft } = editor;
@@ -52,6 +52,7 @@ export default function ExamQuestionPage() {
   return (
     <Fragment key={questionId}>
       <h1>{name}</h1>
+      {saved.isPublished && <p>{adminLocales.EXAM_LIVE_NOTE}</p>}
       <form className={pageStyles.sections} noValidate onSubmit={handleSubmit}>
         <Panel className={formStyles.form}>
           <h2>{locales.TASK}</h2>

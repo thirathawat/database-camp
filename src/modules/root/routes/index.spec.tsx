@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { Suspense } from 'react';
 import { createMemoryRouter, Outlet } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 describe('routes', async () => {
   const stubPage = (name: string) => () => ({
@@ -31,6 +31,18 @@ describe('routes', async () => {
   }));
   vi.doMock('modules/admin/pages/ContentPage', stubPage('ContentPage'));
   vi.doMock('modules/admin/pages/NewTopicPage', stubPage('NewTopicPage'));
+  vi.doMock('modules/admin/pages/LessonEditorPage', stubFrame('editor'));
+  vi.doMock('modules/admin/pages/LessonFormPage', stubPage('LessonFormPage'));
+  vi.doMock(
+    'modules/admin/pages/LessonActivityPage',
+    stubPage('LessonActivityPage'),
+  );
+  vi.doMock('modules/admin/pages/ExamEditorPage', stubFrame('editor'));
+  vi.doMock('modules/admin/pages/ExamFormPage', stubPage('ExamFormPage'));
+  vi.doMock(
+    'modules/admin/pages/ExamQuestionPage',
+    stubPage('ExamQuestionPage'),
+  );
   vi.doMock('modules/root/pages/WelcomePage', stubPage('WelcomePage'));
   vi.doMock('modules/account/pages/SignInPage', stubPage('SignInPage'));
   vi.doMock('modules/account/pages/RegisterPage', stubPage('RegisterPage'));
@@ -59,8 +71,8 @@ describe('routes', async () => {
 
   const { default: routes } = await import('.');
 
-  const renderAt = (path: string) => {
-    const router = createMemoryRouter(routes, { initialEntries: [path] });
+  const renderAt = (path: string, pages = routes) => {
+    const router = createMemoryRouter(pages, { initialEntries: [path] });
     render(<RouterProvider router={router} />);
     return router;
   };
@@ -89,9 +101,13 @@ describe('routes', async () => {
   });
 
   describe.each`
-    path                   | page
-    ${'/admin'}            | ${'ContentPage'}
-    ${'/admin/topics/new'} | ${'NewTopicPage'}
+    path                                   | page
+    ${'/admin'}                            | ${'ContentPage'}
+    ${'/admin/topics/new'}                 | ${'NewTopicPage'}
+    ${'/admin/lessons/keys'}               | ${'LessonFormPage'}
+    ${'/admin/lessons/keys/activities/a'}  | ${'LessonActivityPage'}
+    ${'/admin/exams/design'}               | ${'ExamFormPage'}
+    ${'/admin/exams/design/questions/q-1'} | ${'ExamQuestionPage'}
   `('path = $path, of the admin pages', ({ path, page }) => {
     it('should render the page for admins with an account', async () => {
       renderAt(path);
@@ -99,6 +115,32 @@ describe('routes', async () => {
       const content = await screen.findByText(page);
       expect(screen.getByTestId('admin').contains(content)).toBe(true);
       expect(screen.getByTestId('account').contains(content)).toBe(true);
+    });
+  });
+
+  describe.each`
+    path                                   | missing
+    ${'/admin/lessons/keys'}               | ${'LessonActivityPage'}
+    ${'/admin/lessons/keys/activities/a'}  | ${'LessonFormPage'}
+    ${'/admin/exams/design'}               | ${'ExamQuestionPage'}
+    ${'/admin/exams/design/questions/q-1'} | ${'ExamFormPage'}
+  `('$missing does not load, at $path', ({ path, missing }) => {
+    it('should not open an editor that would lose a draft on the way there', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.resetModules();
+      vi.doMock(`modules/admin/pages/${missing}`, () => {
+        throw new Error('offline');
+      });
+      onTestFinished(() => {
+        vi.doMock(`modules/admin/pages/${missing}`, stubPage(missing));
+      });
+      const { default: freshRoutes } = await import('.');
+
+      renderAt(path, freshRoutes);
+
+      expect(await screen.findByText('ErrorPage')).toBeDefined();
+      expect(screen.queryByTestId('editor')).toBeNull();
     });
   });
 

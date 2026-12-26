@@ -14,7 +14,7 @@ export default function SaveSection({
   editor,
   isSticky = false,
 }: SaveSectionProps) {
-  const { hasChanges, isSaving, problem, hasConflict, notice } = editor;
+  const { saved, hasChanges, isSaving, problem, hasConflict, notice } = editor;
   const submitRef = useRevealedButton(problem);
   const name = DOCUMENT_NAME_MAPPER[editor.collection];
 
@@ -40,7 +40,11 @@ export default function SaveSection({
             >
               {locales.save(name)}
             </Button>
-            {hasChanges && !isSaving && <p>{locales.UNSAVED}</p>}
+            {hasChanges && !isSaving && (
+              <p>
+                {saved.isPublished ? locales.UNSAVED_LIVE : locales.UNSAVED}
+              </p>
+            )}
           </>
         )}
         <p role="status">

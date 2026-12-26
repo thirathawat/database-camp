@@ -312,6 +312,18 @@ const SCREENS: Screen[] = [
     },
   },
   {
+    name: 'published activity with unsaved changes for an admin',
+    open: async (page) => {
+      await becomeAdmin(page.request);
+      const lessonId = await createPublishedLesson(page.request);
+      await page.goto(`/admin/lessons/${lessonId}`);
+      await page.getByRole('link', { name: '1. กิจกรรมแรก' }).click();
+      await page.getByLabel('ชื่อกิจกรรม').fill('ชื่อใหม่');
+      await page.getByRole('button', { name: 'เพิ่มคำใบ้' }).click();
+      await expect(page.getByText('ยังไม่ได้บันทึก')).toBeVisible();
+    },
+  },
+  {
     name: 'activity for an admin',
     open: async (page) => {
       await becomeAdmin(page.request);

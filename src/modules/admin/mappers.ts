@@ -39,6 +39,7 @@ export const REFUSAL_MESSAGE_MAPPER: Partial<Record<Problem['code'], string>> =
     [RefusalCode.TooLarge]: locales.TOO_LARGE,
     [RefusalCode.NotFound]: locales.GONE,
     [RefusalCode.RevisionChanged]: locales.OUTDATED,
+    [RefusalCode.ActivityIdTaken]: locales.ACTIVITY_ID_TAKEN,
     [RefusalCode.TopicInUse]: locales.TOPIC_IN_USE,
     [RefusalCode.OtherExamPublished]: locales.OTHER_EXAM_PUBLISHED,
     [RefusalCode.ExamWasPublished]: locales.EXAM_WAS_PUBLISHED,

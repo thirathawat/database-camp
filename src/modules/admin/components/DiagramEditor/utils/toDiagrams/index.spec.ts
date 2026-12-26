@@ -1,9 +1,40 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type {
+  AuthoredDiagrams,
   ColumnDraft,
   RelationshipDraft,
   TableDraft,
 } from 'modules/admin/components/DiagramEditor/types';
+import toDiagramDraft from 'modules/admin/components/DiagramEditor/utils/toDiagramDraft';
+import { ExerciseKind } from 'modules/api/constants';
+
+interface StartingContent {
+  activities?: StartingPart[];
+  questions?: StartingPart[];
+}
+
+interface StartingPart {
+  id: string;
+  exercise: { kind: string } & AuthoredDiagrams;
+}
+
+const startingDiagrams = ['lessons', 'exams'].flatMap((folder) =>
+  readdirSync(join('content', folder)).flatMap((file) => {
+    const { activities = [], questions = [] } = JSON.parse(
+      readFileSync(join('content', folder, file), 'utf8'),
+    ) as StartingContent;
+    return [...activities, ...questions]
+      .filter(
+        ({ exercise }) => exercise.kind === ExerciseKind.Diagram.toString(),
+      )
+      .map(({ id, exercise: { solution, given } }) => ({
+        id,
+        diagrams: { solution, given },
+      }));
+  }),
+);
 
 describe('toDiagrams()', async () => {
   const { default: toDiagrams } = await import('.');
@@ -32,6 +63,13 @@ describe('toDiagrams()', async () => {
     cardinality: 'ONE_TO_ONE',
     given: { from: 'a', to: 'b', cardinality: 'ONE_TO_ONE' },
   };
+
+  it.each(startingDiagrams)(
+    'should write back what was read from the starting content: $id',
+    ({ diagrams }) => {
+      expect(toDiagrams(toDiagramDraft(diagrams), diagrams)).toEqual(diagrams);
+    },
+  );
 
   it('should give the given columns of the given tables only', () => {
     const columns = [column('id', { name: 'id', ...marks }), column('name')];

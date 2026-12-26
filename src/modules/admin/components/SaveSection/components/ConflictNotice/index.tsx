@@ -6,10 +6,9 @@ import useFocusHandover from 'common/hooks/useFocusHandover';
 import focusUnlessMovedOn from 'common/utils/focusUnlessMovedOn';
 import ChangeProblem from 'modules/admin/components/ChangeProblem';
 import ConfirmDialog from 'modules/admin/components/ConfirmDialog';
-import * as adminLocales from 'modules/admin/locales';
-import { RefusalCode } from 'modules/api/constants';
 import useRequest from 'modules/api/hooks/useRequest';
 import * as locales from './locales';
+import { DISCARD_PROBLEM_MAPPER } from './mappers';
 import styles from './styles.module.css';
 import type { ConflictNoticeProps } from './types';
 
@@ -44,9 +43,7 @@ export default function ConflictNotice({
       <p>{locales.NEXT_STEP}</p>
       {problem && (
         <ChangeProblem>
-          {problem.code === RefusalCode.NotFound
-            ? adminLocales.GONE
-            : locales.DISCARD_FAILED}
+          {DISCARD_PROBLEM_MAPPER[problem.code] ?? locales.DISCARD_FAILED}
         </ChangeProblem>
       )}
       <div className={styles.actions}>

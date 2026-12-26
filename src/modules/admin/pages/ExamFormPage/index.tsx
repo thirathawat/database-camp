@@ -88,12 +88,12 @@ function findPublicationNote(
   wasPublished: boolean,
 ) {
   if (isPublished) {
-    return locales.LIVE_NOTE;
+    return adminLocales.EXAM_LIVE_NOTE;
   }
-  if (wasPublished) {
-    return undefined;
+  if (kind === ExamKind.Topic) {
+    return wasPublished
+      ? locales.FINAL_EXAM_NOTE
+      : `${locales.PUBLISH_TOPIC_NOTE} ${locales.FINAL_EXAM_NOTE}`;
   }
-  return kind === ExamKind.Topic
-    ? locales.PUBLISH_TOPIC_NOTE
-    : locales.PUBLISH_NOTE;
+  return wasPublished ? undefined : locales.PUBLISH_NOTE;
 }

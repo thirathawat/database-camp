@@ -7,8 +7,6 @@
 
 Database Camp teaches database design in Thai. A learner reads a short lesson, tries it in exercises such as drawing the tables of a hotel, and takes an exam for a badge at the end of each topic. A placement test suggests where to begin.
 
-The interface and the content are in Thai; the code and the documentation are in English.
-
 ![Three desktop screens: the course with the next lesson, an exercise with its story beside a library's tables, and a passed exam with its badge](docs/assets/screens-desktop.jpg)
 
 ![Three phone screens: the course with the next lesson, a library's tables with their relationships, and a passed exam with its badge](docs/assets/screens.jpg)
